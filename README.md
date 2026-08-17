@@ -1,0 +1,64 @@
+# Elumi360
+
+Elumi360 is a foundation for a family activities platform covering classes, camps, and activities. This repository is intentionally limited to the engineering foundation; product functionality is introduced by later tasks.
+
+## Requirements
+
+- Node.js 24 Active LTS
+- npm
+
+## Installation
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+## Local Development
+
+```bash
+npm run dev
+```
+
+Open <http://localhost:3000>.
+
+## Testing
+
+```bash
+npm test
+```
+
+For local browser E2E tests on Windows, use two terminals:
+
+```bash
+# Terminal 1
+npm run dev:e2e
+
+# Terminal 2
+npm run test:e2e
+```
+
+The local Playwright command assumes the development server is already running at `http://127.0.0.1:3100`. Stop that server manually with `Ctrl+C` when finished.
+
+GitHub Actions runs the authoritative production E2E lifecycle on Linux with `npm run test:e2e:ci`.
+
+## Quality
+
+```bash
+npm run format:check
+npm run lint
+npm run typecheck
+npm run build
+```
+
+## Environment
+
+Copy `.env.example` to `.env.local` when local public configuration is needed. The application name is a typed code configuration constant. `NEXT_PUBLIC_APP_URL` is optional in TASK-001 and is validated when supplied. No service credentials are required.
+
+## Architecture
+
+Elumi360 uses a Modular Monolith: one Next.js App Router application and one deployment unit, with domain modules inside `src/modules`. V1 does not use microservices. Routing stays in `src/app`; future domain flow should generally be UI → action/controller → domain service → repository → database, without over-abstracting simple code.
+
+## Documentation
+
+See [`/docs`](./docs), [`/specs`](./specs), and [`AGENTS.md`](./AGENTS.md).
