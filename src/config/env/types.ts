@@ -1,0 +1,30 @@
+export const elumiEnvironments = [
+  "local",
+  "test",
+  "preview",
+  "staging",
+  "production",
+] as const;
+
+export type ElumiEnvironment = (typeof elumiEnvironments)[number];
+
+export const logLevels = ["debug", "info", "warn", "error"] as const;
+
+export type LogLevel = (typeof logLevels)[number];
+
+export type RawEnvironment = {
+  ELUMI_ENV?: string;
+  APP_BASE_URL?: string;
+  LOG_LEVEL?: string;
+  NODE_ENV?: string;
+  PORT?: string;
+  VERCEL_ENV?: string;
+  VERCEL_URL?: string;
+  VERCEL_PROJECT_PRODUCTION_URL?: string;
+};
+
+export type ResolvedEnvironment = Readonly<{
+  environment: ElumiEnvironment;
+  baseUrl: URL;
+  logLevel: LogLevel;
+}>;

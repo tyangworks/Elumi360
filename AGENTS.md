@@ -33,6 +33,19 @@ Important business rules require tests, and bug fixes should include regression 
 
 Local Windows E2E tests assume a manually running server: use `npm run dev:e2e` in one terminal and `npm run test:e2e` in another, then stop the server with `Ctrl+C`. CI is the authoritative automated E2E gate and uses Playwright's Linux `webServer` lifecycle through `npm run test:e2e:ci`.
 
+## Environment Configuration Rules
+
+1. Never commit `.env`, `.env.local`, or real secrets.
+2. Never place secrets in `NEXT_PUBLIC_*` variables.
+3. Never print raw `process.env`.
+4. Never add a required third-party key before its integration task.
+5. Use the typed environment boundary instead of scattered `process.env` access.
+6. Do not redefine `NODE_ENV`; use `ELUMI_ENV` for Elumi360 deployment semantics.
+7. When adding an integration, add only its required variables, documentation, validation, examples, and tests.
+8. Keep server secrets behind the server-only environment boundary.
+9. Never weaken validation merely to make CI pass.
+10. Never invent production values.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

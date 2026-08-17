@@ -53,7 +53,7 @@ npm run build
 
 ## Environment
 
-Copy `.env.example` to `.env.local` when local public configuration is needed. The application name is a typed code configuration constant. `NEXT_PUBLIC_APP_URL` is optional in TASK-001 and is validated when supplied. No service credentials are required.
+Environment configuration is typed and server-only. Copy `.env.example` to `.env.local` for local overrides; `.env.local` is ignored and must never contain committed secrets. See [`docs/ENVIRONMENT.md`](./docs/ENVIRONMENT.md) for supported environments, URL resolution, logging configuration, Vercel behavior, and future integration rules. No third-party service credentials are required by TASK-002.
 
 ## Architecture
 
