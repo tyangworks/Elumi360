@@ -25,7 +25,8 @@
     "dev:e2e": "next dev -p 3100",
     "start:e2e": "next start -p 3100",
     "test:e2e": "playwright test",
-    "test:e2e:ci": "playwright test --config=playwright.ci.config.ts"
+    "test:e2e:ci": "playwright test --config=playwright.ci.config.ts",
+    "test:e2e:auth": "playwright test --config=playwright.auth.config.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",

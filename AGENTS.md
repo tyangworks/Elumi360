@@ -65,6 +65,17 @@ Local Windows E2E tests assume a manually running server: use `npm run dev:e2e` 
 15. Future Data API tables require explicit RLS review in the owning task.
 16. Never expose the local Supabase stack to external or public traffic.
 
+## Authentication Rules
+
+1. Use verified `auth.getClaims()` for server-side identity decisions; never use `getSession()` as proof of identity.
+2. Preserve Supabase cookie mutations on both normal Proxy responses and redirects.
+3. Sanitize authentication return paths and reject open redirects.
+4. Do not expose raw Auth errors, passwords, tokens, cookie values, or token hashes.
+5. Do not create profiles, roles, RBAC, or business identity modeling before TASK-005.
+6. Do not create an admin/service-role client or add OAuth, MFA, or password-reset flows without an owning task.
+7. Keep Supabase-dependent authentication E2E separate from default credential-free CI.
+8. Never manually edit generated database types.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

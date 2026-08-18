@@ -57,6 +57,10 @@ npm run supabase:stop
 
 On Windows, run `cd /d C:\Elumi360` first, then create or update the ignored `.env.local` manually with the local API URL and public key reported by `npm run supabase:status`. See [`docs/SUPABASE.md`](./docs/SUPABASE.md) for the reduced profile, Podman/WSL port-forwarding troubleshooting, migration, seed, generated-types, Studio, and troubleshooting workflows.
 
+## Authentication Local Development
+
+TASK-004 provides email/password authentication with SSR cookies, Next.js 16 `proxy.ts`, and a protected `/account` route. For local authentication, keep email confirmations disabled and run the application plus local Supabase stack as documented in [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md). With the app running on port 3100, run `npm run test:e2e:auth`; this workflow is separate from the credential-free default E2E suite and creates its test account through the normal sign-up form. Reset the local database afterward with `npm run db:reset`. Profiles, roles, OAuth, MFA, and password reset are deferred to their owning tasks.
+
 ## Quality
 
 ```bash
