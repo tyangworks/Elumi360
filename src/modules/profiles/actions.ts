@@ -1,0 +1,41 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getVerifiedAuthClaims } from "@/modules/auth/server";
+
+import {
+  profileSafeError,
+  profileValidationErrors,
+  type ProfileActionState,
+} from "./errors";
+import { getProfilesTable } from "./types";
+import { parseProfileUpdatePayload } from "./validation";
+
+export async function updateCurrentProfile(
+  payload: unknown,
+): Promise<ProfileActionState> {
+  const parsed = parseProfileUpdatePayload(payload);
+  if (!parsed.success) return profileValidationErrors(parsed.error);
+
+  const claims = await getVerifiedAuthClaims();
+  if (!claims) return profileSafeError();
+
+  try {
+    const client = await createSupabaseServerClient();
+    const { error } = await getProfilesTable(client)
+      .update({ display_name: parsed.data.displayName })
+      .eq("id", claims.sub)
+      .select("id,display_name,created_at,updated_at")
+      .maybeSingle();
+
+    if (error) return profileSafeError();
+
+    revalidatePath("/account");
+    revalidatePath("/account/profile");
+    return { status: "success", message: "Profile saved." };
+  } catch {
+    return profileSafeError();
+  }
+}

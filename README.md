@@ -59,7 +59,21 @@ On Windows, run `cd /d C:\Elumi360` first, then create or update the ignored `.e
 
 ## Authentication Local Development
 
-TASK-004 provides email/password authentication with SSR cookies, Next.js 16 `proxy.ts`, and a protected `/account` route. For local authentication, keep email confirmations disabled and run the application plus local Supabase stack as documented in [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md). With the app running on port 3100, run `npm run test:e2e:auth`; this workflow is separate from the credential-free default E2E suite and creates its test account through the normal sign-up form. Reset the local database afterward with `npm run db:reset`. Profiles, roles, OAuth, MFA, and password reset are deferred to their owning tasks.
+TASK-004 provides email/password authentication with SSR cookies, Next.js 16 `proxy.ts`, and a protected `/account` route. For local authentication, keep email confirmations disabled and run the application plus local Supabase stack as documented in [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md). With the app running on port 3100, run `npm run test:e2e:auth`; this workflow is separate from the credential-free default E2E suite and creates its test account through the normal sign-up form. Reset the local database afterward with `npm run db:reset`. Roles, OAuth, MFA, and password reset remain deferred to their owning tasks.
+
+## Profiles Local Development
+
+TASK-005 adds a private owner-only profile with an optional display name at `/account/profile`. Read the schema, grants, RLS, trigger, and separate validation workflows in [`docs/PROFILES.md`](./docs/PROFILES.md). Local profile validation uses only public Supabase configuration:
+
+```bash
+npm run db:reset
+npm run db:lint
+npm run db:types
+npm run test:profiles:rls
+npm run test:e2e:profiles
+```
+
+The profile workflow does not add an admin client, service-role key, email-change flow, roles, or business identity models. Reset local state after integration tests; do not run these commands against a hosted project.
 
 ## Quality
 

@@ -37,4 +37,4 @@ The test creates a unique local account through the public sign-up form. It uses
 
 Local confirmations stay disabled so authentication E2E is deterministic without Mailpit. Hosted environments may enable confirmation later with appropriate Site URL, redirect URL, email template, and SMTP decisions. `/auth/confirm` accepts only the supported signup/email token-hash types (`email` and `signup`), removes tokens from the final URL, and maps failures to a stable error code.
 
-Password reset, OAuth, magic links, OTP login, phone auth, MFA, passkeys, profiles, roles, and business authorization are intentionally deferred. Never add service-role/admin configuration or mutate a hosted project from this task.
+Password reset, OAuth, magic links, OTP login, phone auth, MFA, passkeys, roles, and business authorization remain deferred to their owning tasks. Private account Profiles are implemented separately in [`PROFILES.md`](./PROFILES.md). Never add service-role/admin configuration or mutate a hosted project from this task.

@@ -71,10 +71,25 @@ Local Windows E2E tests assume a manually running server: use `npm run dev:e2e` 
 2. Preserve Supabase cookie mutations on both normal Proxy responses and redirects.
 3. Sanitize authentication return paths and reject open redirects.
 4. Do not expose raw Auth errors, passwords, tokens, cookie values, or token hashes.
-5. Do not create profiles, roles, RBAC, or business identity modeling before TASK-005.
+5. Do not create roles, RBAC, or business identity modeling outside the owning task.
 6. Do not create an admin/service-role client or add OAuth, MFA, or password-reset flows without an owning task.
 7. Keep Supabase-dependent authentication E2E separate from default credential-free CI.
 8. Never manually edit generated database types.
+
+## Profiles Rules
+
+1. `profiles.id` is the Supabase Auth user UUID and references `auth.users(id)` with cascade.
+2. Do not duplicate Auth email into `public.profiles`.
+3. Never accept a profile owner UUID from a client mutation payload; derive it from verified claims.
+4. Profiles are private owner-only data in TASK-005, not public directory data.
+5. No role, account-type, provider, parent, family, or membership column belongs in Profiles.
+6. Every Profiles schema change requires a migration and genuinely regenerated database types.
+7. Exposed profile tables require explicit least-privilege grants and RLS; RLS is not a substitute for grants.
+8. Review trigger helper privileges and use controlled search paths for security-definer functions.
+9. Normal profile CRUD never uses a service-role/admin client.
+10. Do not seed `auth.users`; local RLS tests create users through public sign-up only.
+11. Keep local RLS/profile E2E workflows separate from credential-free default tests.
+12. Do not start the next task.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
