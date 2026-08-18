@@ -46,6 +46,25 @@ Local Windows E2E tests assume a manually running server: use `npm run dev:e2e` 
 9. Never weaken validation merely to make CI pass.
 10. Never invent production values.
 
+## Supabase Rules
+
+1. Never use a Supabase secret or service-role key in browser code.
+2. Never create an admin client unless a task explicitly requires it.
+3. Never use deprecated Supabase auth-helper packages.
+4. Use `@supabase/ssr` for Next.js browser/server SSR client infrastructure.
+5. Use only current `getAll`/`setAll` cookie adapter APIs.
+6. Do not implement Authentication before TASK-004.
+7. Do not create business tables before their owning task.
+8. Every schema change must be represented by a migration.
+9. Do not treat Dashboard-only edits as the source of truth.
+10. Seed files contain data, not schema DDL.
+11. Never seed production credentials or real personal information.
+12. Regenerate database types after migrations.
+13. Never manually edit generated database types.
+14. Never run destructive database commands against linked or remote projects without an explicit task and environment confirmation.
+15. Future Data API tables require explicit RLS review in the owning task.
+16. Never expose the local Supabase stack to external or public traffic.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know

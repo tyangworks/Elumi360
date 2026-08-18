@@ -1,0 +1,4 @@
+-- Elumi360 local development seed.
+-- TASK-003 intentionally contains no business seed rows.
+-- Add deterministic INSERT statements as schemas are introduced.
+-- Do not add DDL here; schema belongs in migrations.

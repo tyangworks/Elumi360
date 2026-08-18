@@ -34,3 +34,26 @@ export function invalidEnvironmentConfig(
 ): EnvironmentConfigError {
   return new EnvironmentConfigError([{ field, message }]);
 }
+
+export class SupabasePublicConfigError extends Error {
+  constructor(issues: readonly EnvironmentIssue[]) {
+    super(
+      [
+        "Invalid Supabase public configuration:",
+        ...issues.map((issue) => `- ${issue.field}: ${issue.message}`),
+      ].join("\n"),
+    );
+    this.name = "SupabasePublicConfigError";
+  }
+}
+
+export function supabasePublicConfigErrorFromZod(
+  error: z.ZodError,
+): SupabasePublicConfigError {
+  return new SupabasePublicConfigError(
+    error.issues.map((issue) => ({
+      field: issue.path.length > 0 ? issue.path.join(".") : "configuration",
+      message: issue.message,
+    })),
+  );
+}

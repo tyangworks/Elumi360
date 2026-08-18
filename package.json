@@ -15,12 +15,21 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "supabase:start": "supabase start -x realtime,storage-api,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor",
+    "supabase:stop": "supabase stop",
+    "supabase:status": "supabase status",
+    "db:reset": "supabase db reset --local",
+    "db:lint": "supabase db lint --local --fail-on error",
+    "db:migration:new": "supabase migration new",
+    "db:types": "node scripts/generate-db-types.mjs",
     "dev:e2e": "next dev -p 3100",
     "start:e2e": "next start -p 3100",
     "test:e2e": "playwright test",
     "test:e2e:ci": "playwright test --config=playwright.ci.config.ts"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.4",
+    "@supabase/supabase-js": "^2.112.3",
     "@tailwindcss/postcss": "4.3.3",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -45,6 +54,7 @@
     "jsdom": "30.0.1",
     "prettier": "3.9.6",
     "prettier-plugin-tailwindcss": "0.8.1",
+    "supabase": "2.114.0",
     "typescript": "6.0.3",
     "vitest": "4.1.10"
   }

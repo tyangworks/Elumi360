@@ -42,6 +42,21 @@ The local Playwright command assumes the development server is already running a
 
 GitHub Actions runs the authoritative production E2E lifecycle on Linux with `npm run test:e2e:ci`.
 
+## Supabase Local Development
+
+TASK-003 provides the Supabase client and local CLI foundation without authentication or business tables. On this 8 GB Windows development machine, the default local profile intentionally excludes currently unused high-resource services so the stack remains reliable. Podman is the current Docker-compatible runtime.
+
+```bash
+npm run supabase:start
+npm run supabase:status
+npm run db:reset
+npm run db:lint
+npm run db:types
+npm run supabase:stop
+```
+
+On Windows, run `cd /d C:\Elumi360` first, then create or update the ignored `.env.local` manually with the local API URL and public key reported by `npm run supabase:status`. See [`docs/SUPABASE.md`](./docs/SUPABASE.md) for the reduced profile, Podman/WSL port-forwarding troubleshooting, migration, seed, generated-types, Studio, and troubleshooting workflows.
+
 ## Quality
 
 ```bash
