@@ -1,12 +1,12 @@
 # Elumi360 — TASK-005 Profiles Foundation
 
-**Task ID:** TASK-005  
-**Phase:** Phase 00 — Engineering Foundation  
-**Status:** READY FOR DEVELOPMENT  
-**Depends on:** TASK-004 — Authentication Foundation (APPROVED + COMMITTED `d1607b2` + TAGGED `task-004-complete`)  
-**Next task:** Per Master Task Index; TASK-005 must not start it  
-**Repository root:** `C:\Elumi360`  
-**Canonical specification path:** `C:\Elumi360\specs\phase-00\TASK-005.md`  
+**Task ID:** TASK-005
+**Phase:** Phase 00 — Engineering Foundation
+**Status:** READY FOR DEVELOPMENT
+**Depends on:** TASK-004 — Authentication Foundation (APPROVED + COMMITTED `d1607b2` + TAGGED `task-004-complete`)
+**Next task:** Per Master Task Index; TASK-005 must not start it
+**Repository root:** `C:\Elumi360`
+**Canonical specification path:** `C:\Elumi360\specs\phase-00\TASK-005.md`
 **Reference date:** 2026-08-18
 
 ---

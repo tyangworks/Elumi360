@@ -1,0 +1,70 @@
+# Elumi360 Project State
+
+Current phase: Phase 00 — Engineering Foundation
+
+Repository root: `C:\Elumi360`
+
+## Approved tasks
+
+- TASK-001 Repository Foundation — `7ad7664`, `task-001-complete`
+- TASK-002 Environment Configuration — `cc1e0b7`, `task-002-complete`
+- TASK-003 Supabase Foundation — `d606792`, `task-003-complete`
+- TASK-004 Authentication Foundation — `d1607b2`, `task-004-complete`
+- TASK-005 Profiles Foundation — `4854e36`, `task-005-complete`
+
+TASK-006 has not started.
+
+## Technical baseline
+
+Elumi360 is a modular monolith using Next.js 16 App Router, React, strict
+TypeScript, Tailwind CSS, shadcn/ui, npm, Vitest, React Testing Library, and
+Playwright. Server Components remain the default.
+
+Supabase is accessed through typed `@supabase/ssr` browser/server factories
+with public URL and publishable-key configuration. Local development uses the
+reduced Supabase service profile on the 8 GB Windows host, with Podman through
+WSL as the Docker-compatible runtime. No service-role, secret, or admin client
+is part of the application.
+
+## Authentication and Profiles
+
+TASK-004 uses email/password Auth, request-scoped SSR cookies, Next.js root
+`proxy.ts`, safe internal redirects, and `auth.getClaims()` for trusted server
+identity. `/account` and descendants are protected independently of Proxy.
+
+TASK-005 adds private owner-only `public.profiles`, keyed by the Auth UUID,
+with optional `display_name` and database-maintained timestamps. A trigger
+creates profiles for new Auth users and the migration backfills existing users.
+RLS and least-privilege grants allow authenticated users to read their own row
+and update only `display_name`. Email remains Auth-owned.
+
+## Database workflow
+
+Schema changes use descriptive Supabase migrations. Local validation is:
+
+```text
+npm run supabase:start
+npm run supabase:status
+npm run db:reset
+npm run db:lint
+npm run db:types
+```
+
+Generated database types come from the local schema and are never hand-edited.
+RLS integration and Auth/Profile browser E2E are separate local workflows.
+
+## Validation and delivery workflow
+
+Repository gates are `npm run format:check`, `npm run lint`,
+`npm run typecheck`, `npm test`, and `npm run build`. Default E2E remains
+credential-free; Supabase-backed Auth/Profile E2E requires the authoritative
+local host runtime.
+
+Each task follows Developer implementation and repository gates, authoritative
+Windows host validation, Independent Reviewer approval, then commit and tag.
+The TASK-005 Reviewer LOW follow-up is to explicitly test attempted immutable
+`id` and `updated_at` updates in a future validation pass.
+
+The authoritative Windows host uses Podman/WSL, IPv4 localhost checks, and the
+reduced Supabase profile; the agent sandbox may not have access to that runtime.
+Host-only results must remain distinguished from repository-verified results.
