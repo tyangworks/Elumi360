@@ -1,6 +1,6 @@
 # Elumi360 Project State
 
-Current phase: Phase 00 — Engineering Foundation
+Current phase: Phase 00 — Public Alpha
 
 Repository root: `C:\Elumi360`
 
@@ -16,6 +16,7 @@ Repository root: `C:\Elumi360`
 - TASK-008 Internationalization Foundation — `4c8fb70`, `task-008-complete`
 - TASK-009 Provider Foundation — `fde6e37`, `task-009-complete`
 - TASK-010 Provider Membership Foundation — `89ab09f`, `task-010-complete`
+- TASK-011 Provider Import Foundation — `228c66c`, `task-011-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -114,5 +115,13 @@ membership is now a private, Provider-scoped authorization boundary with
 composite identity, owner/staff lifecycle constraints, active-owner
 uniqueness, cascading integrity, least-privilege RLS, and verified-identity
 server helpers. No membership management, claim workflow, platform-role
-change, or TASK-011 functionality was implemented. The autonomous pilot is
-complete and stopped before TASK-011.
+change, or later Public Alpha functionality was implemented.
+
+TASK-011 is COMPLETE. Implementation commit: `228c66c`; tag:
+`task-011-complete`. Independent Reviewer: APPROVE. Validation: PASS. The
+database now provides private provider-import batches and records with
+provenance, canonical validation, idempotent source/slug deduplication,
+inactive imported Providers, and admin-only security-definer ingestion. Raw
+payloads remain private and no crawler, queue, publication, claim, directory,
+or admin operations workflow was added. Next: TASK-012 Public Provider
+Directory; TASK-012 has not been implemented.
