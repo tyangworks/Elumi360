@@ -14,6 +14,7 @@ Repository root: `C:\Elumi360`
 - TASK-006 Role Framework — `6728265`, `task-006-complete`
 - TASK-007 UI System Foundation — `8fcc895`, `task-007-complete`
 - TASK-008 Internationalization Foundation — `4c8fb70`, `task-008-complete`
+- TASK-009 Provider Foundation — `fde6e37`, `task-009-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -97,5 +98,11 @@ TASK-008 is COMPLETE. Implementation commit: `4c8fb70`; tag:
 application now has typed English/French resources, deterministic locale
 resolution, safe accessible switching, server/client translation boundaries,
 Intl formatting helpers, and localized metadata/document language without
-changing route, auth, profile, or authorization behavior. TASK-009 is not yet
-implemented.
+changing route, auth, profile, or authorization behavior.
+
+TASK-009 is COMPLETE. Implementation commit: `fde6e37`; tag:
+`task-009-complete`. Independent Reviewer: APPROVE. Validation: PASS. The
+database now owns the owner-independent Provider identity, normalized slug and
+name constraints, active/inactive lifecycle, active-only public RLS visibility,
+and least-privilege grants; the typed server read remains isolated under the
+Provider module boundary. TASK-010 is not yet implemented.
