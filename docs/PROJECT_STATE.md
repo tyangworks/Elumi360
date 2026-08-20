@@ -11,8 +11,10 @@ Repository root: `C:\Elumi360`
 - TASK-003 Supabase Foundation — `d606792`, `task-003-complete`
 - TASK-004 Authentication Foundation — `d1607b2`, `task-004-complete`
 - TASK-005 Profiles Foundation — `4854e36`, `task-005-complete`
+- TASK-006 Role Framework — `6728265`, `task-006-complete`
 
-TASK-006 has not started.
+TASK-006 is COMPLETE. Independent Reviewer: APPROVE; no reviewer findings.
+Authoritative host validation is complete.
 
 ## Technical baseline
 
@@ -37,6 +39,14 @@ with optional `display_name` and database-maintained timestamps. A trigger
 creates profiles for new Auth users and the migration backfills existing users.
 RLS and least-privilege grants allow authenticated users to read their own row
 and update only `display_name`. Email remains Auth-owned.
+
+TASK-006 adds platform-global roles only through the `public.platform_role` enum
+and `public.platform_role_assignments`. The initial and only role is `admin`.
+Authenticated users have owner-only SELECT access and no assignment mutation
+access. `public.has_platform_role(...)` is `SECURITY INVOKER`, and
+`auth.getClaims()` remains the trusted server identity boundary. There is no
+service-role/admin application client, parent/provider/family/organization
+membership modeling, permission framework, or JWT/Auth Hook role authority.
 
 ## Database workflow
 
@@ -68,3 +78,5 @@ The TASK-005 Reviewer LOW follow-up is to explicitly test attempted immutable
 The authoritative Windows host uses Podman/WSL, IPv4 localhost checks, and the
 reduced Supabase profile; the agent sandbox may not have access to that runtime.
 Host-only results must remain distinguished from repository-verified results.
+
+TASK-007 not started.
