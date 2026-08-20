@@ -53,8 +53,21 @@ export const messageKeys = [
   "loadingPage",
   "loadingAccount",
   "pageLoadError",
+  "pageNotFound",
   "accountLoadError",
   "tryAgain",
+  "providers",
+  "providerDirectory",
+  "providerDirectoryDescription",
+  "providerSearchLabel",
+  "providerSearchPlaceholder",
+  "providerSearchAction",
+  "providerDirectoryEmpty",
+  "providerDirectoryError",
+  "providerNotFound",
+  "providerBackToDirectory",
+  "providerNext",
+  "providerPrevious",
 ] as const;
 
 export type MessageKey = (typeof messageKeys)[number];
@@ -116,8 +129,22 @@ const en: Messages = {
   loadingPage: "Loading page",
   loadingAccount: "Loading account",
   pageLoadError: "We could not load this page.",
+  pageNotFound: "Page not found.",
   accountLoadError: "We could not load your account.",
   tryAgain: "Try again",
+  providers: "Providers",
+  providerDirectory: "Provider directory",
+  providerDirectoryDescription:
+    "Discover active providers offering classes, camps and activities.",
+  providerSearchLabel: "Search providers",
+  providerSearchPlaceholder: "Search by provider name",
+  providerSearchAction: "Search",
+  providerDirectoryEmpty: "No providers match your search.",
+  providerDirectoryError: "We could not load the provider directory.",
+  providerNotFound: "Provider not found.",
+  providerBackToDirectory: "Back to provider directory",
+  providerNext: "Next",
+  providerPrevious: "Previous",
 };
 
 const fr: Messages = {
@@ -178,8 +205,23 @@ const fr: Messages = {
   loadingPage: "Chargement de la page",
   loadingAccount: "Chargement du compte",
   pageLoadError: "Nous n’avons pas pu charger cette page.",
+  pageNotFound: "Page introuvable.",
   accountLoadError: "Nous n’avons pas pu charger votre compte.",
   tryAgain: "Réessayer",
+  providers: "Fournisseurs",
+  providerDirectory: "Répertoire des fournisseurs",
+  providerDirectoryDescription:
+    "Découvrez les fournisseurs actifs qui offrent des cours, camps et activités.",
+  providerSearchLabel: "Rechercher des fournisseurs",
+  providerSearchPlaceholder: "Rechercher par nom de fournisseur",
+  providerSearchAction: "Rechercher",
+  providerDirectoryEmpty: "Aucun fournisseur ne correspond à votre recherche.",
+  providerDirectoryError:
+    "Nous n’avons pas pu charger le répertoire des fournisseurs.",
+  providerNotFound: "Fournisseur introuvable.",
+  providerBackToDirectory: "Retour au répertoire des fournisseurs",
+  providerNext: "Suivant",
+  providerPrevious: "Précédent",
 };
 
 export const messages: Record<Locale, Messages> = { en, fr };

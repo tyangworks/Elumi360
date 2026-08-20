@@ -169,9 +169,9 @@ async function main() {
     "Unassigned predicate result was not false.",
   );
 
-  await runPsql(`insert into public.platform_role_assignments (profile_id, role) values ('${userB.userId}', 'admin');
+  await runPsql(`do $$ begin
+    insert into public.platform_role_assignments (profile_id, role) values ('${userB.userId}', 'admin');
     delete from public.profiles where id = '${userB.userId}';
-    do $$ begin
       if exists (select 1 from public.platform_role_assignments where profile_id = '${userB.userId}') then
         raise exception 'profile deletion did not cascade to assignments';
       end if;

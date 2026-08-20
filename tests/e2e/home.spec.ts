@@ -110,3 +110,32 @@ test("health endpoint is healthy", async ({ request }) => {
     service: "elumi360-web",
   });
 });
+
+test("public provider directory is browseable and hides unavailable providers", async ({
+  page,
+}) => {
+  const directoryResponse = await page.goto("/providers");
+  expect(directoryResponse?.ok()).toBeTruthy();
+  await expect(
+    page.getByRole("heading", { name: "Provider directory" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Search providers")).toBeVisible();
+
+  const unavailableResponse = await page.goto("/providers/not-a-provider");
+  expect(unavailableResponse?.ok()).toBeTruthy();
+  await expect(
+    page.getByRole("heading", { name: "Provider not found." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Back to provider directory" }),
+  ).toHaveAttribute("href", "/providers");
+
+  const unrelatedResponse = await page.goto("/does-not-exist");
+  expect(unrelatedResponse?.status()).toBe(404);
+  await expect(
+    page.getByRole("heading", { name: "Page not found." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "Home" }),
+  ).toHaveAttribute("href", "/");
+});

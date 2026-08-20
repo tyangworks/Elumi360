@@ -31,6 +31,12 @@ function Header({
           >
             {messages.home}
           </Link>
+          <Link
+            className="hover:bg-surface-muted hidden rounded-md px-3 py-2 text-sm font-medium sm:inline-flex"
+            href="/providers"
+          >
+            {messages.providers}
+          </Link>
           {authenticated ? (
             <Link
               className="hover:bg-surface-muted rounded-md px-3 py-2 text-sm font-medium"

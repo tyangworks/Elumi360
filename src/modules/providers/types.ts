@@ -2,6 +2,27 @@ import type { Database } from "@/types/database.types";
 
 export type Provider = Database["public"]["Tables"]["providers"]["Row"];
 
+export const PROVIDER_DIRECTORY_PAGE_SIZE = 12;
+export const PROVIDER_DIRECTORY_MAX_PAGE = 1000;
+export const PROVIDER_DIRECTORY_MAX_QUERY_LENGTH = 80;
+
+export type ProviderDirectoryQuery = Readonly<{
+  search: string;
+  page: number;
+}>;
+
+export type ProviderDirectoryResult = Readonly<{
+  providers: readonly Provider[];
+  page: number;
+  hasNextPage: boolean;
+  error: boolean;
+}>;
+
+export type PublicProviderDetailResult =
+  | Readonly<{ status: "found"; provider: Provider }>
+  | Readonly<{ status: "not_found" }>
+  | Readonly<{ status: "error" }>;
+
 const providerSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function parseProviderSlug(value: unknown): string | null {
@@ -11,4 +32,24 @@ export function parseProviderSlug(value: unknown): string | null {
     return null;
   }
   return slug;
+}
+
+export function parseProviderDirectoryQuery(
+  search: unknown,
+  page: unknown,
+): ProviderDirectoryQuery {
+  const normalizedSearch =
+    typeof search === "string"
+      ? search.trim().slice(0, PROVIDER_DIRECTORY_MAX_QUERY_LENGTH)
+      : "";
+  const parsedPage = typeof page === "string" ? Number(page) : Number.NaN;
+  return {
+    search: normalizedSearch,
+    page:
+      Number.isInteger(parsedPage) &&
+      parsedPage > 0 &&
+      parsedPage <= PROVIDER_DIRECTORY_MAX_PAGE
+        ? parsedPage
+        : 1,
+  };
 }

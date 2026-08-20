@@ -21,8 +21,22 @@ client can insert, update, or delete providers, and no role or membership can
 bypass this foundation policy.
 
 The server module `src/modules/providers/server.ts` validates and normalizes a
-slug, queries only active providers, and returns `null` on invalid input or a
+slug, queries only active providers, and returns safe empty/error results on a
 database error. It does not accept an owner/profile identifier.
 
-Provider pages, provisioning, ownership, staff, claims, and membership
-authorization are intentionally future work.
+## Public directory (TASK-012)
+
+The public, read-only directory is available at `/providers`, with active
+Provider details at `/providers/[slug]`. Directory search is a bounded,
+case-insensitive substring match against the database-owned `name` and `slug`;
+results use deterministic name-then-slug ordering and bounded offset
+pagination. Invalid search or pagination input falls back to safe defaults.
+
+Only active Providers visible through the existing anonymous/authenticated RLS
+and SELECT grants are directory data. Public reads select only the Provider
+identity, slug, name, lifecycle status, and database timestamps. Provider
+imports, raw payloads, provenance, and unreviewed/inactive records remain
+private and are never queried or rendered by public pages.
+
+Provisioning, ownership, staff, claims, and membership authorization remain
+future work owned by their respective tasks.

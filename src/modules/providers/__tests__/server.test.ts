@@ -24,9 +24,13 @@ describe("public provider read", () => {
     });
     const { getPublicProviderBySlug } = await import("../server");
 
-    await expect(getPublicProviderBySlug(" North-Star ")).resolves.toEqual(
-      expect.objectContaining({ slug: "north-star", status: "active" }),
-    );
+    await expect(getPublicProviderBySlug(" North-Star ")).resolves.toEqual({
+      status: "found",
+      provider: expect.objectContaining({
+        slug: "north-star",
+        status: "active",
+      }),
+    });
     expect(from).toHaveBeenCalledWith("providers");
     expect(eqSlug).toHaveBeenCalledWith("slug", "north-star");
     expect(eqStatus).toHaveBeenCalledWith("status", "active");
@@ -34,8 +38,12 @@ describe("public provider read", () => {
 
   it("fails closed for invalid input and database errors", async () => {
     const { getPublicProviderBySlug } = await import("../server");
-    await expect(getPublicProviderBySlug("../private")).resolves.toBeNull();
+    await expect(getPublicProviderBySlug("../private")).resolves.toEqual({
+      status: "not_found",
+    });
     maybeSingle.mockResolvedValue({ data: null, error: new Error("private") });
-    await expect(getPublicProviderBySlug("north-star")).resolves.toBeNull();
+    await expect(getPublicProviderBySlug("north-star")).resolves.toEqual({
+      status: "error",
+    });
   });
 });
