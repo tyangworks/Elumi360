@@ -28,6 +28,7 @@
     "test:e2e:ci": "playwright test --config=playwright.ci.config.ts",
     "test:e2e:auth": "playwright test --config=playwright.auth.config.ts",
     "test:profiles:rls": "node scripts/test-profiles-rls.mjs",
+    "test:authorization:rls": "node scripts/test-authorization-rls.mjs",
     "test:e2e:profiles": "playwright test --config=playwright.profiles.config.ts"
   },
   "dependencies": {

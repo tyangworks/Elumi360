@@ -34,6 +34,32 @@ export type Database = {
   };
   public: {
     Tables: {
+      platform_role_assignments: {
+        Row: {
+          created_at: string;
+          profile_id: string;
+          role: Database["public"]["Enums"]["platform_role"];
+        };
+        Insert: {
+          created_at?: string;
+          profile_id: string;
+          role: Database["public"]["Enums"]["platform_role"];
+        };
+        Update: {
+          created_at?: string;
+          profile_id?: string;
+          role?: Database["public"]["Enums"]["platform_role"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "platform_role_assignments_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           created_at: string;
@@ -60,10 +86,13 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      has_platform_role: {
+        Args: { p_role: Database["public"]["Enums"]["platform_role"] };
+        Returns: boolean;
+      };
     };
     Enums: {
-      [_ in never]: never;
+      platform_role: "admin";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -193,6 +222,8 @@ export const Constants = {
     Enums: {},
   },
   public: {
-    Enums: {},
+    Enums: {
+      platform_role: ["admin"],
+    },
   },
 } as const;

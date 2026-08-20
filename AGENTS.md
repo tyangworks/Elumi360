@@ -76,6 +76,15 @@ Local Windows E2E tests assume a manually running server: use `npm run dev:e2e` 
 7. Keep Supabase-dependent authentication E2E separate from default credential-free CI.
 8. Never manually edit generated database types.
 
+## Authorization Rules
+
+1. Platform roles are platform-global authorization classifications only.
+2. Domain memberships must be modeled by their owning business domain.
+3. Never put provider, parent, family, or organization membership into `public.platform_role`.
+4. Use verified `auth.getClaims()` identity for server authorization and never trust client-provided identity.
+5. Platform-role assignments are database-owned; do not add role authority to Auth metadata, custom JWT claims, or Auth Hooks.
+6. Do not introduce role-management UI/API, permission frameworks, role hierarchies, or service-role application clients without an owning task.
+
 ## Profiles Rules
 
 1. `profiles.id` is the Supabase Auth user UUID and references `auth.users(id)` with cascade.
