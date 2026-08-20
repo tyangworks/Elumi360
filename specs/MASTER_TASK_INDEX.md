@@ -110,10 +110,90 @@ dashboard.
 
 Depends on: TASK-009; TASK-006 authorization foundation.
 
+## Locked Public Alpha roadmap
+
+The Public Alpha autonomous range is TASK-011 through TASK-015 inclusive.
+TASK-015 is the hard stop. These tasks extend the completed Provider,
+Provider Membership, Authentication, Profiles, Role, and database foundations;
+they do not redesign those foundations or pull later product domains forward.
+
+### TASK-011 — Provider Import Foundation
+
+Objective: Establish a deterministic, controlled path from crawler/source data
+through normalization, validation, deduplication, and provenance handling into
+the existing Provider domain, producing reviewable imported-provider state.
+
+Depends on: completed Provider Foundation; completed Provider Membership
+Foundation; existing database/Supabase foundations.
+
+Out of scope: raw crawler/source records as public data; public directory UI;
+provider claims; admin operations UI; programs, sessions, inventory, CRM,
+registration, or payment.
+
+### TASK-012 — Public Provider Directory
+
+Objective: Expose public provider listing/discovery, appropriate search and
+filtering, and provider detail using publishable Provider records produced by
+the existing domain and TASK-011. Raw or unreviewed source records must never
+be public directory data.
+
+Depends on: TASK-011; existing Provider Foundation.
+
+Out of scope: claim approval; admin operations; provider membership redesign;
+programs, sessions, inventory, CRM, registration, or payment.
+
+### TASK-013 — Provider Claim Workflow
+
+Objective: Allow an authenticated user to submit a controlled claim request
+for an existing Provider, preserving the distinction between authenticated
+identity, Provider entity, Provider membership, and claim request.
+
+Depends on: TASK-012; Authentication and Profiles foundations; Provider
+Foundation; Provider Membership Foundation.
+
+Out of scope: general admin dashboard; unrelated provider management; payment;
+CRM; programs, sessions, or inventory. Operational approval/rejection belongs
+to TASK-014 except for state transitions strictly required by this task’s
+data model. Provider is not a platform-global role.
+
+### TASK-014 — Admin Operations Foundation
+
+Objective: Establish the minimum platform-admin workflow, using the completed
+TASK-006 role, to review required imported/provider publication state and claim
+requests and approve, reject, or publish only the operations needed for Public
+Alpha.
+
+Depends on: TASK-006; TASK-011; TASK-012; TASK-013.
+
+Out of scope: generic RBAC/permission frameworks; impersonation; billing;
+CRM; program, session, or inventory administration; unrelated domain
+management.
+
+### TASK-015 — Public Alpha Launch Readiness
+
+Objective: Make the completed Public Alpha path safe, coherent, deployable,
+and operationally ready for limited real-user access: public browse/search and
+provider detail; authenticated registration/sign-in and claim submission; and
+platform-admin review with approve/reject/publish operations.
+
+TASK-015 owns launch-critical integration, regression, UX/error-state,
+security, operational-readiness, deployment-readiness, and documentation work
+genuinely required for this path. It must not use launch readiness to pull
+later product domains forward.
+
+Depends on: TASK-011; TASK-012; TASK-013; TASK-014; all required completed
+engineering foundations.
+
+Out of scope: programs, sessions, occurrences, inventory, CRM,
+registrations/enrollments as a business domain, payments/billing, reviews,
+unrelated marketplace expansion, and TASK-016 or later roadmap
+implementation.
+
 ## Pilot operating rules
 
 - TASK-007 through TASK-010 are the only authorized autonomous pilot range.
-- TASK-011 must not start automatically.
+- TASK-011 through TASK-015 are roadmap-locked, but no implementation task may
+  start automatically; each requires its own approved specification.
 - Only one task may be active at a time.
 - Each task requires specification → Developer → full local validation → Independent Reviewer → fixes/re-review if required → APPROVE → closure commit/tag → `PROJECT_STATE.md` update.
 - Reviewer approval is mandatory before closure.
@@ -122,4 +202,6 @@ Depends on: TASK-009; TASK-006 authorization foundation.
 - Normal lint, typecheck, test, RLS, E2E, and migration failures must be diagnosed and fixed automatically.
 - Full Access agents perform local Windows/Podman/Supabase validation themselves.
 - Hosted Supabase mutation remains forbidden.
-- TASK-010 closure ends the pilot and must result in `PILOT_COMPLETE / STOP`.
+- TASK-010 closure ended the autonomous pilot and resulted in
+  `PILOT_COMPLETE / STOP`. The Public Alpha range above is a planning lock,
+  not authorization to start TASK-011.
