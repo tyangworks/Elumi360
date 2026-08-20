@@ -15,6 +15,7 @@ Repository root: `C:\Elumi360`
 - TASK-007 UI System Foundation — `8fcc895`, `task-007-complete`
 - TASK-008 Internationalization Foundation — `4c8fb70`, `task-008-complete`
 - TASK-009 Provider Foundation — `fde6e37`, `task-009-complete`
+- TASK-010 Provider Membership Foundation — `89ab09f`, `task-010-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -105,4 +106,13 @@ TASK-009 is COMPLETE. Implementation commit: `fde6e37`; tag:
 database now owns the owner-independent Provider identity, normalized slug and
 name constraints, active/inactive lifecycle, active-only public RLS visibility,
 and least-privilege grants; the typed server read remains isolated under the
-Provider module boundary. TASK-010 is not yet implemented.
+Provider module boundary.
+
+TASK-010 is COMPLETE. Implementation commit: `89ab09f`; tag:
+`task-010-complete`. Independent Reviewer: APPROVE. Validation: PASS. Provider
+membership is now a private, Provider-scoped authorization boundary with
+composite identity, owner/staff lifecycle constraints, active-owner
+uniqueness, cascading integrity, least-privilege RLS, and verified-identity
+server helpers. No membership management, claim workflow, platform-role
+change, or TASK-011 functionality was implemented. The autonomous pilot is
+complete and stopped before TASK-011.
