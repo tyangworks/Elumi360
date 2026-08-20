@@ -138,4 +138,13 @@ and route-scoped while generic application 404 behavior remains generic. Raw
 or private import data is not exposed, no elevated/service-role application
 client was introduced, and no Provider Claim workflow was implemented.
 
-Next planned task: TASK-013 — Provider Claim Workflow. TASK-013 NOT STARTED.
+TASK-013 — Provider Claim Workflow is COMPLETE. Implementation commit:
+`ca5f99d59446df72047eef2a94164dda69a0355d`; tag: `task-013-complete`.
+Independent Reviewer: APPROVE. Validation: PASS. The application now provides
+an authenticated, verified-identity claim submission boundary for active public
+Providers, private claimant-scoped pending requests, active-Provider RLS and
+least-privilege grants, duplicate-safe submission, localized feedback, and a
+protected pending-claims view. Claims do not create memberships or grant
+Provider access; TASK-014 owns review and approval operations.
+
+Next planned task: TASK-014 — Admin Operations Foundation. TASK-014 NOT STARTED.
