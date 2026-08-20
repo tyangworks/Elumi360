@@ -113,10 +113,23 @@ test("health endpoint is healthy", async ({ request }) => {
 
   expect(response.status()).toBe(200);
   await expect(response).toBeOK();
+  expect(response.headers()["cache-control"]).toBe("no-store");
   expect(await response.json()).toEqual({
     status: "ok",
     service: "elumi360-web",
   });
+});
+
+test("responses include the alpha security headers", async ({ request }) => {
+  const response = await request.get("/");
+  const headers = response.headers();
+
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+  expect(headers["x-frame-options"]).toBe("DENY");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["permissions-policy"]).toBe(
+    "camera=(), microphone=(), geolocation=()",
+  );
 });
 
 test("public provider directory is browseable and hides unavailable providers", async ({
