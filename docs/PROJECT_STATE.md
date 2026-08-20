@@ -13,6 +13,7 @@ Repository root: `C:\Elumi360`
 - TASK-005 Profiles Foundation — `4854e36`, `task-005-complete`
 - TASK-006 Role Framework — `6728265`, `task-006-complete`
 - TASK-007 UI System Foundation — `8fcc895`, `task-007-complete`
+- TASK-008 Internationalization Foundation — `4c8fb70`, `task-008-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -89,4 +90,12 @@ Independent Reviewer: APPROVE. Validation: PASS. The application now has a
 shared responsive AppShell, semantic design tokens, reusable UI primitives,
 accessible status/loading/error patterns, and consistent public/authenticated
 route composition while preserving existing auth, profile, and authorization
-boundaries. TASK-008 is not yet implemented.
+boundaries.
+
+TASK-008 is COMPLETE. Implementation commit: `4c8fb70`; tag:
+`task-008-complete`. Independent Reviewer: APPROVE. Validation: PASS. The
+application now has typed English/French resources, deterministic locale
+resolution, safe accessible switching, server/client translation boundaries,
+Intl formatting helpers, and localized metadata/document language without
+changing route, auth, profile, or authorization behavior. TASK-009 is not yet
+implemented.
