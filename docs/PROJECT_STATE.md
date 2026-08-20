@@ -124,4 +124,18 @@ provenance, canonical validation, idempotent source/slug deduplication,
 inactive imported Providers, and admin-only security-definer ingestion. Raw
 payloads remain private and no crawler, queue, publication, claim, directory,
 or admin operations workflow was added. Next: TASK-012 Public Provider
-Directory; TASK-012 has not been implemented.
+Directory.
+
+TASK-012 — Public Provider Directory is COMPLETE. Implementation commit:
+`af82cc6f00d80089c5f54e988a79663308d1971b`; tag: `task-012-complete`.
+Independent Reviewer: APPROVE. Validation: PASS. Repository-verified and
+host-verified status is recorded by the approved validation evidence. The
+public Provider directory and active Provider detail pages are available;
+only publishable/active Provider data is exposed. Search and pagination input
+are safely normalized and bounded, repeated query parameters cannot crash the
+public route, and Provider-specific not-found/error behavior remains distinct
+and route-scoped while generic application 404 behavior remains generic. Raw
+or private import data is not exposed, no elevated/service-role application
+client was introduced, and no Provider Claim workflow was implemented.
+
+Next planned task: TASK-013 — Provider Claim Workflow. TASK-013 NOT STARTED.
