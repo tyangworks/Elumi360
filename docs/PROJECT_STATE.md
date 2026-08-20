@@ -13,6 +13,10 @@ Repository root: `C:\Elumi360`
 - TASK-005 Profiles Foundation — `4854e36`, `task-005-complete`
 - TASK-006 Role Framework — `6728265`, `task-006-complete`
 
+Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
+
+The autonomous pilot range is TASK-007 through TASK-010.
+
 TASK-006 is COMPLETE. Independent Reviewer: APPROVE; no reviewer findings.
 Authoritative host validation is complete.
 
