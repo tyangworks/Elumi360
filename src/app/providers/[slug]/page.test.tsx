@@ -1,0 +1,73 @@
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const getPublicProviderBySlug = vi.fn();
+const getVerifiedAuthClaims = vi.fn();
+
+vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
+vi.mock("@/components/shared/app-shell", () => ({
+  AppShell: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+}));
+vi.mock("@/components/shared/status", () => ({
+  ErrorState: () => <p>error</p>,
+}));
+vi.mock("@/lib/i18n/server", () => ({
+  getRequestMessages: vi.fn(async () => ({
+    locale: "en",
+    messages: {
+      providerBackToDirectory: "Back to provider directory",
+      providerClaimAction: "Claim this provider",
+      providerNotFound: "Provider not found.",
+      pageLoadError: "We could not load this page.",
+    },
+  })),
+}));
+vi.mock("@/modules/providers/server", () => ({
+  getPublicProviderBySlug,
+}));
+vi.mock("@/modules/auth/server", () => ({ getVerifiedAuthClaims }));
+
+describe("Provider detail claim CTA", () => {
+  afterEach(() => cleanup());
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    getPublicProviderBySlug.mockResolvedValue({
+      status: "found",
+      provider: {
+        id: "123e4567-e89b-12d3-a456-426614174000",
+        slug: "north-star",
+        name: "North Star",
+      },
+    });
+  });
+
+  it("redirects anonymous users to sign in with a safe return path", async () => {
+    getVerifiedAuthClaims.mockResolvedValue(null);
+    const { default: ProviderDetailPage } = await import("./page");
+    render(
+      await ProviderDetailPage({
+        params: Promise.resolve({ slug: "north-star" }),
+      }),
+    );
+    expect(
+      screen.getByRole("link", { name: "Claim this provider" }),
+    ).toHaveAttribute("href", "/sign-in?next=%2Fproviders%2Fnorth-star");
+  });
+
+  it("sends authenticated users to the protected claim form", async () => {
+    getVerifiedAuthClaims.mockResolvedValue({ sub: "profile-1" });
+    const { default: ProviderDetailPage } = await import("./page");
+    render(
+      await ProviderDetailPage({
+        params: Promise.resolve({ slug: "north-star" }),
+      }),
+    );
+    expect(
+      screen.getByRole("link", { name: "Claim this provider" }),
+    ).toHaveAttribute(
+      "href",
+      "/account/provider-claims?provider=123e4567-e89b-12d3-a456-426614174000",
+    );
+  });
+});

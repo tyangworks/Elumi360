@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/shared/app-shell";
 import { ErrorState } from "@/components/shared/status";
 import { getRequestMessages } from "@/lib/i18n/server";
+import { getVerifiedAuthClaims } from "@/modules/auth/server";
+import { signInPath } from "@/modules/auth/redirects";
 import { getPublicProviderBySlug } from "@/modules/providers/server";
 
 export async function generateMetadata({
@@ -47,6 +49,7 @@ export default async function ProviderDetailPage({
   }
 
   const provider = result.provider;
+  const claims = await getVerifiedAuthClaims();
 
   return (
     <AppShell locale={locale} messages={messages}>
@@ -62,6 +65,16 @@ export default async function ProviderDetailPage({
             {provider.name}
           </h1>
           <p className="text-muted mt-3">{provider.slug}</p>
+          <Link
+            className="bg-accent mt-6 inline-flex min-h-10 items-center rounded-md px-4 py-2 text-sm font-medium text-white"
+            href={
+              claims
+                ? `/account/provider-claims?provider=${provider.id}`
+                : signInPath(undefined, `/providers/${provider.slug}`)
+            }
+          >
+            {messages.providerClaimAction}
+          </Link>
         </div>
       </article>
     </AppShell>

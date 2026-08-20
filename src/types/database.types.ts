@@ -81,6 +81,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      provider_claim_requests: {
+        Row: {
+          claimant_profile_id: string;
+          created_at: string;
+          id: string;
+          provider_id: string;
+          status: Database["public"]["Enums"]["provider_claim_request_status"];
+          updated_at: string;
+        };
+        Insert: {
+          claimant_profile_id: string;
+          created_at?: string;
+          id?: string;
+          provider_id: string;
+          status?: Database["public"]["Enums"]["provider_claim_request_status"];
+          updated_at?: string;
+        };
+        Update: {
+          claimant_profile_id?: string;
+          created_at?: string;
+          id?: string;
+          provider_id?: string;
+          status?: Database["public"]["Enums"]["provider_claim_request_status"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_claim_requests_claimant_profile_id_fkey";
+            columns: ["claimant_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_claim_requests_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       provider_import_batches: {
         Row: {
           created_at: string;
@@ -266,6 +308,7 @@ export type Database = {
     };
     Enums: {
       platform_role: "admin";
+      provider_claim_request_status: "pending" | "withdrawn";
       provider_import_batch_status: "review" | "completed";
       provider_import_record_status: "pending" | "duplicate" | "invalid";
       provider_membership_role: "owner" | "staff";
@@ -402,6 +445,7 @@ export const Constants = {
   public: {
     Enums: {
       platform_role: ["admin"],
+      provider_claim_request_status: ["pending", "withdrawn"],
       provider_import_batch_status: ["review", "completed"],
       provider_import_record_status: ["pending", "duplicate", "invalid"],
       provider_membership_role: ["owner", "staff"],

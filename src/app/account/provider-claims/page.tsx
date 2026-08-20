@@ -1,0 +1,106 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+
+import { getRequestMessages } from "@/lib/i18n/server";
+import { getSafeInternalRedirectPath } from "@/modules/auth/redirects";
+import { getVerifiedAuthClaims } from "@/modules/auth/server";
+import { getPublicProviderById } from "@/modules/providers/server";
+import { ProviderClaimForm } from "@/modules/providers/claim/components/claim-form";
+import { getCurrentProviderClaims } from "@/modules/providers/claim/server";
+import { parseProviderClaimProviderId } from "@/modules/providers/claim/types";
+
+export default async function ProviderClaimsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ provider?: string }>;
+}) {
+  const claims = await getVerifiedAuthClaims();
+  if (!claims) {
+    redirect(
+      `/sign-in?next=${encodeURIComponent(getSafeInternalRedirectPath("/account/provider-claims", "/account"))}`,
+    );
+  }
+  const { messages } = await getRequestMessages();
+  const providerId = parseProviderClaimProviderId(
+    (await searchParams).provider,
+  );
+  const provider = providerId ? await getPublicProviderById(providerId) : null;
+  const currentClaims = await getCurrentProviderClaims();
+  const claimProviders = await Promise.all(
+    currentClaims.claims.map(async (claim) => ({
+      claim,
+      provider: await getPublicProviderById(claim.provider_id),
+    })),
+  );
+
+  return (
+    <section
+      className="mx-auto w-full max-w-2xl space-y-6"
+      aria-labelledby="provider-claims-title"
+    >
+      <Link className="text-sm underline" href="/account">
+        {messages.backToAccount}
+      </Link>
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold" id="provider-claims-title">
+          {messages.providerClaims}
+        </h1>
+        <p className="text-muted">{messages.providerClaimsDescription}</p>
+      </div>
+      {provider?.status === "found" && provider.provider ? (
+        <div className="border-border bg-surface space-y-4 rounded-xl border p-6 shadow-sm">
+          <h2 className="text-xl font-semibold">{provider.provider.name}</h2>
+          <ProviderClaimForm
+            messages={messages}
+            providerId={provider.provider.id}
+          />
+        </div>
+      ) : providerId ? (
+        <p className="text-danger" role="alert">
+          {messages.providerClaimUnavailable}
+        </p>
+      ) : null}
+      <section
+        aria-labelledby="pending-provider-claims-title"
+        className="space-y-3"
+      >
+        <h2
+          className="text-xl font-semibold"
+          id="pending-provider-claims-title"
+        >
+          {messages.providerClaimsPending}
+        </h2>
+        {currentClaims.error ? (
+          <p className="text-danger" role="alert">
+            {messages.providerClaimsLoadError}
+          </p>
+        ) : claimProviders.length === 0 ? (
+          <p className="text-muted">{messages.providerClaimsEmpty}</p>
+        ) : (
+          <ul className="space-y-3" aria-label={messages.providerClaimsPending}>
+            {claimProviders.map(({ claim, provider: claimProvider }) => (
+              <li
+                className="border-border bg-surface rounded-xl border p-4"
+                key={claim.id}
+              >
+                {claimProvider?.status === "found" && claimProvider.provider ? (
+                  <Link
+                    className="font-medium underline"
+                    href={`/providers/${claimProvider.provider.slug}`}
+                  >
+                    {claimProvider.provider.name}
+                  </Link>
+                ) : (
+                  <span>{messages.providerClaimUnavailable}</span>
+                )}
+                <p className="text-muted mt-1 text-sm">
+                  {messages.providerClaimPending}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </section>
+  );
+}

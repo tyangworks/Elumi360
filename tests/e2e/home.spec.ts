@@ -98,6 +98,11 @@ test("protected foundation routes keep their safe redirect behavior", async ({
 
   await page.goto("/account/profile");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount%2Fprofile$/);
+
+  await page.goto(
+    "/account/provider-claims?provider=123e4567-e89b-12d3-a456-426614174000",
+  );
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount%2Fprovider-claims$/);
 });
 
 test("health endpoint is healthy", async ({ request }) => {
@@ -138,4 +143,33 @@ test("public provider directory is browseable and hides unavailable providers", 
   await expect(
     page.getByRole("main").getByRole("link", { name: "Home" }),
   ).toHaveAttribute("href", "/");
+});
+
+test("public unavailable Provider pages expose no claim data or action", async ({
+  page,
+}) => {
+  await page.goto("/providers/not-a-provider");
+  await expect(
+    page.getByRole("heading", { name: "Provider not found." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Claim this provider" }),
+  ).toHaveCount(0);
+  await expect(page.getByText("Pending provider claims")).toHaveCount(0);
+});
+
+test("anonymous users see the safe claim sign-in CTA on an active Provider", async ({
+  page,
+}) => {
+  const response = await page.goto("/providers/alpha-claims-provider");
+  expect(response?.ok()).toBeTruthy();
+  await expect(
+    page.getByRole("heading", { name: "Alpha Claims Provider" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Claim this provider" }),
+  ).toHaveAttribute(
+    "href",
+    "/sign-in?next=%2Fproviders%2Falpha-claims-provider",
+  );
 });

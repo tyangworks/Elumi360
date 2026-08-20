@@ -68,6 +68,19 @@ export const messageKeys = [
   "providerBackToDirectory",
   "providerNext",
   "providerPrevious",
+  "providerClaimAction",
+  "providerClaims",
+  "providerClaimsDescription",
+  "providerClaimUnavailable",
+  "providerClaimsPending",
+  "providerClaimPending",
+  "providerClaimsEmpty",
+  "providerClaimsLoadError",
+  "providerClaimSubmitted",
+  "providerClaimDuplicate",
+  "providerClaimAuthRequired",
+  "providerClaimInvalid",
+  "providerClaimFailed",
 ] as const;
 
 export type MessageKey = (typeof messageKeys)[number];
@@ -145,6 +158,19 @@ const en: Messages = {
   providerBackToDirectory: "Back to provider directory",
   providerNext: "Next",
   providerPrevious: "Previous",
+  providerClaimAction: "Claim this provider",
+  providerClaims: "Provider claims",
+  providerClaimsDescription: "Submit a claim request for an active provider.",
+  providerClaimUnavailable: "This Provider is unavailable for claims.",
+  providerClaimsPending: "Pending provider claims",
+  providerClaimPending: "Pending review",
+  providerClaimsEmpty: "You have no pending provider claims.",
+  providerClaimsLoadError: "We could not load your provider claims.",
+  providerClaimSubmitted: "Provider claim submitted.",
+  providerClaimDuplicate: "Provider claim already pending.",
+  providerClaimAuthRequired: "Authentication is required.",
+  providerClaimInvalid: "The Provider claim is invalid.",
+  providerClaimFailed: "We could not submit the Provider claim.",
 };
 
 const fr: Messages = {
@@ -222,6 +248,23 @@ const fr: Messages = {
   providerBackToDirectory: "Retour au répertoire des fournisseurs",
   providerNext: "Suivant",
   providerPrevious: "Précédent",
+  providerClaimAction: "Revendiquer ce fournisseur",
+  providerClaims: "Réclamations de fournisseurs",
+  providerClaimsDescription: "Soumettez une demande pour un fournisseur actif.",
+  providerClaimUnavailable:
+    "Ce fournisseur n’est pas disponible pour une réclamation.",
+  providerClaimsPending: "Réclamations de fournisseurs en attente",
+  providerClaimPending: "En attente d’examen",
+  providerClaimsEmpty:
+    "Vous n’avez aucune réclamation de fournisseur en attente.",
+  providerClaimsLoadError:
+    "Nous n’avons pas pu charger vos réclamations de fournisseurs.",
+  providerClaimSubmitted: "Réclamation de fournisseur soumise.",
+  providerClaimDuplicate: "La réclamation de fournisseur est déjà en attente.",
+  providerClaimAuthRequired: "L’authentification est requise.",
+  providerClaimInvalid: "La réclamation de fournisseur est invalide.",
+  providerClaimFailed:
+    "Nous n’avons pas pu soumettre la réclamation de fournisseur.",
 };
 
 export const messages: Record<Locale, Messages> = { en, fr };
@@ -245,6 +288,12 @@ const messageKeyByEnglish: Record<string, MessageKey> = {
   "Display name must be 80 characters or fewer.": "displayNameTooLong",
   "Display name contains unsupported control characters.":
     "displayNameControlCharacters",
+  "Provider claim submitted.": "providerClaimSubmitted",
+  "Provider claim already pending.": "providerClaimDuplicate",
+  "Authentication is required.": "providerClaimAuthRequired",
+  "The Provider claim is invalid.": "providerClaimInvalid",
+  "This Provider is unavailable for claims.": "providerClaimUnavailable",
+  "We could not submit the Provider claim.": "providerClaimFailed",
 };
 
 export function localizeMessage(

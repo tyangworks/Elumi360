@@ -82,3 +82,22 @@ export async function getPublicProviderBySlug(
     return { status: "error" };
   }
 }
+
+export async function getPublicProviderById(
+  value: unknown,
+): Promise<PublicProviderDetailResult> {
+  if (typeof value !== "string") return { status: "not_found" };
+  try {
+    const client = await createSupabaseServerClient();
+    const { data, error } = await client
+      .from("providers")
+      .select("id,slug,name,status,created_at,updated_at")
+      .eq("id", value.trim())
+      .eq("status", "active")
+      .maybeSingle();
+    if (error) return { status: "error" };
+    return data ? { status: "found", provider: data } : { status: "not_found" };
+  } catch {
+    return { status: "error" };
+  }
+}
