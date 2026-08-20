@@ -156,4 +156,14 @@ promotion and conflict rollback. Raw import payloads and unrelated private
 data remain undisclosed, with localized protected operations UI and no role
 management or later-domain functionality.
 
-Next planned task: TASK-015 — Public Alpha Launch Readiness. TASK-015 NOT STARTED.
+TASK-015 — Public Alpha Launch Readiness is COMPLETE. Implementation commit:
+`6ff8465ed2ece5f226345c65a735e53065b524b5`; tag: `task-015-complete`.
+Independent Reviewer: APPROVE. Validation: PASS. Public active-Provider
+browse/search/detail, safe Auth redirects, claim/admin privacy boundaries,
+non-sensitive no-store health output, baseline response headers, and the
+classified Public Alpha readiness evidence are documented and verified. No
+schema change, elevated application client, hosted mutation, secret, or later
+domain was introduced.
+
+Next task from MASTER_TASK_INDEX: TASK-016. TASK-016 NOT STARTED. TASK-015 is
+the autonomous hard stop.
