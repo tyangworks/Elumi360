@@ -81,6 +81,96 @@ export type Database = {
         };
         Relationships: [];
       };
+      provider_import_batches: {
+        Row: {
+          created_at: string;
+          id: string;
+          source_key: string;
+          source_run_id: string;
+          status: Database["public"]["Enums"]["provider_import_batch_status"];
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          source_key: string;
+          source_run_id: string;
+          status?: Database["public"]["Enums"]["provider_import_batch_status"];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          source_key?: string;
+          source_run_id?: string;
+          status?: Database["public"]["Enums"]["provider_import_batch_status"];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      provider_import_records: {
+        Row: {
+          batch_id: string;
+          created_at: string;
+          dedupe_key: string | null;
+          id: string;
+          normalized_name: string | null;
+          normalized_slug: string | null;
+          provider_id: string | null;
+          raw_payload: Json;
+          source_record_id: string;
+          source_url: string | null;
+          status: Database["public"]["Enums"]["provider_import_record_status"];
+          updated_at: string;
+          validation_errors: Json;
+        };
+        Insert: {
+          batch_id: string;
+          created_at?: string;
+          dedupe_key?: string | null;
+          id?: string;
+          normalized_name?: string | null;
+          normalized_slug?: string | null;
+          provider_id?: string | null;
+          raw_payload?: Json;
+          source_record_id: string;
+          source_url?: string | null;
+          status: Database["public"]["Enums"]["provider_import_record_status"];
+          updated_at?: string;
+          validation_errors?: Json;
+        };
+        Update: {
+          batch_id?: string;
+          created_at?: string;
+          dedupe_key?: string | null;
+          id?: string;
+          normalized_name?: string | null;
+          normalized_slug?: string | null;
+          provider_id?: string | null;
+          raw_payload?: Json;
+          source_record_id?: string;
+          source_url?: string | null;
+          status?: Database["public"]["Enums"]["provider_import_record_status"];
+          updated_at?: string;
+          validation_errors?: Json;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_import_records_batch_id_fkey";
+            columns: ["batch_id"];
+            isOneToOne: false;
+            referencedRelation: "provider_import_batches";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_import_records_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       provider_memberships: {
         Row: {
           created_at: string;
@@ -159,9 +249,25 @@ export type Database = {
         Args: { p_role: Database["public"]["Enums"]["platform_role"] };
         Returns: boolean;
       };
+      ingest_provider_import_record: {
+        Args: {
+          p_dedupe_key: string;
+          p_normalized_name: string;
+          p_normalized_slug: string;
+          p_raw_payload: Json;
+          p_source_key: string;
+          p_source_record_id: string;
+          p_source_run_id: string;
+          p_source_url: string;
+          p_validation_errors: Json;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       platform_role: "admin";
+      provider_import_batch_status: "review" | "completed";
+      provider_import_record_status: "pending" | "duplicate" | "invalid";
       provider_membership_role: "owner" | "staff";
       provider_membership_status: "active" | "inactive";
       provider_status: "active" | "inactive";
@@ -296,6 +402,8 @@ export const Constants = {
   public: {
     Enums: {
       platform_role: ["admin"],
+      provider_import_batch_status: ["review", "completed"],
+      provider_import_record_status: ["pending", "duplicate", "invalid"],
       provider_membership_role: ["owner", "staff"],
       provider_membership_status: ["active", "inactive"],
       provider_status: ["active", "inactive"],
