@@ -1,10 +1,79 @@
 import { expect, test } from "@playwright/test";
 
 test("home page loads with foundation content", async ({ page }) => {
-  const response = await page.goto("/");
+  for (const viewport of [375, 768, 1440]) {
+    await page.setViewportSize({ width: viewport, height: 800 });
+    const response = await page.goto("/");
 
-  expect(response?.ok()).toBeTruthy();
-  await expect(page.getByRole("heading", { name: "Elumi360" })).toBeVisible();
+    expect(response?.ok()).toBeTruthy();
+    await expect(page.getByRole("heading", { name: "Elumi360" })).toBeVisible();
+    await expect(page.getByRole("banner")).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Primary navigation" }),
+    ).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(viewport);
+  }
+});
+
+test("foundation routes preserve shell and keyboard navigation", async ({
+  page,
+}) => {
+  for (const route of [
+    "/sign-in",
+    "/sign-up",
+    "/sign-up/check-email",
+    "/auth/error",
+  ]) {
+    await page.goto(route);
+    await expect(page.getByRole("banner")).toBeVisible();
+    await expect(
+      page.getByRole("navigation", { name: "Primary navigation" }),
+    ).toBeVisible();
+    await expect(page.getByRole("main")).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toBeVisible();
+  }
+
+  await page.goto("/sign-in");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(":focus")).toHaveAttribute("href", "/");
+  await page.getByRole("link", { name: "Create account" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/sign-up$/);
+});
+
+test("dark preference keeps semantic supporting and brand text readable", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/sign-in");
+
+  await expect(page.locator(".text-accent").first()).toBeVisible();
+  await expect(page.locator(".text-muted").first()).toBeVisible();
+  expect(
+    await page
+      .locator(".text-accent")
+      .first()
+      .evaluate((element) => getComputedStyle(element).color),
+  ).toBe("rgb(56, 189, 248)");
+  expect(
+    await page
+      .locator(".text-muted")
+      .first()
+      .evaluate((element) => getComputedStyle(element).color),
+  ).toBe("rgb(203, 213, 225)");
+});
+
+test("protected foundation routes keep their safe redirect behavior", async ({
+  page,
+}) => {
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount$/);
+
+  await page.goto("/account/profile");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount%2Fprofile$/);
 });
 
 test("health endpoint is healthy", async ({ request }) => {

@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 export function SubmitButton({
   children,
   pending,
@@ -8,12 +10,8 @@ export function SubmitButton({
   pending: boolean;
 }) {
   return (
-    <button
-      className="rounded-md bg-sky-700 px-4 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
-      disabled={pending}
-      type="submit"
-    >
+    <Button disabled={pending} type="submit">
       {pending ? "Working…" : children}
-    </button>
+    </Button>
   );
 }

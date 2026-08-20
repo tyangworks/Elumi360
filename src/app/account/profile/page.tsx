@@ -15,24 +15,25 @@ export default async function ProfilePage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl px-6 py-16">
-      <section className="space-y-6" aria-labelledby="profile-title">
-        <div className="space-y-2">
-          <Link className="text-sm underline" href="/account">
-            Back to account
-          </Link>
-          <h1 className="text-3xl font-bold" id="profile-title">
-            Profile
-          </h1>
-          <p className="text-slate-600">
-            Manage the private display name used in your Elumi360 account.
-          </p>
-        </div>
-        <ProfileForm
-          email={claims.email}
-          initialDisplayName={profile?.display_name ?? null}
-        />
-      </section>
-    </main>
+    <section
+      className="mx-auto w-full max-w-2xl space-y-6"
+      aria-labelledby="profile-title"
+    >
+      <div className="space-y-2">
+        <Link className="text-sm underline" href="/account">
+          Back to account
+        </Link>
+        <h1 className="text-3xl font-bold" id="profile-title">
+          Profile
+        </h1>
+        <p className="text-muted">
+          Manage the private display name used in your Elumi360 account.
+        </p>
+      </div>
+      <ProfileForm
+        email={claims.email}
+        initialDisplayName={profile?.display_name ?? null}
+      />
+    </section>
   );
 }

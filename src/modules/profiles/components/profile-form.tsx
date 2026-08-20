@@ -4,6 +4,9 @@ import { useState, useTransition } from "react";
 
 import { updateCurrentProfile } from "../actions";
 import { idleProfileState, type ProfileActionState } from "../errors";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function ProfileForm({
   initialDisplayName,
@@ -28,23 +31,21 @@ export function ProfileForm({
   return (
     <form className="space-y-5" onSubmit={handleSubmit} noValidate>
       {email ? (
-        <p className="text-sm text-slate-600">
+        <p className="text-muted text-sm">
           Signed in as <span className="font-medium">{email}</span>
         </p>
       ) : null}
       <div className="space-y-1">
-        <label className="font-medium" htmlFor="profile-display-name">
-          Display name
-        </label>
-        <p className="text-sm text-slate-600" id="display-name-help">
+        <Label htmlFor="profile-display-name">Display name</Label>
+        <p className="text-muted text-sm" id="display-name-help">
           How Elumi360 can address you in the app.
         </p>
         {state.fieldErrors?.displayName?.[0] ? (
-          <p className="text-sm text-red-700" role="alert">
+          <p className="text-danger text-sm" role="alert">
             {state.fieldErrors.displayName[0]}
           </p>
         ) : null}
-        <input
+        <Input
           aria-describedby="display-name-help"
           className="w-full rounded-md border px-3 py-2"
           defaultValue={initialDisplayName ?? ""}
@@ -56,19 +57,15 @@ export function ProfileForm({
       </div>
       {state.message ? (
         <p
-          className="text-sm text-slate-700"
+          className="text-muted text-sm"
           role={state.status === "error" ? "alert" : "status"}
         >
           {state.message}
         </p>
       ) : null}
-      <button
-        className="rounded-md bg-sky-700 px-4 py-2 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
-        disabled={pending}
-        type="submit"
-      >
+      <Button disabled={pending} type="submit">
         {pending ? "Saving…" : "Save profile"}
-      </button>
+      </Button>
     </form>
   );
 }

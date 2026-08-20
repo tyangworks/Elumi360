@@ -1,14 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { appConfig } from "@/config/app";
+import { AppShell } from "@/components/shared/app-shell";
 
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-16">
+    <AppShell>
       <section
-        className="w-full max-w-2xl space-y-6 text-center"
+        className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center space-y-6 text-center"
         aria-labelledby="page-title"
       >
-        <p className="text-sm font-semibold tracking-[0.2em] text-sky-700 uppercase">
+        <p className="text-accent text-sm font-semibold tracking-[0.2em] uppercase">
           Foundation
         </p>
         <h1
@@ -17,16 +18,14 @@ export default function HomePage() {
         >
           {appConfig.APP_NAME}
         </h1>
-        <p className="text-lg text-slate-600 dark:text-slate-300">
+        <p className="text-muted text-lg">
           Classes, camps and activities for families.
         </p>
-        <p className="text-base text-slate-600 dark:text-slate-300">
-          Development foundation ready.
-        </p>
+        <p className="text-muted text-base">Development foundation ready.</p>
         <Button type="button" aria-label="Foundation status">
           Project foundation is running.
         </Button>
       </section>
-    </main>
+    </AppShell>
   );
 }

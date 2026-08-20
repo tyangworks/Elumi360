@@ -8,6 +8,8 @@ import { signUpWithEmailPassword } from "../actions";
 import { idleAuthState, type AuthActionState } from "../errors";
 import { signUpPayloadFromFormData } from "../payload";
 import { SubmitButton } from "./submit-button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export function SignUpForm({ next }: { next?: string }) {
   const router = useRouter();
@@ -32,9 +34,9 @@ export function SignUpForm({ next }: { next?: string }) {
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <div>
         <FieldError message={state.fieldErrors?.email?.[0]} />
-        <label className="block space-y-1" htmlFor="sign-up-email">
-          <span className="font-medium">Email</span>
-          <input
+        <Label className="block space-y-1" htmlFor="sign-up-email">
+          <span>Email</span>
+          <Input
             id="sign-up-email"
             name="email"
             type="email"
@@ -42,11 +44,11 @@ export function SignUpForm({ next }: { next?: string }) {
             required
             className="w-full rounded-md border px-3 py-2"
           />
-        </label>
+        </Label>
         <FieldError message={state.fieldErrors?.password?.[0]} />
-        <label className="block space-y-1" htmlFor="sign-up-password">
-          <span className="font-medium">Password</span>
-          <input
+        <Label className="block space-y-1" htmlFor="sign-up-password">
+          <span>Password</span>
+          <Input
             id="sign-up-password"
             name="password"
             type="password"
@@ -54,11 +56,11 @@ export function SignUpForm({ next }: { next?: string }) {
             required
             className="w-full rounded-md border px-3 py-2"
           />
-        </label>
+        </Label>
         <FieldError message={state.fieldErrors?.confirmPassword?.[0]} />
-        <label className="block space-y-1" htmlFor="sign-up-confirm-password">
-          <span className="font-medium">Confirm password</span>
-          <input
+        <Label className="block space-y-1" htmlFor="sign-up-confirm-password">
+          <span>Confirm password</span>
+          <Input
             id="sign-up-confirm-password"
             name="confirmPassword"
             type="password"
@@ -66,11 +68,11 @@ export function SignUpForm({ next }: { next?: string }) {
             required
             className="w-full rounded-md border px-3 py-2"
           />
-        </label>
+        </Label>
         <GlobalError state={state} />
         <SubmitButton pending={pending}>Create account</SubmitButton>
       </div>
-      <p className="text-sm text-slate-600">
+      <p className="text-muted text-sm">
         Already have an account?{" "}
         <Link className="underline" href="/sign-in">
           Sign in
