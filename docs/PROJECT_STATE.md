@@ -147,4 +147,13 @@ least-privilege grants, duplicate-safe submission, localized feedback, and a
 protected pending-claims view. Claims do not create memberships or grant
 Provider access; TASK-014 owns review and approval operations.
 
-Next planned task: TASK-014 — Admin Operations Foundation. TASK-014 NOT STARTED.
+TASK-014 — Admin Operations Foundation is COMPLETE. Implementation commit:
+`abe21c18daa99af6ace6ffd9a86351b4ebf2f900`; tag: `task-014-complete`.
+Independent Reviewer: APPROVE. Validation: PASS. The application now provides
+an admin-only operational read boundary through scoped database RPCs, atomic
+Provider publication, and atomic Provider-claim review with owner-membership
+promotion and conflict rollback. Raw import payloads and unrelated private
+data remain undisclosed, with localized protected operations UI and no role
+management or later-domain functionality.
+
+Next planned task: TASK-015 — Public Alpha Launch Readiness. TASK-015 NOT STARTED.
