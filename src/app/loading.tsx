@@ -1,9 +1,11 @@
 import { LoadingState } from "@/components/shared/status";
+import { getRequestMessages } from "@/lib/i18n/server";
 
-export default function Loading() {
+export default async function Loading() {
+  const { messages } = await getRequestMessages();
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <LoadingState label="Loading page" />
+      <LoadingState label={messages.loadingPage} messages={messages} />
     </div>
   );
 }

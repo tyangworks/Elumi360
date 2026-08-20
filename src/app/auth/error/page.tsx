@@ -1,11 +1,7 @@
 import Link from "next/link";
 
 import { AuthShell } from "@/modules/auth/components/auth-shell";
-
-const messages: Record<string, string> = {
-  confirmation_failed: "That confirmation link is invalid or has expired.",
-  invalid_request: "That authentication request could not be completed.",
-};
+import { getRequestMessages } from "@/lib/i18n/server";
 
 export default async function AuthErrorPage({
   searchParams,
@@ -13,12 +9,17 @@ export default async function AuthErrorPage({
   searchParams: Promise<{ code?: string }>;
 }) {
   const { code } = await searchParams;
+  const { locale, messages } = await getRequestMessages();
   return (
-    <AuthShell title="Authentication issue">
+    <AuthShell title={messages.authIssue} locale={locale} messages={messages}>
       <div className="space-y-4">
-        <p>{messages[code ?? ""] ?? messages.invalid_request}</p>
+        <p>
+          {code === "confirmation_failed"
+            ? messages.confirmationFailed
+            : messages.invalidAuthRequest}
+        </p>
         <Link className="underline" href="/sign-in">
-          Return to sign in
+          {messages.returnToSignIn}
         </Link>
       </div>
     </AuthShell>

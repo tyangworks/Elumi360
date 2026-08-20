@@ -1,6 +1,6 @@
 "use client";
 
-import { ErrorState } from "@/components/shared/status";
+import { ErrorState, LocaleText } from "@/components/shared/status";
 
 export default function Error({
   reset,
@@ -8,5 +8,16 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  return <ErrorState title="We could not load this page." onRetry={reset} />;
+  return (
+    <ErrorState
+      title={
+        <LocaleText
+          en="We could not load this page."
+          fr="Nous n’avons pas pu charger cette page."
+        />
+      }
+      retryLabel={<LocaleText en="Try again" fr="Réessayer" />}
+      onRetry={reset}
+    />
+  );
 }

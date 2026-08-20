@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getSafeInternalRedirectPath } from "@/modules/auth/redirects";
 import { getCurrentProfile } from "@/modules/profiles/server";
 import { ProfileForm } from "@/modules/profiles/components/profile-form";
+import { getRequestMessages } from "@/lib/i18n/server";
 
 export default async function ProfilePage() {
   const { claims, profile } = await getCurrentProfile();
@@ -13,6 +14,7 @@ export default async function ProfilePage() {
     );
     redirect(`/sign-in?next=${next}`);
   }
+  const { messages } = await getRequestMessages();
 
   return (
     <section
@@ -21,18 +23,17 @@ export default async function ProfilePage() {
     >
       <div className="space-y-2">
         <Link className="text-sm underline" href="/account">
-          Back to account
+          {messages.backToAccount}
         </Link>
         <h1 className="text-3xl font-bold" id="profile-title">
-          Profile
+          {messages.profile}
         </h1>
-        <p className="text-muted">
-          Manage the private display name used in your Elumi360 account.
-        </p>
+        <p className="text-muted">{messages.profileDescription}</p>
       </div>
       <ProfileForm
         email={claims.email}
         initialDisplayName={profile?.display_name ?? null}
+        messages={messages}
       />
     </section>
   );

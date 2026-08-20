@@ -18,6 +18,27 @@ test("home page loads with foundation content", async ({ page }) => {
   }
 });
 
+test("language switching localizes the shell and preserves the route", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.locator("#language-locale").selectOption("fr");
+  await expect(page).toHaveURL("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.getByRole("link", { name: "Accueil" })).toBeVisible();
+  await expect(page).toHaveTitle("Elumi360");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "Cours, camps et activités pour les familles.",
+  );
+  await expect(
+    page
+      .getByRole("main")
+      .getByText("Cours, camps et activités pour les familles."),
+  ).toBeVisible();
+});
+
 test("foundation routes preserve shell and keyboard navigation", async ({
   page,
 }) => {
@@ -39,7 +60,10 @@ test("foundation routes preserve shell and keyboard navigation", async ({
   await page.goto("/sign-in");
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toHaveAttribute("href", "/");
-  await page.getByRole("link", { name: "Create account" }).focus();
+  await page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .getByRole("link", { name: "Create account" })
+    .focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/sign-up$/);
 });

@@ -5,11 +5,13 @@ import { requireVerifiedAuthClaims } from "@/modules/auth/server";
 import { getCurrentProfile } from "@/modules/profiles/server";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { getRequestMessages } from "@/lib/i18n/server";
 
 export default async function AccountPage() {
   const claims = await requireVerifiedAuthClaims();
   if (!claims) redirect("/sign-in?next=%2Faccount");
   const { profile } = await getCurrentProfile();
+  const { messages } = await getRequestMessages();
 
   return (
     <section
@@ -17,16 +19,16 @@ export default async function AccountPage() {
       aria-labelledby="account-title"
     >
       <h1 id="account-title" className="text-3xl font-bold">
-        Your account
+        {messages.yourAccount}
       </h1>
-      <p>You are signed in.</p>
+      <p>{messages.signedIn}</p>
       {profile?.display_name ? <p>{profile.display_name}</p> : null}
       {claims.email ? <p className="text-muted">{claims.email}</p> : null}
       <Link className="underline" href="/account/profile">
-        Edit profile
+        {messages.editProfile}
       </Link>
       <form action={signOutCurrentSession}>
-        <Button type="submit">Sign out</Button>
+        <Button type="submit">{messages.signOut}</Button>
       </form>
     </section>
   );

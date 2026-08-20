@@ -7,13 +7,20 @@ import { idleProfileState, type ProfileActionState } from "../errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  getMessages,
+  localizeMessage,
+  type Messages,
+} from "@/lib/i18n/messages";
 
 export function ProfileForm({
   initialDisplayName,
   email,
+  messages = getMessages("en"),
 }: {
   initialDisplayName: string | null;
   email?: string;
+  messages?: Messages;
 }) {
   const [state, setState] = useState<ProfileActionState>(idleProfileState);
   const [pending, startTransition] = useTransition();
@@ -36,13 +43,13 @@ export function ProfileForm({
         </p>
       ) : null}
       <div className="space-y-1">
-        <Label htmlFor="profile-display-name">Display name</Label>
+        <Label htmlFor="profile-display-name">{messages.displayName}</Label>
         <p className="text-muted text-sm" id="display-name-help">
-          How Elumi360 can address you in the app.
+          {messages.displayNameHelp}
         </p>
         {state.fieldErrors?.displayName?.[0] ? (
           <p className="text-danger text-sm" role="alert">
-            {state.fieldErrors.displayName[0]}
+            {localizeMessage(state.fieldErrors.displayName[0], messages)}
           </p>
         ) : null}
         <Input
@@ -60,11 +67,11 @@ export function ProfileForm({
           className="text-muted text-sm"
           role={state.status === "error" ? "alert" : "status"}
         >
-          {state.message}
+          {localizeMessage(state.message, messages)}
         </p>
       ) : null}
       <Button disabled={pending} type="submit">
-        {pending ? "Saving…" : "Save profile"}
+        {pending ? messages.saving : messages.saveProfile}
       </Button>
     </form>
   );

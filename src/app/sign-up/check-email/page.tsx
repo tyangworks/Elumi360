@@ -1,14 +1,16 @@
 import Link from "next/link";
 
 import { AuthShell } from "@/modules/auth/components/auth-shell";
+import { getRequestMessages } from "@/lib/i18n/server";
 
-export default function CheckEmailPage() {
+export default async function CheckEmailPage() {
+  const { locale, messages } = await getRequestMessages();
   return (
-    <AuthShell title="Check your email">
+    <AuthShell title={messages.checkEmail} locale={locale} messages={messages}>
       <div className="space-y-4">
-        <p>Check your email to continue setting up your account.</p>
+        <p>{messages.checkEmailDescription}</p>
         <Link className="underline" href="/sign-in">
-          Return to sign in
+          {messages.returnToSignIn}
         </Link>
       </div>
     </AuthShell>

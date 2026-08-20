@@ -10,8 +10,19 @@ import { signUpPayloadFromFormData } from "../payload";
 import { SubmitButton } from "./submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  getMessages,
+  localizeMessage,
+  type Messages,
+} from "@/lib/i18n/messages";
 
-export function SignUpForm({ next }: { next?: string }) {
+export function SignUpForm({
+  next,
+  messages = getMessages("en"),
+}: {
+  next?: string;
+  messages?: Messages;
+}) {
   const router = useRouter();
   const [state, setState] = useState(idleAuthState);
   const [pending, startTransition] = useTransition();
@@ -33,9 +44,11 @@ export function SignUpForm({ next }: { next?: string }) {
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <div>
-        <FieldError message={state.fieldErrors?.email?.[0]} />
+        <FieldError
+          message={localizeMessage(state.fieldErrors?.email?.[0], messages)}
+        />
         <Label className="block space-y-1" htmlFor="sign-up-email">
-          <span>Email</span>
+          <span>{messages.email}</span>
           <Input
             id="sign-up-email"
             name="email"
@@ -45,9 +58,11 @@ export function SignUpForm({ next }: { next?: string }) {
             className="w-full rounded-md border px-3 py-2"
           />
         </Label>
-        <FieldError message={state.fieldErrors?.password?.[0]} />
+        <FieldError
+          message={localizeMessage(state.fieldErrors?.password?.[0], messages)}
+        />
         <Label className="block space-y-1" htmlFor="sign-up-password">
-          <span>Password</span>
+          <span>{messages.password}</span>
           <Input
             id="sign-up-password"
             name="password"
@@ -57,9 +72,14 @@ export function SignUpForm({ next }: { next?: string }) {
             className="w-full rounded-md border px-3 py-2"
           />
         </Label>
-        <FieldError message={state.fieldErrors?.confirmPassword?.[0]} />
+        <FieldError
+          message={localizeMessage(
+            state.fieldErrors?.confirmPassword?.[0],
+            messages,
+          )}
+        />
         <Label className="block space-y-1" htmlFor="sign-up-confirm-password">
-          <span>Confirm password</span>
+          <span>{messages.confirmPassword}</span>
           <Input
             id="sign-up-confirm-password"
             name="confirmPassword"
@@ -69,13 +89,15 @@ export function SignUpForm({ next }: { next?: string }) {
             className="w-full rounded-md border px-3 py-2"
           />
         </Label>
-        <GlobalError state={state} />
-        <SubmitButton pending={pending}>Create account</SubmitButton>
+        <GlobalError state={state} messages={messages} />
+        <SubmitButton pending={pending}>
+          {messages.createAccountAction}
+        </SubmitButton>
       </div>
       <p className="text-muted text-sm">
-        Already have an account?{" "}
+        {messages.alreadyAccount}{" "}
         <Link className="underline" href="/sign-in">
-          Sign in
+          {messages.signIn}
         </Link>
       </p>
     </form>
@@ -90,10 +112,16 @@ function FieldError({ message }: { message?: string }) {
   ) : null;
 }
 
-function GlobalError({ state }: { state: AuthActionState }) {
+function GlobalError({
+  state,
+  messages,
+}: {
+  state: AuthActionState;
+  messages: Messages;
+}) {
   return state.message ? (
     <p className="text-sm text-red-700" role="alert">
-      {state.message}
+      {localizeMessage(state.message, messages)}
     </p>
   ) : null;
 }

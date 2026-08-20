@@ -2,6 +2,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AppShell } from "../app-shell";
+import { getMessages } from "@/lib/i18n/messages";
 
 describe("AppShell", () => {
   afterEach(cleanup);
@@ -40,5 +41,16 @@ describe("AppShell", () => {
     expect(
       screen.queryByRole("link", { name: "Create account" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("consumes server-provided translated messages", () => {
+    render(
+      <AppShell locale="fr" messages={getMessages("fr")}>
+        <p>Contenu</p>
+      </AppShell>,
+    );
+
+    expect(screen.getByRole("link", { name: "Accueil" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveValue("fr");
   });
 });

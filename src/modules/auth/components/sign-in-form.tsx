@@ -10,8 +10,19 @@ import { signInPayloadFromFormData } from "../payload";
 import { SubmitButton } from "./submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  getMessages,
+  localizeMessage,
+  type Messages,
+} from "@/lib/i18n/messages";
 
-export function SignInForm({ next }: { next?: string }) {
+export function SignInForm({
+  next,
+  messages = getMessages("en"),
+}: {
+  next?: string;
+  messages?: Messages;
+}) {
   const router = useRouter();
   const [state, setState] = useState(idleAuthState);
   const [pending, startTransition] = useTransition();
@@ -35,11 +46,11 @@ export function SignInForm({ next }: { next?: string }) {
       <div>
         {state.fieldErrors?.email?.[0] ? (
           <p className="text-sm text-red-700" role="alert">
-            {state.fieldErrors.email[0]}
+            {localizeMessage(state.fieldErrors.email[0], messages)}
           </p>
         ) : null}
         <Label className="block space-y-1" htmlFor="sign-in-email">
-          <span>Email</span>
+          <span>{messages.email}</span>
           <Input
             id="sign-in-email"
             name="email"
@@ -51,11 +62,11 @@ export function SignInForm({ next }: { next?: string }) {
         </Label>
         {state.fieldErrors?.password?.[0] ? (
           <p className="text-sm text-red-700" role="alert">
-            {state.fieldErrors.password[0]}
+            {localizeMessage(state.fieldErrors.password[0], messages)}
           </p>
         ) : null}
         <Label className="block space-y-1" htmlFor="sign-in-password">
-          <span>Password</span>
+          <span>{messages.password}</span>
           <Input
             id="sign-in-password"
             name="password"
@@ -67,15 +78,15 @@ export function SignInForm({ next }: { next?: string }) {
         </Label>
         {state.message ? (
           <p className="text-sm text-red-700" role="alert">
-            {state.message}
+            {localizeMessage(state.message, messages)}
           </p>
         ) : null}
-        <SubmitButton pending={pending}>Sign in</SubmitButton>
+        <SubmitButton pending={pending}>{messages.signIn}</SubmitButton>
       </div>
       <p className="text-muted text-sm">
-        Need an account?{" "}
+        {messages.needAccount}{" "}
         <Link className="underline" href="/sign-up">
-          Create one
+          {messages.createAccount}
         </Link>
       </p>
     </form>
