@@ -30,6 +30,7 @@
     "test:profiles:rls": "node scripts/test-profiles-rls.mjs",
     "test:authorization:rls": "node scripts/test-authorization-rls.mjs",
     "test:providers:rls": "node scripts/test-providers-rls.mjs",
+    "test:provider-memberships:rls": "node scripts/test-provider-memberships-rls.mjs",
     "test:e2e:profiles": "playwright test --config=playwright.profiles.config.ts"
   },
   "dependencies": {

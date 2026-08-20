@@ -81,6 +81,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      provider_memberships: {
+        Row: {
+          created_at: string;
+          profile_id: string;
+          provider_id: string;
+          role: Database["public"]["Enums"]["provider_membership_role"];
+          status: Database["public"]["Enums"]["provider_membership_status"];
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          profile_id: string;
+          provider_id: string;
+          role: Database["public"]["Enums"]["provider_membership_role"];
+          status?: Database["public"]["Enums"]["provider_membership_status"];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          profile_id?: string;
+          provider_id?: string;
+          role?: Database["public"]["Enums"]["provider_membership_role"];
+          status?: Database["public"]["Enums"]["provider_membership_status"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_memberships_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_memberships_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       providers: {
         Row: {
           created_at: string;
@@ -120,6 +162,8 @@ export type Database = {
     };
     Enums: {
       platform_role: "admin";
+      provider_membership_role: "owner" | "staff";
+      provider_membership_status: "active" | "inactive";
       provider_status: "active" | "inactive";
     };
     CompositeTypes: {
@@ -252,6 +296,8 @@ export const Constants = {
   public: {
     Enums: {
       platform_role: ["admin"],
+      provider_membership_role: ["owner", "staff"],
+      provider_membership_status: ["active", "inactive"],
       provider_status: ["active", "inactive"],
     },
   },
