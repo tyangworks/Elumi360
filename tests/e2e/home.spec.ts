@@ -103,6 +103,9 @@ test("protected foundation routes keep their safe redirect behavior", async ({
     "/account/provider-claims?provider=123e4567-e89b-12d3-a456-426614174000",
   );
   await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount%2Fprovider-claims$/);
+
+  await page.goto("/admin/operations");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fadmin%2Foperations$/);
 });
 
 test("health endpoint is healthy", async ({ request }) => {

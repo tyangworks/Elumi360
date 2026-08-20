@@ -81,6 +81,21 @@ export const messageKeys = [
   "providerClaimAuthRequired",
   "providerClaimInvalid",
   "providerClaimFailed",
+  "adminOperations",
+  "adminOperationsDescription",
+  "adminOperationsError",
+  "adminImports",
+  "adminImportsEmpty",
+  "adminClaims",
+  "adminClaimsEmpty",
+  "adminPublish",
+  "adminApprove",
+  "adminReject",
+  "adminUnknownProvider",
+  "adminOperationCompleted",
+  "adminOperationInvalid",
+  "adminAuthorizationRequired",
+  "adminOperationFailed",
 ] as const;
 
 export type MessageKey = (typeof messageKeys)[number];
@@ -171,6 +186,21 @@ const en: Messages = {
   providerClaimAuthRequired: "Authentication is required.",
   providerClaimInvalid: "The Provider claim is invalid.",
   providerClaimFailed: "We could not submit the Provider claim.",
+  adminOperations: "Admin operations",
+  adminOperationsDescription: "Review imported Providers and Provider claims.",
+  adminOperationsError: "We could not load admin operations.",
+  adminImports: "Imported Providers awaiting publication",
+  adminImportsEmpty: "No imported Providers are awaiting publication.",
+  adminClaims: "Pending Provider claims",
+  adminClaimsEmpty: "No Provider claims are awaiting review.",
+  adminPublish: "Publish Provider",
+  adminApprove: "Approve claim",
+  adminReject: "Reject claim",
+  adminUnknownProvider: "Unknown Provider",
+  adminOperationCompleted: "Admin operation completed.",
+  adminOperationInvalid: "The admin operation is invalid.",
+  adminAuthorizationRequired: "Admin authorization is required.",
+  adminOperationFailed: "We could not complete the admin operation.",
 };
 
 const fr: Messages = {
@@ -265,6 +295,24 @@ const fr: Messages = {
   providerClaimInvalid: "La réclamation de fournisseur est invalide.",
   providerClaimFailed:
     "Nous n’avons pas pu soumettre la réclamation de fournisseur.",
+  adminOperations: "Opérations administratives",
+  adminOperationsDescription:
+    "Examinez les fournisseurs importés et les réclamations.",
+  adminOperationsError:
+    "Nous n’avons pas pu charger les opérations administratives.",
+  adminImports: "Fournisseurs importés à publier",
+  adminImportsEmpty: "Aucun fournisseur importé n’attend une publication.",
+  adminClaims: "Réclamations de fournisseurs en attente",
+  adminClaimsEmpty: "Aucune réclamation de fournisseur n’attend un examen.",
+  adminPublish: "Publier le fournisseur",
+  adminApprove: "Approuver la réclamation",
+  adminReject: "Rejeter la réclamation",
+  adminUnknownProvider: "Fournisseur inconnu",
+  adminOperationCompleted: "Opération administrative terminée.",
+  adminOperationInvalid: "L’opération administrative est invalide.",
+  adminAuthorizationRequired: "L’autorisation administrative est requise.",
+  adminOperationFailed:
+    "Nous n’avons pas pu terminer l’opération administrative.",
 };
 
 export const messages: Record<Locale, Messages> = { en, fr };
@@ -294,6 +342,10 @@ const messageKeyByEnglish: Record<string, MessageKey> = {
   "The Provider claim is invalid.": "providerClaimInvalid",
   "This Provider is unavailable for claims.": "providerClaimUnavailable",
   "We could not submit the Provider claim.": "providerClaimFailed",
+  "Admin operation completed.": "adminOperationCompleted",
+  "The admin operation is invalid.": "adminOperationInvalid",
+  "Admin authorization is required.": "adminAuthorizationRequired",
+  "We could not complete the admin operation.": "adminOperationFailed",
 };
 
 export function localizeMessage(

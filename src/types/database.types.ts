@@ -287,6 +287,35 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      get_admin_claim_requests: {
+        Args: never;
+        Returns: {
+          claimant_profile_id: string;
+          created_at: string;
+          id: string;
+          provider_id: string;
+          status: Database["public"]["Enums"]["provider_claim_request_status"];
+        }[];
+      };
+      get_admin_import_records: {
+        Args: never;
+        Returns: {
+          batch_id: string;
+          created_at: string;
+          id: string;
+          normalized_name: string;
+          normalized_slug: string;
+          provider_id: string;
+          source_key: string;
+          source_record_id: string;
+          source_run_id: string;
+          status: Database["public"]["Enums"]["provider_import_record_status"];
+        }[];
+      };
+      get_published_provider_slug: {
+        Args: { p_record_id: string };
+        Returns: string;
+      };
       has_platform_role: {
         Args: { p_role: Database["public"]["Enums"]["platform_role"] };
         Returns: boolean;
@@ -305,12 +334,22 @@ export type Database = {
         };
         Returns: string;
       };
+      publish_provider_import_record: {
+        Args: { p_record_id: string };
+        Returns: string;
+      };
+      review_provider_claim_request: {
+        Args: { p_claim_id: string; p_decision: string };
+        Returns: string;
+      };
     };
     Enums: {
       platform_role: "admin";
-      provider_claim_request_status: "pending" | "withdrawn";
+      provider_claim_request_status:
+        "pending" | "withdrawn" | "approved" | "rejected";
       provider_import_batch_status: "review" | "completed";
-      provider_import_record_status: "pending" | "duplicate" | "invalid";
+      provider_import_record_status:
+        "pending" | "duplicate" | "invalid" | "published";
       provider_membership_role: "owner" | "staff";
       provider_membership_status: "active" | "inactive";
       provider_status: "active" | "inactive";
@@ -445,9 +484,19 @@ export const Constants = {
   public: {
     Enums: {
       platform_role: ["admin"],
-      provider_claim_request_status: ["pending", "withdrawn"],
+      provider_claim_request_status: [
+        "pending",
+        "withdrawn",
+        "approved",
+        "rejected",
+      ],
       provider_import_batch_status: ["review", "completed"],
-      provider_import_record_status: ["pending", "duplicate", "invalid"],
+      provider_import_record_status: [
+        "pending",
+        "duplicate",
+        "invalid",
+        "published",
+      ],
       provider_membership_role: ["owner", "staff"],
       provider_membership_status: ["active", "inactive"],
       provider_status: ["active", "inactive"],
