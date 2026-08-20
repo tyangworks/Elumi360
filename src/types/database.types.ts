@@ -81,6 +81,33 @@ export type Database = {
         };
         Relationships: [];
       };
+      providers: {
+        Row: {
+          created_at: string;
+          id: string;
+          name: string;
+          slug: string;
+          status: Database["public"]["Enums"]["provider_status"];
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          name: string;
+          slug: string;
+          status?: Database["public"]["Enums"]["provider_status"];
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          name?: string;
+          slug?: string;
+          status?: Database["public"]["Enums"]["provider_status"];
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -93,6 +120,7 @@ export type Database = {
     };
     Enums: {
       platform_role: "admin";
+      provider_status: "active" | "inactive";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -224,6 +252,7 @@ export const Constants = {
   public: {
     Enums: {
       platform_role: ["admin"],
+      provider_status: ["active", "inactive"],
     },
   },
 } as const;

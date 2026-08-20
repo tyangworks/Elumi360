@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve as resolvePath } from "node:path";
 
 import { createClient } from "@supabase/supabase-js";
 
@@ -28,29 +30,51 @@ function client(url, key) {
   });
 }
 
-function runPsql(sql) {
+async function runPsql(sql) {
+  const tempDirectory = await mkdtemp(join(tmpdir(), "elumi-authorization-"));
+  const tempFile = join(tempDirectory, "query.sql");
+  await writeFile(tempFile, sql, "utf8");
   return new Promise((resolve, reject) => {
-    const child = spawn(
-      process.env.PSQL ?? "psql",
-      [
-        process.env.SUPABASE_DB_URL ??
-          "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
-        "-v",
-        "ON_ERROR_STOP=1",
-        "-c",
-        sql,
-      ],
-      { stdio: ["ignore", "pipe", "pipe"], windowsHide: true },
-    );
+    const command = process.env.PSQL ?? process.execPath;
+    const args = process.env.PSQL
+      ? [
+          process.env.SUPABASE_DB_URL ??
+            "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
+          "-v",
+          "ON_ERROR_STOP=1",
+          "-c",
+          sql,
+        ]
+      : [
+          resolvePath("node_modules/supabase/dist/supabase.js"),
+          "db",
+          "query",
+          "--local",
+          "--file",
+          tempFile,
+        ];
+    const child = spawn(command, args, {
+      stdio: ["ignore", "pipe", "pipe"],
+      windowsHide: true,
+      shell: false,
+    });
+    const stdout = [];
     const stderr = [];
+    child.stdout.on("data", (chunk) => stdout.push(chunk));
     child.stderr.on("data", (chunk) => stderr.push(chunk));
-    child.once("error", reject);
+    child.once("error", (error) => {
+      void rm(tempDirectory, { recursive: true, force: true });
+      reject(error);
+    });
     child.once("exit", (code) => {
+      void rm(tempDirectory, { recursive: true, force: true });
       if (code === 0) resolve();
       else
         reject(
           new Error(
-            Buffer.concat(stderr).toString("utf8").trim() || "psql failed.",
+            Buffer.concat(stderr).toString("utf8").trim() ||
+              Buffer.concat(stdout).toString("utf8").trim() ||
+              "local SQL query failed.",
           ),
         );
     });
