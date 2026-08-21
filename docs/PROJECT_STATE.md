@@ -20,6 +20,7 @@ Repository root: `C:\Elumi360`
 - TASK-016 Provider Catalog & Ingestion Foundation — `422ed04`, `task-016-complete`
 - TASK-017 Provider Search & Discovery — `9132944`, `task-017-complete`
 - TASK-018 Public Experience & Bilingual UX — `c24c098`, `task-018-complete`
+- TASK-019 Authentication, Claim & Admin Experience — `77c1416`, `task-019-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -164,6 +165,17 @@ private. Repository gates and 12 credential-free Playwright tests passed; the
 local Provider RLS regression was UNVERIFIED because the local Supabase API
 runtime exited without diagnostics. No later product domain was introduced.
 Next: TASK-019 Authentication, Claim & Admin Experience.
+
+TASK-019 is COMPLETE. Implementation commit: `77c1416`; tag:
+`task-019-complete`. Independent Reviewer: APPROVE. Validation: PASS. The
+application now provides server-mediated Google OAuth with safe internal
+callbacks, preserved email/password sign-in, complete recovery request and
+password-update UX, database-owned Pending/Approved/Rejected claim history,
+authorized-admin navigation that fails closed without blocking account pages,
+and protected import publication and claim review operations. SSR callback
+redirects preserve Supabase cookies, raw Auth errors and secrets remain
+undisclosed, and no generic RBAC or later product domain was introduced.
+Next task: TASK-020 is NOT STARTED.
 
 TASK-012 — Public Provider Directory is COMPLETE. Implementation commit:
 `af82cc6f00d80089c5f54e988a79663308d1971b`; tag: `task-012-complete`.
