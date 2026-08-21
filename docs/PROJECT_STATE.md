@@ -21,6 +21,7 @@ Repository root: `C:\Elumi360`
 - TASK-017 Provider Search & Discovery — `9132944`, `task-017-complete`
 - TASK-018 Public Experience & Bilingual UX — `c24c098`, `task-018-complete`
 - TASK-019 Authentication, Claim & Admin Experience — `77c1416`, `task-019-complete`
+- TASK-020 Public Alpha Release Candidate — `2d68d4d`, `task-020-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -31,8 +32,8 @@ TASK-017 is COMPLETE. Implementation commit: `9132944`; tag:
 `task-017-complete`. Independent Reviewer: APPROVE. Validation: PASS.
 TASK-018 is COMPLETE. Implementation commit: `c24c098`; tag:
 `task-018-complete`. Independent Reviewer: APPROVE. Validation: PASS.
-Next planned task: TASK-019 — Authentication, Claim & Admin Experience.
-TASK-019 is NOT STARTED.
+TASK-019 is COMPLETE. TASK-020 is COMPLETE. Public Alpha is complete.
+TASK-021 is NOT STARTED / BLOCKED.
 
 ## Technical baseline
 
@@ -176,6 +177,17 @@ and protected import publication and claim review operations. SSR callback
 redirects preserve Supabase cookies, raw Auth errors and secrets remain
 undisclosed, and no generic RBAC or later product domain was introduced.
 Next task: TASK-020 is NOT STARTED.
+
+TASK-020 is COMPLETE — PUBLIC ALPHA RELEASE CANDIDATE. Implementation
+commit: `2d68d4d`; tag: `task-020-complete`. Independent Reviewer: APPROVE.
+Validation: PASS. The release candidate now has deterministic fictional
+Provider fixtures across categories and localities, a private pending import
+fixture linked to an inactive Provider, representative stable English and
+Simplified Chinese search coverage, and updated public-alpha readiness
+evidence. Existing canonical search/relevance, safe redirects, SSR Auth,
+claim status, admin publication/review, RLS, and privacy boundaries remain
+authoritative. No later product domain, hosted mutation, secret, or TASK-021
+work was introduced. Next task: NOT STARTED; automation stops before TASK-021.
 
 TASK-012 — Public Provider Directory is COMPLETE. Implementation commit:
 `af82cc6f00d80089c5f54e988a79663308d1971b`; tag: `task-012-complete`.
