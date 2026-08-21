@@ -33,7 +33,14 @@ TASK-017 is COMPLETE. Implementation commit: `9132944`; tag:
 TASK-018 is COMPLETE. Implementation commit: `c24c098`; tag:
 `task-018-complete`. Independent Reviewer: APPROVE. Validation: PASS.
 TASK-019 is COMPLETE. TASK-020 is COMPLETE. Public Alpha is complete.
-TASK-021 is NOT STARTED / BLOCKED.
+TASK-021 is COMPLETE. Implementation commit:
+`2e915c555be2123e337bb586c65cebcb6f683dd3`; tag: `task-021-complete`.
+Independent Reviewer: APPROVE. Validation: PASS. Prototype UX patterns are
+integrated into the production architecture while Supabase, RLS, verified
+Auth, Provider search, claims, and admin authorization boundaries remain
+authoritative. HUMAN DEMO ACCEPTANCE REQUIRED. This state does not declare
+EXTERNAL DEMO READY.
+TASK-022: NOT STARTED.
 
 ## Technical baseline
 
@@ -233,4 +240,5 @@ TASK-016 Provider Catalog & Ingestion Foundation; TASK-017 Provider Search &
 Discovery; TASK-018 Public Experience & Bilingual UX (LOCAL DEMO-SAFE);
 TASK-019 Authentication, Claim & Admin Experience (FULL-FUNNEL DEMO); and
 TASK-020 Public Alpha Release Candidate (PUBLIC ALPHA RELEASE CANDIDATE).
-TASK-020 remains the hard stop. TASK-021 is NOT STARTED / BLOCKED.
+TASK-021 is complete and remains the final task in this pilot. TASK-022 is NOT
+STARTED; the controller must stop after TASK-021.
