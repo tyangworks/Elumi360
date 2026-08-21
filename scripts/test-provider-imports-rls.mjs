@@ -131,6 +131,10 @@ async function main() {
             .replace(/^-+|-+$/gu, "")
         : "",
       p_normalized_name: name,
+      p_description: "",
+      p_category: "",
+      p_locality: "",
+      p_website_url: "",
       p_dedupe_key: name
         ? name
             .toLowerCase()
@@ -156,10 +160,39 @@ async function main() {
     !duplicate.error && typeof duplicate.data === "string",
     "Duplicate import failed.",
   );
+  const concurrent = await Promise.all([
+    invoke(admin, "concurrent-source", "Concurrent Provider"),
+    invoke(admin, "concurrent-source", "Concurrent Provider"),
+  ]);
+  assert(
+    concurrent.every(
+      (result) => !result.error && typeof result.data === "string",
+    ) && concurrent[0].data === concurrent[1].data,
+    "Concurrent replay was not idempotent.",
+  );
   const invalid = await invoke(admin, "source-3", "", []);
   assert(
     !invalid.error && typeof invalid.data === "string",
     "Invalid import was not retained.",
+  );
+  const malformed = await admin.rpc("ingest_provider_import_record", {
+    p_source_key: "x".repeat(121),
+    p_source_run_id: "y".repeat(201),
+    p_source_record_id: "z".repeat(201),
+    p_source_url: "javascript:alert(1)",
+    p_raw_payload: [],
+    p_normalized_slug: "not a slug",
+    p_normalized_name: " ",
+    p_description: "d".repeat(2001),
+    p_category: "c".repeat(121),
+    p_locality: "l".repeat(161),
+    p_website_url: "javascript:alert(1)",
+    p_dedupe_key: "k".repeat(201),
+    p_validation_errors: {},
+  });
+  assert(
+    !malformed.error && typeof malformed.data === "string",
+    "Malformed import was not retained as invalid.",
   );
 
   const nonAdminResult = await invoke(
@@ -198,7 +231,7 @@ async function main() {
   );
 
   await runLocalSql(
-    `do $$ declare pending_count integer; duplicate_count integer; invalid_count integer; provider_count integer; provider_status text; linked_duplicate uuid; begin select count(*) into pending_count from public.provider_import_records where status = 'pending'; select count(*) into duplicate_count from public.provider_import_records where status = 'duplicate'; select count(*) into invalid_count from public.provider_import_records where status = 'invalid'; select count(*) into provider_count from public.providers where slug = 'north-star-centre'; select status into provider_status from public.providers where slug = 'north-star-centre'; select provider_id into linked_duplicate from public.provider_import_records where source_record_id = 'source-2'; if pending_count <> 1 or duplicate_count <> 1 or invalid_count <> 1 or provider_count <> 1 or provider_status <> 'inactive' or linked_duplicate is null then raise exception 'import state assertions failed'; end if; end $$;`,
+    `do $$ declare pending_count integer; duplicate_count integer; invalid_count integer; provider_count integer; provider_status text; linked_duplicate uuid; invalid_without_provider integer; begin select count(*) into pending_count from public.provider_import_records where status = 'pending'; select count(*) into duplicate_count from public.provider_import_records where status = 'duplicate'; select count(*) into invalid_count from public.provider_import_records where status = 'invalid'; select count(*) into invalid_without_provider from public.provider_import_records where status = 'invalid' and provider_id is null; select count(*) into provider_count from public.providers where slug = 'north-star-centre'; select status into provider_status from public.providers where slug = 'north-star-centre'; select provider_id into linked_duplicate from public.provider_import_records where source_record_id = 'source-2'; if pending_count <> 2 or duplicate_count <> 1 or invalid_count < 2 or invalid_without_provider <> invalid_count or provider_count <> 1 or provider_status <> 'inactive' or linked_duplicate is null then raise exception 'import state assertions failed'; end if; end $$;`,
   );
   console.log("Provider import RLS integration passed.");
 }

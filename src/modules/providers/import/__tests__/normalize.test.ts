@@ -41,4 +41,23 @@ describe("Provider import normalization", () => {
       ]),
     );
   });
+
+  it("normalizes catalog facts and rejects an unsafe website URL", () => {
+    expect(
+      normalizeProviderImportRecord({
+        sourceRecordId: "source-4",
+        name: "North Star Centre",
+        description: "  Family support  ",
+        category: "  Community  ",
+        locality: "  Toronto  ",
+        websiteUrl: "javascript:alert(1)",
+      }),
+    ).toMatchObject({
+      normalizedDescription: "Family support",
+      normalizedCategory: "Community",
+      normalizedLocality: "Toronto",
+      normalizedWebsiteUrl: null,
+      validationErrors: ["invalid_website_url"],
+    });
+  });
 });

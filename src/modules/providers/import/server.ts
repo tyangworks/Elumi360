@@ -55,6 +55,10 @@ export async function ingestProviderImportRecord(
       p_raw_payload: normalized.rawPayload as Json,
       p_normalized_slug: normalized.normalizedSlug ?? "",
       p_normalized_name: normalized.normalizedName ?? "",
+      p_description: normalized.normalizedDescription ?? "",
+      p_category: normalized.normalizedCategory ?? "",
+      p_locality: normalized.normalizedLocality ?? "",
+      p_website_url: normalized.normalizedWebsiteUrl ?? "",
       p_dedupe_key: normalized.dedupeKey ?? "",
       p_validation_errors: [...normalized.validationErrors],
     });

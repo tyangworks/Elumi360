@@ -13,6 +13,24 @@ function asTrimmedString(value: unknown, maxLength: number): string | null {
     : null;
 }
 
+function asOptionalString(value: unknown, maxLength: number): string | null {
+  if (value === undefined || value === null || value === "") return null;
+  return asTrimmedString(value, maxLength);
+}
+
+function asWebsiteUrl(value: unknown): string | null {
+  const normalized = asOptionalString(value, 2048);
+  if (!normalized) return null;
+  try {
+    const url = new URL(normalized);
+    return url.protocol === "http:" || url.protocol === "https:"
+      ? normalized
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function deriveSlug(name: string): string | null {
   return parseProviderSlug(
     name
@@ -35,6 +53,10 @@ export function normalizeProviderImportRecord(
   const sourceRecordId = asTrimmedString(source.sourceRecordId, 200);
   const sourceUrl = asTrimmedString(source.sourceUrl, 2048);
   const normalizedName = asTrimmedString(source.name, 200);
+  const normalizedDescription = asOptionalString(source.description, 2000);
+  const normalizedCategory = asOptionalString(source.category, 120);
+  const normalizedLocality = asOptionalString(source.locality, 160);
+  const normalizedWebsiteUrl = asWebsiteUrl(source.websiteUrl);
   const suppliedSlug = asTrimmedString(source.slug, 120);
   const normalizedSlug = suppliedSlug
     ? parseProviderSlug(suppliedSlug)
@@ -46,6 +68,34 @@ export function normalizeProviderImportRecord(
   if (!sourceRecordId) validationErrors.push("invalid_source_record_id");
   if (!normalizedName) validationErrors.push("invalid_name");
   if (!normalizedSlug) validationErrors.push("invalid_slug");
+  if (
+    source.description !== undefined &&
+    source.description !== null &&
+    !normalizedDescription
+  ) {
+    validationErrors.push("invalid_description");
+  }
+  if (
+    source.category !== undefined &&
+    source.category !== null &&
+    !normalizedCategory
+  ) {
+    validationErrors.push("invalid_category");
+  }
+  if (
+    source.locality !== undefined &&
+    source.locality !== null &&
+    !normalizedLocality
+  ) {
+    validationErrors.push("invalid_locality");
+  }
+  if (
+    source.websiteUrl !== undefined &&
+    source.websiteUrl !== null &&
+    !normalizedWebsiteUrl
+  ) {
+    validationErrors.push("invalid_website_url");
+  }
   if (
     source.rawPayload !== undefined &&
     Object.keys(asPayload(source.rawPayload)).length === 0
@@ -65,6 +115,10 @@ export function normalizeProviderImportRecord(
     rawPayload: asPayload(source.rawPayload),
     normalizedSlug,
     normalizedName,
+    normalizedDescription,
+    normalizedCategory,
+    normalizedLocality,
+    normalizedWebsiteUrl,
     dedupeKey: normalizedSlug,
     validationErrors,
   };

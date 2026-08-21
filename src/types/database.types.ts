@@ -156,8 +156,12 @@ export type Database = {
           created_at: string;
           dedupe_key: string | null;
           id: string;
+          normalized_category: string | null;
+          normalized_description: string | null;
+          normalized_locality: string | null;
           normalized_name: string | null;
           normalized_slug: string | null;
+          normalized_website_url: string | null;
           provider_id: string | null;
           raw_payload: Json;
           source_record_id: string;
@@ -171,8 +175,12 @@ export type Database = {
           created_at?: string;
           dedupe_key?: string | null;
           id?: string;
+          normalized_category?: string | null;
+          normalized_description?: string | null;
+          normalized_locality?: string | null;
           normalized_name?: string | null;
           normalized_slug?: string | null;
+          normalized_website_url?: string | null;
           provider_id?: string | null;
           raw_payload?: Json;
           source_record_id: string;
@@ -186,8 +194,12 @@ export type Database = {
           created_at?: string;
           dedupe_key?: string | null;
           id?: string;
+          normalized_category?: string | null;
+          normalized_description?: string | null;
+          normalized_locality?: string | null;
           normalized_name?: string | null;
           normalized_slug?: string | null;
+          normalized_website_url?: string | null;
           provider_id?: string | null;
           raw_payload?: Json;
           source_record_id?: string;
@@ -257,28 +269,40 @@ export type Database = {
       };
       providers: {
         Row: {
+          category: string | null;
           created_at: string;
+          description: string | null;
           id: string;
+          locality: string | null;
           name: string;
           slug: string;
           status: Database["public"]["Enums"]["provider_status"];
           updated_at: string;
+          website_url: string | null;
         };
         Insert: {
+          category?: string | null;
           created_at?: string;
+          description?: string | null;
           id?: string;
+          locality?: string | null;
           name: string;
           slug: string;
           status?: Database["public"]["Enums"]["provider_status"];
           updated_at?: string;
+          website_url?: string | null;
         };
         Update: {
+          category?: string | null;
           created_at?: string;
+          description?: string | null;
           id?: string;
+          locality?: string | null;
           name?: string;
           slug?: string;
           status?: Database["public"]["Enums"]["provider_status"];
           updated_at?: string;
+          website_url?: string | null;
         };
         Relationships: [];
       };
@@ -322,7 +346,10 @@ export type Database = {
       };
       ingest_provider_import_record: {
         Args: {
+          p_category: string;
           p_dedupe_key: string;
+          p_description: string;
+          p_locality: string;
           p_normalized_name: string;
           p_normalized_slug: string;
           p_raw_payload: Json;
@@ -331,6 +358,7 @@ export type Database = {
           p_source_run_id: string;
           p_source_url: string;
           p_validation_errors: Json;
+          p_website_url: string;
         };
         Returns: string;
       };

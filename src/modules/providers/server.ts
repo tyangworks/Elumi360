@@ -31,7 +31,9 @@ export async function getPublicProviders(
     const client = await createSupabaseServerClient();
     let request = client
       .from("providers")
-      .select("id,slug,name,status,created_at,updated_at")
+      .select(
+        "id,slug,name,description,category,locality,website_url,status,created_at,updated_at",
+      )
       .eq("status", "active")
       .order("name", { ascending: true })
       .order("slug", { ascending: true });
@@ -71,7 +73,9 @@ export async function getPublicProviderBySlug(
     const client = await createSupabaseServerClient();
     const { data, error } = await client
       .from("providers")
-      .select("id,slug,name,status,created_at,updated_at")
+      .select(
+        "id,slug,name,description,category,locality,website_url,status,created_at,updated_at",
+      )
       .eq("slug", slug)
       .eq("status", "active")
       .maybeSingle();
@@ -91,7 +95,9 @@ export async function getPublicProviderById(
     const client = await createSupabaseServerClient();
     const { data, error } = await client
       .from("providers")
-      .select("id,slug,name,status,created_at,updated_at")
+      .select(
+        "id,slug,name,description,category,locality,website_url,status,created_at,updated_at",
+      )
       .eq("id", value.trim())
       .eq("status", "active")
       .maybeSingle();

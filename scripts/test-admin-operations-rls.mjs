@@ -103,6 +103,10 @@ async function main() {
     p_raw_payload: { name: "Imported Admin Provider" },
     p_normalized_slug: `imported-admin-${suffix}`,
     p_normalized_name: "Imported Admin Provider",
+    p_description: "",
+    p_category: "",
+    p_locality: "",
+    p_website_url: "",
     p_dedupe_key: `imported-admin-${suffix}`,
     p_validation_errors: [],
   });
