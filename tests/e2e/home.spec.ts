@@ -89,6 +89,40 @@ test("directory search, detail navigation, and mobile navigation remain usable",
   await expect(page).toHaveURL("/providers");
 });
 
+test("TASK-020 demo catalog supports representative stable searches", async ({
+  page,
+}) => {
+  for (const viewport of [375, 1440]) {
+    await page.setViewportSize({ width: viewport, height: 800 });
+    await page.goto("/providers?q=Maple&category=&locality=");
+    await expect(
+      page.getByRole("link", { name: /Maple Arts Studio/ }),
+    ).toBeVisible();
+    await expect(
+      page
+        .getByRole("link", { name: /Maple Arts Studio/ })
+        .getByText("Toronto"),
+    ).toBeVisible();
+  }
+
+  await page.goto("/providers?category=Sports&locality=North%20York");
+  await expect(
+    page.getByRole("link", { name: /North Star Sports/ }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("link", { name: /North Star Sports/ })
+      .getByText("North York"),
+  ).toBeVisible();
+
+  await page.goto(
+    "/providers?q=%E6%9C%BA%E5%99%A8%E4%BA%BA&category=&locality=",
+  );
+  await expect(
+    page.getByRole("link", { name: /Riverstone Robotics/ }),
+  ).toBeVisible();
+});
+
 test("foundation routes preserve shell and keyboard navigation", async ({
   page,
 }) => {

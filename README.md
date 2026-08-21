@@ -59,7 +59,7 @@ On Windows, run `cd /d C:\Elumi360` first, then create or update the ignored `.e
 
 ## Authentication Local Development
 
-TASK-004 provides email/password authentication with SSR cookies, Next.js 16 `proxy.ts`, and a protected `/account` route. For local authentication, keep email confirmations disabled and run the application plus local Supabase stack as documented in [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md). With the app running on port 3100, run `npm run test:e2e:auth`; this workflow is separate from the credential-free default E2E suite and creates its test account through the normal sign-up form. Reset the local database afterward with `npm run db:reset`. Roles, OAuth, MFA, and password reset remain deferred to their owning tasks.
+TASK-019 provides server-mediated Google OAuth, email/password authentication, complete password recovery, SSR cookies, Next.js 16 `proxy.ts`, and protected account/admin routes. For local authentication, keep email confirmations disabled and run the application plus local Supabase stack as documented in [`docs/AUTHENTICATION.md`](./docs/AUTHENTICATION.md). With the app running on port 3100, run `npm run test:e2e:auth`; this workflow is separate from the credential-free default E2E suite and creates its test account through the normal sign-up form. Reset the local database afterward with `npm run db:reset`. OAuth provider configuration and credential-dependent admin/claim flows remain local/host validation concerns.
 
 ## Profiles Local Development
 
