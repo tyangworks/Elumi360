@@ -17,12 +17,15 @@ Repository root: `C:\Elumi360`
 - TASK-009 Provider Foundation — `fde6e37`, `task-009-complete`
 - TASK-010 Provider Membership Foundation — `89ab09f`, `task-010-complete`
 - TASK-011 Provider Import Foundation — `228c66c`, `task-011-complete`
+- TASK-016 Provider Catalog & Ingestion Foundation — `422ed04`, `task-016-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
 TASK-015 is COMPLETE. Independent Reviewer: APPROVE. Validation: PASS.
-Next planned task: TASK-016 — Provider Catalog & Ingestion Foundation.
-TASK-016 is NOT STARTED.
+TASK-016 is COMPLETE. Implementation commit: `422ed04`; tag:
+`task-016-complete`. Independent Reviewer: APPROVE. Validation: PASS.
+Next planned task: TASK-017 — Provider Search & Discovery. TASK-017 is NOT
+STARTED.
 
 ## Technical baseline
 
@@ -124,6 +127,16 @@ inactive imported Providers, and admin-only security-definer ingestion. Raw
 payloads remain private and no crawler, queue, publication, claim, directory,
 or admin operations workflow was added. Next: TASK-012 Public Provider
 Directory.
+
+TASK-016 is COMPLETE. The Provider catalog now includes bounded optional
+description, category, locality, and HTTP(S) website fields with active-only
+public reads. The admin ingestion boundary preserves private raw payload and
+provenance, retains invalid and duplicate candidates, never publishes on
+import, and uses database-side validation plus conflict-safe replay handling
+for deterministic source/run/record idempotency. Generated types,
+normalization, RLS, malformed-input, concurrent-replay, publication, and
+security regressions passed. No Location, Program, Session, or other later
+product domain was introduced. Next: TASK-017 Provider Search & Discovery.
 
 TASK-012 — Public Provider Directory is COMPLETE. Implementation commit:
 `af82cc6f00d80089c5f54e988a79663308d1971b`; tag: `task-012-complete`.
