@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const rpc = vi.fn();
+const filterEq = vi.fn();
+const filterSelect = vi.fn(() => ({ eq: filterEq }));
+const from = vi.fn(() => ({ select: filterSelect }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({
-  createSupabaseServerClient: vi.fn(async () => ({ rpc })),
+  createSupabaseServerClient: vi.fn(async () => ({ rpc, from })),
 }));
 
 describe("public provider directory read", () => {
@@ -64,5 +67,25 @@ describe("public provider directory read", () => {
       "search_public_providers",
       expect.objectContaining({ p_page: 1 }),
     );
+  });
+
+  it("derives sorted distinct canonical filter options from active providers", async () => {
+    filterEq.mockResolvedValue({
+      data: [
+        { category: "Care", locality: "Toronto" },
+        { category: "Care", locality: "Ottawa" },
+        { category: null, locality: " Toronto " },
+      ],
+      error: null,
+    });
+    const { getPublicProviderFilterOptions } = await import("../server");
+    await expect(getPublicProviderFilterOptions()).resolves.toEqual({
+      categories: ["Care"],
+      localities: ["Ottawa", "Toronto"],
+      error: false,
+    });
+    expect(from).toHaveBeenCalledWith("providers");
+    expect(filterSelect).toHaveBeenCalledWith("category,locality");
+    expect(filterEq).toHaveBeenCalledWith("status", "active");
   });
 });

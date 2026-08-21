@@ -1,12 +1,16 @@
 import { expect, test } from "@playwright/test";
 
-test("home page loads with foundation content", async ({ page }) => {
+test("home page loads with public product content", async ({ page }) => {
   for (const viewport of [375, 768, 1440]) {
     await page.setViewportSize({ width: viewport, height: 800 });
     const response = await page.goto("/");
 
     expect(response?.ok()).toBeTruthy();
-    await expect(page.getByRole("heading", { name: "Elumi360" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: "Find the right activity for your family.",
+      }),
+    ).toBeVisible();
     await expect(page.getByRole("banner")).toBeVisible();
     await expect(
       page.getByRole("navigation", { name: "Primary navigation" }),
@@ -16,6 +20,9 @@ test("home page loads with foundation content", async ({ page }) => {
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(viewport);
   }
+  await expect(
+    page.getByRole("link", { name: "Find your Provider page" }),
+  ).toHaveAttribute("href", "/providers");
 });
 
 test("language switching localizes the shell and preserves the route", async ({
@@ -33,10 +40,53 @@ test("language switching localizes the shell and preserves the route", async ({
     "Cours, camps et activités pour les familles.",
   );
   await expect(
-    page
-      .getByRole("main")
-      .getByText("Cours, camps et activités pour les familles."),
+    page.getByRole("main").getByText("Découvrez les fournisseurs actifs"),
   ).toBeVisible();
+});
+
+test("Chinese locale renders the public journey", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#language-locale").selectOption("zh");
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh");
+  await expect(
+    page.getByRole("heading", { name: "为家人找到合适的活动。" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "探索服务机构" }).click();
+  await expect(page).toHaveURL("/providers");
+  await expect(
+    page.getByRole("heading", { name: "服务机构目录" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("类别")).toBeVisible();
+  await expect(page.getByLabel("地点")).toBeVisible();
+  await page.goto("/providers/alpha-claims-provider");
+  await expect(
+    page.getByRole("link", { name: "认领此服务机构" }),
+  ).toBeVisible();
+});
+
+test("directory search, detail navigation, and mobile navigation remain usable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/providers");
+  await expect(page.getByLabel("Category")).toBeVisible();
+  await expect(page.getByLabel("Location")).toBeVisible();
+  await page.getByLabel("Search providers").fill("Alpha");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page).toHaveURL(/\/providers\?q=Alpha&category=&locality=$/);
+  await expect(
+    page.getByRole("link", { name: /Alpha Claims Provider/ }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /Alpha Claims Provider/ }).click();
+  await expect(page).toHaveURL("/providers/alpha-claims-provider");
+  await expect(
+    page.getByRole("link", { name: "Claim this provider" }),
+  ).toHaveAttribute(
+    "href",
+    "/sign-in?next=%2Fproviders%2Falpha-claims-provider",
+  );
+  await page.getByRole("link", { name: "Providers" }).click();
+  await expect(page).toHaveURL("/providers");
 });
 
 test("foundation routes preserve shell and keyboard navigation", async ({

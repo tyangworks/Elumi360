@@ -33,6 +33,7 @@ export function LanguageSwitcher({
         className="border-border bg-surface min-h-10 rounded-md border px-2 text-sm"
       >
         <option value="en">{messages.languageEnglish}</option>
+        <option value="zh">{messages.languageChinese}</option>
         <option value="fr">{messages.languageFrench}</option>
       </select>
       <button type="submit" className="sr-only">

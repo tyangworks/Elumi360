@@ -8,6 +8,7 @@ import {
   parseProviderSlug,
   type Provider,
   type ProviderDirectoryResult,
+  type ProviderFilterOptions,
   type PublicProviderDetailResult,
 } from "./types";
 
@@ -60,6 +61,30 @@ export async function getPublicProviders(
     };
   } catch {
     return { providers: [], page: query.page, hasNextPage: false, error: true };
+  }
+}
+
+export async function getPublicProviderFilterOptions(): Promise<ProviderFilterOptions> {
+  try {
+    const client = await createSupabaseServerClient();
+    const { data, error } = await client
+      .from("providers")
+      .select("category,locality")
+      .eq("status", "active");
+    if (error) return { categories: [], localities: [], error: true };
+    const categories = new Set<string>();
+    const localities = new Set<string>();
+    for (const row of data ?? []) {
+      if (row.category?.trim()) categories.add(row.category.trim());
+      if (row.locality?.trim()) localities.add(row.locality.trim());
+    }
+    return {
+      categories: [...categories].sort((a, b) => a.localeCompare(b)),
+      localities: [...localities].sort((a, b) => a.localeCompare(b)),
+      error: false,
+    };
+  } catch {
+    return { categories: [], localities: [], error: true };
   }
 }
 

@@ -54,27 +54,63 @@ export default async function ProviderDetailPage({
   return (
     <AppShell locale={locale} messages={messages}>
       <article
-        className="mx-auto w-full max-w-2xl space-y-6"
+        className="mx-auto w-full max-w-4xl space-y-6"
         aria-labelledby="provider-title"
       >
         <Link className="underline" href="/providers">
           {messages.providerBackToDirectory}
         </Link>
-        <div className="border-border bg-surface rounded-xl border p-6 shadow-sm">
-          <h1 id="provider-title" className="text-3xl font-bold">
-            {provider.name}
-          </h1>
-          <p className="text-muted mt-3">{provider.slug}</p>
-          <Link
-            className="bg-accent mt-6 inline-flex min-h-10 items-center rounded-md px-4 py-2 text-sm font-medium text-white"
-            href={
-              claims
-                ? `/account/provider-claims?provider=${provider.id}`
-                : signInPath(undefined, `/providers/${provider.slug}`)
-            }
-          >
-            {messages.providerClaimAction}
-          </Link>
+        <div className="border-border bg-surface rounded-2xl border p-6 shadow-sm sm:p-8">
+          <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-start">
+            <div>
+              <h1
+                id="provider-title"
+                className="text-3xl font-bold sm:text-4xl"
+              >
+                {provider.name}
+              </h1>
+              <div className="text-muted mt-4 flex flex-wrap gap-3 text-sm">
+                {provider.category ? <span>{provider.category}</span> : null}
+                {provider.locality ? <span>{provider.locality}</span> : null}
+              </div>
+              {provider.description ? (
+                <section
+                  className="mt-8 space-y-2"
+                  aria-labelledby="provider-description"
+                >
+                  <h2
+                    id="provider-description"
+                    className="text-lg font-semibold"
+                  >
+                    {messages.providerDescription}
+                  </h2>
+                  <p className="text-muted leading-7">{provider.description}</p>
+                </section>
+              ) : null}
+              {provider.website_url ? (
+                <a
+                  className="text-accent mt-6 inline-flex font-semibold underline"
+                  href={provider.website_url}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {messages.providerWebsite} ↗
+                </a>
+              ) : null}
+            </div>
+            <div className="lg:min-w-48">
+              <Link
+                className="bg-accent hover:bg-accent-strong inline-flex min-h-11 w-full items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white"
+                href={
+                  claims
+                    ? `/account/provider-claims?provider=${provider.id}`
+                    : signInPath(undefined, `/providers/${provider.slug}`)
+                }
+              >
+                {messages.providerClaimAction}
+              </Link>
+            </div>
+          </div>
         </div>
       </article>
     </AppShell>

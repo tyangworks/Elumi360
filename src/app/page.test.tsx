@@ -19,7 +19,14 @@ vi.mock("@/lib/i18n/server", () => ({
       projectRunning: "Project foundation is running.",
       language: "Language",
       languageEnglish: "English",
+      languageChinese: "简体中文",
       languageFrench: "Français",
+      homeEyebrow: "Local activities, made easier",
+      homeTitle: "Find the right activity for your family.",
+      homeDescription: "Discover active local providers.",
+      homeExploreAction: "Explore providers",
+      homeClaimDescription: "Are you a provider?",
+      providerClaimAction: "Claim this provider",
       authIssue: "Authentication issue",
       returnToSignIn: "Return to sign in",
       checkEmail: "Check your email",
@@ -48,14 +55,16 @@ vi.mock("@/lib/i18n/server", () => ({
 }));
 
 describe("home page", () => {
-  it("renders the Elumi360 foundation content", async () => {
+  it("renders the public product entry point", async () => {
     render(await HomePage());
 
     expect(
-      screen.getByRole("heading", { name: "Elumi360" }),
+      screen.getByRole("heading", {
+        name: "Find the right activity for your family.",
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Development foundation ready."),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Explore providers" }),
+    ).toHaveAttribute("href", "/providers");
   });
 });

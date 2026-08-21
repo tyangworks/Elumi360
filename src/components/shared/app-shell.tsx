@@ -17,13 +17,13 @@ function Header({
 }) {
   return (
     <header className="border-border bg-surface border-b">
-      <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 sm:flex-nowrap sm:gap-4 sm:px-6">
         <Link className="text-lg font-bold tracking-tight" href="/">
           {messages.brand}
         </Link>
         <nav
           aria-label="Primary navigation"
-          className="flex items-center gap-1"
+          className="order-3 flex w-full items-center justify-center gap-1 pb-2 sm:order-none sm:w-auto sm:justify-end sm:pb-0"
         >
           <Link
             className="hover:bg-surface-muted rounded-md px-3 py-2 text-sm font-medium"
@@ -32,7 +32,7 @@ function Header({
             {messages.home}
           </Link>
           <Link
-            className="hover:bg-surface-muted hidden rounded-md px-3 py-2 text-sm font-medium sm:inline-flex"
+            className="hover:bg-surface-muted rounded-md px-2 py-2 text-sm font-medium sm:px-3"
             href="/providers"
           >
             {messages.providers}
@@ -53,7 +53,7 @@ function Header({
                 {messages.signIn}
               </Link>
               <Link
-                className="border-border bg-surface hover:bg-surface-muted hidden rounded-md border px-3 py-2 text-sm font-medium sm:inline-flex"
+                className="border-border bg-surface hover:bg-surface-muted rounded-md border px-2 py-2 text-sm font-medium sm:px-3"
                 href="/sign-up"
               >
                 {messages.createAccount}

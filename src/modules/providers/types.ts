@@ -20,6 +20,12 @@ export type ProviderDirectoryResult = Readonly<{
   error: boolean;
 }>;
 
+export type ProviderFilterOptions = Readonly<{
+  categories: readonly string[];
+  localities: readonly string[];
+  error: boolean;
+}>;
+
 export type PublicProviderDetailResult =
   | Readonly<{ status: "found"; provider: Provider }>
   | Readonly<{ status: "not_found" }>
