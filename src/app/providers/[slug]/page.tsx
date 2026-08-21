@@ -8,6 +8,31 @@ import { getRequestMessages } from "@/lib/i18n/server";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import { signInPath } from "@/modules/auth/redirects";
 import { getPublicProviderBySlug } from "@/modules/providers/server";
+import {
+  localizedProviderCategory,
+  localizedProviderDescription,
+  localizedProviderName,
+} from "@/modules/providers/types";
+
+const socialLabels: Record<string, string> = {
+  facebook: "Facebook",
+  instagram: "Instagram",
+  youtube: "YouTube",
+  linkedin: "LinkedIn",
+  tiktok: "TikTok",
+};
+
+function publicSocialLinks(value: unknown): readonly [string, string][] {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return [];
+  }
+  return Object.entries(value).filter(
+    ([key, url]) =>
+      key in socialLabels &&
+      typeof url === "string" &&
+      /^https?:\/\/[^\s]+$/u.test(url),
+  ) as [string, string][];
+}
 
 export async function generateMetadata({
   params,
@@ -16,10 +41,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { messages } = await getRequestMessages();
   const result = await getPublicProviderBySlug((await params).slug);
+  const locale = (await getRequestMessages()).locale;
   return {
     title:
       result.status === "found"
-        ? `${result.provider.name} | Elumi360`
+        ? `${localizedProviderName(result.provider, locale)} | Elumi360`
         : result.status === "not_found"
           ? messages.providerNotFound
           : messages.pageLoadError,
@@ -61,12 +87,30 @@ export default async function ProviderDetailPage({
           {messages.providerBackToDirectory}
         </Link>
         <div className="border-border bg-surface rounded-2xl border shadow-sm">
-          <div className="bg-surface-muted text-accent flex h-32 items-start justify-between rounded-t-2xl p-6">
-            <span className="text-5xl" aria-hidden="true">
-              ◎
-            </span>
+          <div className="bg-surface-muted text-accent relative flex h-32 items-start justify-between overflow-hidden rounded-t-2xl p-6">
+            {provider.cover_image_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                className="absolute inset-0 h-full w-full object-cover opacity-25"
+                src={provider.cover_image_url}
+                alt=""
+              />
+            ) : null}
+            {provider.logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                className="relative h-16 w-16 rounded-xl object-cover"
+                src={provider.logo_url}
+                alt=""
+              />
+            ) : (
+              <span className="relative text-5xl" aria-hidden="true">
+                ◎
+              </span>
+            )}
             <span className="border-border rounded-full border bg-white/70 px-3 py-1 text-xs">
-              {provider.category ?? messages.providers}
+              {localizedProviderCategory(provider, locale) ??
+                messages.providers}
             </span>
           </div>
           <div className="p-6 sm:p-8">
@@ -76,13 +120,21 @@ export default async function ProviderDetailPage({
                   id="provider-title"
                   className="text-3xl font-bold sm:text-4xl"
                 >
-                  {provider.name}
+                  {localizedProviderName(provider, locale)}
                 </h1>
+                {provider.alternate_name ? (
+                  <p className="text-muted mt-2 text-sm">
+                    {messages.providerAlternateName}: {provider.alternate_name}
+                  </p>
+                ) : null}
                 <div className="text-muted mt-4 flex flex-wrap gap-3 text-sm">
-                  {provider.category ? <span>{provider.category}</span> : null}
+                  {localizedProviderCategory(provider, locale) ? (
+                    <span>{localizedProviderCategory(provider, locale)}</span>
+                  ) : null}
                   {provider.locality ? <span>{provider.locality}</span> : null}
+                  {provider.region ? <span>{provider.region}</span> : null}
                 </div>
-                {provider.description ? (
+                {localizedProviderDescription(provider, locale) ? (
                   <section
                     className="mt-8 space-y-2"
                     aria-labelledby="provider-description"
@@ -94,8 +146,89 @@ export default async function ProviderDetailPage({
                       {messages.providerDescription}
                     </h2>
                     <p className="text-muted leading-7">
-                      {provider.description}
+                      {localizedProviderDescription(provider, locale)}
                     </p>
+                  </section>
+                ) : null}
+                {provider.service_area ||
+                provider.activity_types?.length ||
+                provider.audience_age_min !== null ||
+                provider.audience_age_max !== null ? (
+                  <section
+                    className="mt-8 space-y-3"
+                    aria-labelledby="provider-audience"
+                  >
+                    <h2
+                      id="provider-audience"
+                      className="text-lg font-semibold"
+                    >
+                      {messages.providerAudience}
+                    </h2>
+                    {provider.service_area ? (
+                      <p className="text-muted text-sm">
+                        <strong className="text-foreground">
+                          {messages.providerServiceArea}:{" "}
+                        </strong>
+                        {provider.service_area}
+                      </p>
+                    ) : null}
+                    {provider.activity_types?.length ? (
+                      <p className="text-muted text-sm">
+                        <strong className="text-foreground">
+                          {messages.providerActivities}:{" "}
+                        </strong>
+                        {provider.activity_types.join(", ")}
+                      </p>
+                    ) : null}
+                    {provider.audience_age_min !== null ||
+                    provider.audience_age_max !== null ? (
+                      <p className="text-muted text-sm">
+                        {provider.audience_age_min ?? 0}–
+                        {provider.audience_age_max ?? "∞"}
+                      </p>
+                    ) : null}
+                  </section>
+                ) : null}
+                {provider.public_address ||
+                provider.public_phone ||
+                provider.public_email ? (
+                  <section
+                    className="mt-8 space-y-3"
+                    aria-labelledby="provider-contact"
+                  >
+                    <h2 id="provider-contact" className="text-lg font-semibold">
+                      {messages.providerContact}
+                    </h2>
+                    {provider.public_address ? (
+                      <p className="text-muted text-sm">
+                        <strong className="text-foreground">
+                          {messages.providerAddress}:{" "}
+                        </strong>
+                        {provider.public_address}
+                      </p>
+                    ) : null}
+                    {provider.public_phone ? (
+                      <p className="text-sm">
+                        <strong>{messages.providerPhone}: </strong>
+                        <a
+                          className="text-accent underline"
+                          href={`tel:${provider.public_phone}`}
+                        >
+                          {provider.public_phone}
+                        </a>
+                      </p>
+                    ) : null}
+                    {provider.public_email ? (
+                      <p className="text-sm">
+                        <strong>{messages.providerEmail}: </strong>
+                        <a
+                          className="text-accent break-all underline"
+                          href={`mailto:${provider.public_email}`}
+                        >
+                          {provider.public_email}
+                        </a>
+                      </p>
+                    ) : null}
                   </section>
                 ) : null}
                 {provider.website_url ? (
@@ -107,6 +240,34 @@ export default async function ProviderDetailPage({
                   >
                     {messages.providerWebsite} ↗
                   </a>
+                ) : null}
+                {publicSocialLinks(provider.social_links).length ? (
+                  <nav
+                    className="mt-6 flex flex-wrap gap-3 text-sm"
+                    aria-label="Social links"
+                  >
+                    {publicSocialLinks(provider.social_links).map(
+                      ([key, url]) => (
+                        <a
+                          key={key}
+                          className="text-accent underline"
+                          href={url}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {socialLabels[key]} ↗
+                        </a>
+                      ),
+                    )}
+                  </nav>
+                ) : null}
+                {provider.updated_at ? (
+                  <p className="text-muted mt-6 text-xs">
+                    {messages.providerLastUpdated}:{" "}
+                    {new Intl.DateTimeFormat(
+                      locale === "zh" ? "zh-CN" : locale,
+                    ).format(new Date(provider.updated_at))}
+                  </p>
                 ) : null}
                 <div className="bg-surface-muted mt-8 rounded-xl border-l-4 border-[#e5b34f] p-4">
                   <h2 className="text-base font-semibold">

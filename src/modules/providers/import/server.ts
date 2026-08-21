@@ -61,6 +61,23 @@ export async function ingestProviderImportRecord(
       p_website_url: normalized.normalizedWebsiteUrl ?? "",
       p_dedupe_key: normalized.dedupeKey ?? "",
       p_validation_errors: [...normalized.validationErrors],
+      p_alternate_name: normalized.normalizedAlternateName ?? "",
+      p_name_zh: normalized.normalizedNameZh ?? "",
+      p_description_zh: normalized.normalizedDescriptionZh ?? "",
+      p_category_zh: normalized.normalizedCategoryZh ?? "",
+      p_activity_types: normalized.normalizedActivityTypes
+        ? [...normalized.normalizedActivityTypes]
+        : undefined,
+      p_audience_age_min: normalized.normalizedAudienceAgeMin ?? undefined,
+      p_audience_age_max: normalized.normalizedAudienceAgeMax ?? undefined,
+      p_region: normalized.normalizedRegion ?? "",
+      p_service_area: normalized.normalizedServiceArea ?? "",
+      p_public_address: normalized.normalizedPublicAddress ?? "",
+      p_public_phone: normalized.normalizedPublicPhone ?? "",
+      p_public_email: normalized.normalizedPublicEmail ?? "",
+      p_social_links: normalized.normalizedSocialLinks as Json | null,
+      p_logo_url: normalized.normalizedLogoUrl ?? "",
+      p_cover_image_url: normalized.normalizedCoverImageUrl ?? "",
     });
     if (error || typeof data !== "string") {
       throw new AppError("provider_import_failed", "Provider import failed.", {

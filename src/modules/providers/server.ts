@@ -40,18 +40,11 @@ export async function getPublicProviders(
     const rows = data ?? [];
     const providers = rows.map(
       (row) =>
-        ({
-          id: row.id,
-          slug: row.slug,
-          name: row.name,
-          description: row.description,
-          category: row.category,
-          locality: row.locality,
-          website_url: row.website_url,
-          status: row.status,
-          created_at: row.created_at,
-          updated_at: row.updated_at,
-        }) as Provider,
+        Object.fromEntries(
+          Object.entries(row).filter(
+            ([key]) => key !== "relevance_score" && key !== "has_next_page",
+          ),
+        ) as Provider,
     );
     return {
       providers: providers.slice(0, PROVIDER_DIRECTORY_PAGE_SIZE),
@@ -99,7 +92,7 @@ export async function getPublicProviderBySlug(
     const { data, error } = await client
       .from("providers")
       .select(
-        "id,slug,name,description,category,locality,website_url,status,created_at,updated_at",
+        "id,slug,name,alternate_name,name_zh,description,description_zh,category,category_zh,activity_types,audience_age_min,audience_age_max,locality,region,service_area,public_address,public_phone,public_email,website_url,social_links,logo_url,cover_image_url,status,created_at,updated_at",
       )
       .eq("slug", slug)
       .eq("status", "active")
@@ -121,7 +114,7 @@ export async function getPublicProviderById(
     const { data, error } = await client
       .from("providers")
       .select(
-        "id,slug,name,description,category,locality,website_url,status,created_at,updated_at",
+        "id,slug,name,alternate_name,name_zh,description,description_zh,category,category_zh,activity_types,audience_age_min,audience_age_max,locality,region,service_area,public_address,public_phone,public_email,website_url,social_links,logo_url,cover_image_url,status,created_at,updated_at",
       )
       .eq("id", value.trim())
       .eq("status", "active")

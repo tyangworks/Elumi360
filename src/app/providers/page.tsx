@@ -9,6 +9,11 @@ import {
   getPublicProviderFilterOptions,
   getPublicProviders,
 } from "@/modules/providers/server";
+import {
+  localizedProviderCategory,
+  localizedProviderDescription,
+  localizedProviderName,
+} from "@/modules/providers/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { messages } = await getRequestMessages();
@@ -254,26 +259,44 @@ export default async function ProvidersPage({
                 className="border-border bg-surface group flex h-full flex-col overflow-hidden rounded-2xl border shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
               >
                 <div className="bg-surface-muted text-accent flex h-24 items-start justify-between p-4">
-                  <span className="text-4xl" aria-hidden="true">
-                    ◎
-                  </span>
+                  {provider.logo_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      className="h-14 w-14 rounded-lg object-cover"
+                      src={provider.logo_url}
+                      alt=""
+                    />
+                  ) : (
+                    <span className="text-4xl" aria-hidden="true">
+                      ◎
+                    </span>
+                  )}
                   <span className="border-border rounded-full border bg-white/70 px-2 py-1 text-[10px]">
-                    {provider.category ?? messages.providers}
+                    {localizedProviderCategory(provider, locale) ??
+                      messages.providers}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <h2 className="text-xl font-medium">{provider.name}</h2>
+                  <h2 className="text-xl font-medium">
+                    {localizedProviderName(provider, locale)}
+                  </h2>
+                  {provider.alternate_name ? (
+                    <p className="text-muted mt-1 text-xs">
+                      {messages.providerAlternateName}:{" "}
+                      {provider.alternate_name}
+                    </p>
+                  ) : null}
                   <div className="text-muted mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
-                    {provider.category ? (
-                      <span>{provider.category}</span>
+                    {localizedProviderCategory(provider, locale) ? (
+                      <span>{localizedProviderCategory(provider, locale)}</span>
                     ) : null}
                     {provider.locality ? (
                       <span>{provider.locality}</span>
                     ) : null}
                   </div>
-                  {provider.description ? (
+                  {localizedProviderDescription(provider, locale) ? (
                     <p className="text-muted mt-4 line-clamp-3 text-sm leading-6">
-                      {provider.description}
+                      {localizedProviderDescription(provider, locale)}
                     </p>
                   ) : null}
                   <span className="text-accent border-border mt-auto border-t pt-5 text-sm font-bold group-hover:underline">

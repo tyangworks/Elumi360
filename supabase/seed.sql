@@ -32,6 +32,22 @@ on conflict (id) do update set
   website_url = excluded.website_url,
   status = excluded.status;
 
+update public.providers
+set alternate_name = 'Maple Arts',
+    name_zh = '枫叶艺术工作室',
+    description_zh = '为儿童和家庭提供创意艺术工作坊。',
+    category_zh = '艺术',
+    activity_types = array['Workshops', 'Classes'],
+    audience_age_min = 3,
+    audience_age_max = 12,
+    region = 'Ontario',
+    service_area = 'Toronto and surrounding communities',
+    public_address = '123 Fictional Street, Toronto, ON',
+    public_phone = '+1 416 555 0100',
+    public_email = 'hello@example.com',
+    social_links = '{"instagram":"https://example.com/maple-instagram"}'::jsonb
+where id = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+
 insert into public.providers (
   id, slug, name, description, category, locality, website_url, status
 )

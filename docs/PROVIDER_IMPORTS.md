@@ -7,7 +7,8 @@ identifier, optional URL, raw payload, normalized identity and catalog facts,
 validation errors, dedupe status, and linked Provider.
 
 Canonical imported catalog facts are the Provider name and slug plus optional
-description, category, locality, and HTTP(S) website URL. All values are
+profile fields (descriptions, locale variants, audience, service area, public
+contacts, approved links, and images). All values are
 trimmed and bounded before reaching the database. These fields are catalog
 facts only; ratings, popularity, reviews, advertising signals, and later
 domain data are not part of ingestion.

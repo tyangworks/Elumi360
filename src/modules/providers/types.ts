@@ -31,6 +31,31 @@ export type PublicProviderDetailResult =
   | Readonly<{ status: "not_found" }>
   | Readonly<{ status: "error" }>;
 
+export function localizedProviderName(
+  provider: Provider,
+  locale: "en" | "zh" | "fr",
+): string {
+  return locale === "zh" ? (provider.name_zh ?? provider.name) : provider.name;
+}
+
+export function localizedProviderDescription(
+  provider: Provider,
+  locale: "en" | "zh" | "fr",
+): string | null {
+  return locale === "zh"
+    ? (provider.description_zh ?? provider.description)
+    : provider.description;
+}
+
+export function localizedProviderCategory(
+  provider: Provider,
+  locale: "en" | "zh" | "fr",
+): string | null {
+  return locale === "zh"
+    ? (provider.category_zh ?? provider.category)
+    : provider.category;
+}
+
 const providerSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export function parseProviderSlug(value: unknown): string | null {

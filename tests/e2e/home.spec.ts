@@ -64,6 +64,30 @@ test("Chinese locale renders the public journey", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("TASK-022 Chinese profile search and public profile fields remain discoverable", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("#language-locale").selectOption("zh");
+  await page.getByRole("link", { name: "探索服务机构" }).click();
+  await page.goto("/providers?q=%E6%9E%AB%E5%8F%B6&category=&locality=");
+  await expect(
+    page.getByRole("link", { name: /枫叶艺术工作室/ }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: /枫叶艺术工作室/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "枫叶艺术工作室" }),
+  ).toBeVisible();
+  await expect(page.getByText("公开联系方式")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Instagram/ })).toHaveAttribute(
+    "href",
+    "https://example.com/maple-instagram",
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(1280);
+});
+
 test("directory search, detail navigation, and mobile navigation remain usable", async ({
   page,
 }) => {

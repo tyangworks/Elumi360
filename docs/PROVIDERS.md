@@ -13,6 +13,15 @@ claims, and domain memberships belong to TASK-010 or later.
 - `status`: `active` or `inactive`, defaulting to `active`;
 - `created_at` and `updated_at`: database-maintained `timestamptz` values.
 
+TASK-022 extends this same row with nullable public profile fields: alternate
+and Simplified Chinese names/descriptions/categories, activity types, bounded
+audience ages, region, service area, public address/phone/email, approved HTTP(S)
+logo/cover URLs, and a constrained public social-link object. These are
+Provider-level business facts, not Locations or activities. Chinese content
+falls back to the canonical English field when absent. Public reads remain
+active-only and never include import payloads, provenance, claims, memberships,
+or Auth data.
+
 ## Visibility and access
 
 Anonymous and authenticated clients have only `SELECT` grants. RLS exposes
