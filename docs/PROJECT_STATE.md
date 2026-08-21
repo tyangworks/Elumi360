@@ -21,7 +21,7 @@ Repository root: `C:\Elumi360`
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
 TASK-015 is COMPLETE. Independent Reviewer: APPROVE. Validation: PASS.
-Next planned task: TASK-016 — Provider Catalog Quality & Discovery.
+Next planned task: TASK-016 — Provider Catalog & Ingestion Foundation.
 TASK-016 is NOT STARTED.
 
 ## Technical baseline
@@ -164,5 +164,9 @@ classified Public Alpha readiness evidence are documented and verified. No
 schema change, elevated application client, hosted mutation, secret, or later
 domain was introduced.
 
-The autonomous range is TASK-016 through TASK-020. TASK-020 is the hard stop;
-TASK-021 is blocked and must not be created, planned, specified, or implemented.
+Corrected autonomous sequence:
+TASK-016 Provider Catalog & Ingestion Foundation; TASK-017 Provider Search &
+Discovery; TASK-018 Public Experience & Bilingual UX (LOCAL DEMO-SAFE);
+TASK-019 Authentication, Claim & Admin Experience (FULL-FUNNEL DEMO); and
+TASK-020 Public Alpha Release Candidate (PUBLIC ALPHA RELEASE CANDIDATE).
+TASK-020 remains the hard stop. TASK-021 is NOT STARTED / BLOCKED.

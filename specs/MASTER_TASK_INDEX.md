@@ -190,110 +190,78 @@ registrations/enrollments as a business domain, payments/billing, reviews,
 unrelated marketplace expansion, and TASK-016 or later roadmap
 implementation.
 
-### TASK-016 — Provider Catalog Quality & Discovery
+### TASK-016 — Provider Catalog & Ingestion Foundation
 
-Objective: Turn the existing Provider/import foundations into a usable catalog
-and discovery system.
+Objective: Establish the durable Provider catalog and ingestion foundation.
 
-Owns, as applicable: richer public Provider catalog fields required for
-discovery; importer normalization and validation; deterministic deduplication
-and duplicate-candidate handling; provenance preservation; safe batch
-ingestion; reviewable import state; search; keyword/category/city-or-area
-filters where canonical data supports them; sorting; deterministic relevance
-ranking; practical discovery indexes; and realistic discovery-query tests.
+Owns: canonical Provider fields that genuinely belong to Provider;
+crawler/external batch ingestion; normalization, validation, and provenance;
+deterministic/idempotent re-import; duplicate detection and candidate handling;
+pending/rejected/published import states; and data-quality rules.
 
-Search must support practical queries such as Markham swimming, Richmond Hill
-piano, Toronto kids art, and Chinese-language service terms when catalog
-content supports them. Default relevance must be deterministic and
-understandable: exact/strong Provider-name relevance outranks category,
-location, description/content, and any justified data-quality/completeness
-signal, followed by a deterministic tie-breaker. No ratings, popularity,
-advertising bids, click-through rates, reviews, or other nonexistent signals
-may be invented. Distance/GIS may be prepared architecturally, but must not be
-implemented without reliable geographic data.
+No premature Location, Program, Session, or related later-domain modeling.
 
-Out of scope: Programs, Sessions, Occurrences, Inventory, Registrations,
-Payments, CRM, Billing, Reviews, and Messaging.
+### TASK-017 — Provider Search & Discovery
 
-Acceptance must cover applicable functional, security, data,
-search/relevance, user-journey, mobile, and demo behavior. A technically
-working implementation that fails objective discovery or safe-ingestion
-criteria is not acceptable.
+Objective: Make canonical Provider data practically searchable and
+discoverable.
 
-### TASK-017 — Public Experience & Bilingual UX
+Owns keyword search, category filtering, locality filtering only when
+canonical data supports it, deterministic relevance ranking, stable
+sorting/pagination, and realistic search-relevance tests. Ranking must be
+understandable: exact/strong name > category > locality > description >
+justified completeness > deterministic tie-breaker.
 
-Objective: Turn the technical Provider Alpha into a coherent user-facing
-product.
+No fake rating, popularity, review, click-through-rate, or advertising signals;
+no premature AI/vector search.
 
-Public Alpha language priority is English and Simplified Chinese. French is
-not a primary Public Alpha language. Owns localization, locale switching,
-product homepage, responsive desktop/mobile header/navigation and footer,
-Provider discovery UX, search/filter/sort presentation, useful Provider cards
-and detail presentation, prominent Claim Provider CTA, useful empty/loading/
-error states, visual hierarchy, accessibility, and responsive/mobile quality.
-Pages must visibly resemble a usable product and may not be approved merely
-because they render.
+### TASK-018 — Public Experience & Bilingual UX
 
-Acceptance must cover functional, security, data, user-journey, bilingual,
-mobile, visual, accessibility, and demo criteria, objectively reviewable on
-the supported surfaces.
+Objective: Turn Provider discovery into a coherent public product experience.
 
-### TASK-018 — Authentication, Claim & Admin Experience
+Owns English and Simplified Chinese, with French deprioritized; product
+homepage; header/footer; desktop/mobile navigation; search/filter/sort UX;
+useful Provider cards/details; prominent Claim Provider CTA; loading, empty,
+and error states; responsive behavior; accessibility; and visual hierarchy.
 
-Objective: Make existing identity, Provider Claim, and Admin Operations
-capabilities coherent and demonstrable.
+Milestone: TASK-018 complete = LOCAL DEMO-SAFE.
 
-Owns Google OAuth integration through existing Supabase Auth while preserving
-email/password auth; password recovery when architecturally appropriate; safe
-OAuth callbacks and internal redirects; signed-in navigation; claim
-explanation/submission; Pending/Approved/Rejected lifecycle presentation;
-authorized admin discoverability; usable admin operations; Provider
-import/publication review UX; Claim review UX; and clearer operational identity
-presentation than raw UUID-first UI.
+### TASK-019 — Authentication, Claim & Admin Experience
 
-Preserve database-owned platform-admin role, verified server identity, and no
-client-controlled authorization. No generic role-management UI and no
-service-role application client unless explicitly justified by the canonical
-task and architecture review.
+Objective: Make identity, Provider claims, and authorized admin operations
+coherent and demonstrable.
 
-Acceptance must cover functional, security, data, user-journey, bilingual,
-mobile, visual, and demo criteria, including rejection of unsafe identity,
-redirect, or authorization behavior.
+Owns Google OAuth using the existing Supabase Auth architecture; preserved
+email/password; password recovery where appropriate; safe OAuth callback and
+internal `next` handling; Pending/Approved/Rejected Claim UX; authorized Admin
+discoverability; improved `/admin/operations`; Provider publication/import
+review UX; Claim review UX; and preservation of the database-owned admin role.
 
-### TASK-019 — Demo Data & Full-Funnel Validation
+No generic RBAC or role-management UI.
 
-Objective: Make the complete Public Alpha demonstrable with deterministic,
-meaningful data and prove the full funnel.
+Milestone: TASK-019 complete = FULL-FUNNEL DEMO.
 
-Owns deterministic dev/demo Provider data with enough catalog diversity for
-search/filter/ranking, safe import fixtures, pending-publication examples,
-appropriate claim fixtures, search-relevance acceptance scenarios, bilingual
-and desktop/mobile funnel validation, and regression coverage of TASK-016
-through TASK-018. Seed data contains no real personal/private data, remains
-deterministic, contains no schema DDL, and does not bypass canonical
-RLS/security behavior.
+### TASK-020 — Public Alpha Release Candidate
 
-The visitor → search → detail → auth → claim → admin review → outcome journey
-must be validated end to end. Do not fabricate capabilities merely to make
-screenshots look richer. Acceptance must cover functional, security, data,
-search/relevance, user-journey, bilingual, mobile, visual, and demo criteria.
+Objective: Produce a coherent Public Alpha release candidate.
 
-### TASK-020 — Public Alpha Release Candidate & Preview Readiness
+Owns meaningful deterministic demo Provider data; safe import demo fixtures;
+realistic search/relevance regression; English/Chinese full funnel;
+desktop/mobile E2E; catalog/import/auth/claim/admin/security regressions;
+UX/accessibility consistency; production build; deployment configuration
+audit; and Preview readiness documentation/checklist.
 
-Objective: Produce a coherent release candidate suitable for public Preview
-deployment.
+Milestone: TASK-020 complete = PUBLIC ALPHA RELEASE CANDIDATE.
+TASK-020 remains the HARD STOP. TASK-021 must remain NOT STARTED / BLOCKED.
 
-Owns final Public Alpha integration; UX and bilingual consistency; responsive,
-accessibility, and regression review; search relevance; import/catalog;
-authentication/claim/admin; security; deployment configuration and
-environment documentation; Preview build validation; public Demo readiness;
-and final smoke-test planning.
+Globally out of scope for TASK-016 through TASK-020: Programs, Sessions,
+Occurrences, Inventory, Registrations, Payments, CRM, Billing, Reviews, and
+Messaging.
 
-Acceptance must cover functional, security, data, search/relevance, visual,
-user-journey, bilingual, mobile, accessibility, and demo readiness. TASK-020
-must not introduce new product domains and is the HARD STOP.
-
-TASK-021 must not be created, planned, specified, or implemented.
+For TASK-016 through TASK-020, technical PASS alone is insufficient. Canonical
+specifications must define applicable Architecture, Engineering, Security,
+Data/Import, Search/Relevance, Product, Visual, User Journey, Bilingual,
+Mobile, Demo, and Acceptance Criteria, with objective reviewable gates.
 
 ## Pilot operating rules
 
@@ -307,5 +275,8 @@ TASK-021 must not be created, planned, specified, or implemented.
 - Normal lint, typecheck, test, RLS, E2E, and migration failures must be diagnosed and fixed automatically.
 - Full Access agents perform local Windows/Podman/Supabase validation themselves.
 - Hosted Supabase mutation remains forbidden.
-- TASK-020 closure transitions the controller to `ALPHA_COMPLETE / STOP`.
+- TASK-018 completion marks the local-demo-safe milestone.
+- TASK-019 completion marks the full-funnel-demo milestone.
+- TASK-020 closure transitions the controller to `ALPHA_COMPLETE / STOP` and
+  marks the Public Alpha release candidate milestone.
 - The controller must never advance to TASK-021.
