@@ -22,6 +22,7 @@ Repository root: `C:\Elumi360`
 - TASK-018 Public Experience & Bilingual UX — `c24c098`, `task-018-complete`
 - TASK-019 Authentication, Claim & Admin Experience — `77c1416`, `task-019-complete`
 - TASK-020 Public Alpha Release Candidate — `2d68d4d`, `task-020-complete`
+- TASK-022 Provider Profile & Catalog Completeness — `aeb3844`, `task-022-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -40,7 +41,14 @@ integrated into the production architecture while Supabase, RLS, verified
 Auth, Provider search, claims, and admin authorization boundaries remain
 authoritative. HUMAN DEMO ACCEPTANCE REQUIRED. This state does not declare
 EXTERNAL DEMO READY.
-TASK-022: NOT STARTED.
+TASK-022 is COMPLETE. Implementation commit: `aeb3844b4c718f9e9a102f51489f1ad0640bbbdb`; tag: `task-022-complete`.
+Independent Reviewer: APPROVE. Validation: REPOSITORY-VERIFIED repository gates
+and credential-free E2E; HOST-VERIFIED migration reset, database lint, generated
+types, and Provider/import RLS regressions. The canonical Provider public profile
+now flows through normalization, ingestion, typed reads, deterministic EN/ZH
+search, compact cards, and fuller detail pages with safe public contact/media/
+social fields. Private Auth, claim, membership, import payload, and provenance
+boundaries remain intact. Next task: TASK-023.
 
 ## Technical baseline
 
@@ -240,5 +248,8 @@ TASK-016 Provider Catalog & Ingestion Foundation; TASK-017 Provider Search &
 Discovery; TASK-018 Public Experience & Bilingual UX (LOCAL DEMO-SAFE);
 TASK-019 Authentication, Claim & Admin Experience (FULL-FUNNEL DEMO); and
 TASK-020 Public Alpha Release Candidate (PUBLIC ALPHA RELEASE CANDIDATE).
-TASK-021 is complete and remains the final task in this pilot. TASK-022 is NOT
-STARTED; the controller must stop after TASK-021.
+TASK-021 is complete and closed. TASK-022 is complete and closed. The next
+authorized task is TASK-023; the controller remains limited to TASK-022 through
+TASK-026 and stops before TASK-027. The historical TASK-021 implementation,
+specification, completion commit, and tag remain authoritative and must not be
+reopened.
