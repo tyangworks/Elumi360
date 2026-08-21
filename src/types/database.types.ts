@@ -401,6 +401,116 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_create_provider: { Args: { p_payload: Json }; Returns: string };
+      admin_get_provider: {
+        Args: { p_provider_id: string };
+        Returns: {
+          activity_types: string[] | null;
+          alternate_name: string | null;
+          audience_age_max: number | null;
+          audience_age_min: number | null;
+          category: string | null;
+          category_zh: string | null;
+          cover_image_url: string | null;
+          created_at: string;
+          description: string | null;
+          description_zh: string | null;
+          id: string;
+          locality: string | null;
+          logo_url: string | null;
+          name: string;
+          name_zh: string | null;
+          public_address: string | null;
+          public_email: string | null;
+          public_phone: string | null;
+          region: string | null;
+          service_area: string | null;
+          slug: string;
+          social_links: Json | null;
+          status: Database["public"]["Enums"]["provider_status"];
+          updated_at: string;
+          website_url: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "providers";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_list_provider_page: {
+        Args: {
+          p_page?: number;
+          p_page_size?: number;
+          p_query?: string;
+          p_sort?: string;
+          p_status?: Database["public"]["Enums"]["provider_status"];
+        };
+        Returns: Json;
+      };
+      admin_list_providers: {
+        Args: {
+          p_page?: number;
+          p_page_size?: number;
+          p_query?: string;
+          p_sort?: string;
+          p_status?: Database["public"]["Enums"]["provider_status"];
+        };
+        Returns: {
+          activity_types: string[] | null;
+          alternate_name: string | null;
+          audience_age_max: number | null;
+          audience_age_min: number | null;
+          category: string | null;
+          category_zh: string | null;
+          cover_image_url: string | null;
+          created_at: string;
+          description: string | null;
+          description_zh: string | null;
+          id: string;
+          locality: string | null;
+          logo_url: string | null;
+          name: string;
+          name_zh: string | null;
+          public_address: string | null;
+          public_email: string | null;
+          public_phone: string | null;
+          region: string | null;
+          service_area: string | null;
+          slug: string;
+          social_links: Json | null;
+          status: Database["public"]["Enums"]["provider_status"];
+          updated_at: string;
+          website_url: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "providers";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      admin_normalize_activity_types: {
+        Args: { p_value: Json };
+        Returns: string[];
+      };
+      admin_normalize_social_links: { Args: { p_value: Json }; Returns: Json };
+      admin_set_provider_status: {
+        Args: {
+          p_expected_updated_at: string;
+          p_provider_id: string;
+          p_status: Database["public"]["Enums"]["provider_status"];
+        };
+        Returns: string;
+      };
+      admin_update_provider: {
+        Args: {
+          p_expected_updated_at: string;
+          p_payload: Json;
+          p_provider_id: string;
+        };
+        Returns: string;
+      };
       get_admin_claim_requests: {
         Args: never;
         Returns: {

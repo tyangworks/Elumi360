@@ -7,10 +7,10 @@ test("local email/password authentication lifecycle", async ({ page }) => {
   await page.goto("/account");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount/);
 
-  await page.getByRole("link", { name: "Create one" }).click();
+  await page.getByRole("link", { name: "Create account" }).last().click();
   await expect(page).toHaveURL(/\/sign-up(?:\?|$)/);
   await expect(
-    page.getByRole("heading", { name: "Create your account" }),
+    page.getByRole("heading", { name: "Create account" }),
   ).toBeVisible();
 
   const emailInput = page.getByLabel("Email");
