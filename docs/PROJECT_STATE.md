@@ -20,10 +20,9 @@ Repository root: `C:\Elumi360`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
-The autonomous pilot range is TASK-007 through TASK-010.
-
-TASK-006 is COMPLETE. Independent Reviewer: APPROVE; no reviewer findings.
-Authoritative host validation is complete.
+TASK-015 is COMPLETE. Independent Reviewer: APPROVE. Validation: PASS.
+Next planned task: TASK-016 — Provider Catalog Quality & Discovery.
+TASK-016 is NOT STARTED.
 
 ## Technical baseline
 
@@ -165,5 +164,5 @@ classified Public Alpha readiness evidence are documented and verified. No
 schema change, elevated application client, hosted mutation, secret, or later
 domain was introduced.
 
-Next task from MASTER_TASK_INDEX: TASK-016. TASK-016 NOT STARTED. TASK-015 is
-the autonomous hard stop.
+The autonomous range is TASK-016 through TASK-020. TASK-020 is the hard stop;
+TASK-021 is blocked and must not be created, planned, specified, or implemented.

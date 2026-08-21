@@ -112,10 +112,11 @@ Depends on: TASK-009; TASK-006 authorization foundation.
 
 ## Locked Public Alpha roadmap
 
-The Public Alpha autonomous range is TASK-011 through TASK-015 inclusive.
-TASK-015 is the hard stop. These tasks extend the completed Provider,
-Provider Membership, Authentication, Profiles, Role, and database foundations;
-they do not redesign those foundations or pull later product domains forward.
+TASK-011 through TASK-015 are complete. The next autonomous Public Alpha range
+is TASK-016 through TASK-020 inclusive. These tasks extend the completed
+Provider, Provider Membership, Authentication, Profiles, Role, and database
+foundations; they do not redesign those foundations or pull later product
+domains forward.
 
 ### TASK-011 — Provider Import Foundation
 
@@ -189,11 +190,115 @@ registrations/enrollments as a business domain, payments/billing, reviews,
 unrelated marketplace expansion, and TASK-016 or later roadmap
 implementation.
 
+### TASK-016 — Provider Catalog Quality & Discovery
+
+Objective: Turn the existing Provider/import foundations into a usable catalog
+and discovery system.
+
+Owns, as applicable: richer public Provider catalog fields required for
+discovery; importer normalization and validation; deterministic deduplication
+and duplicate-candidate handling; provenance preservation; safe batch
+ingestion; reviewable import state; search; keyword/category/city-or-area
+filters where canonical data supports them; sorting; deterministic relevance
+ranking; practical discovery indexes; and realistic discovery-query tests.
+
+Search must support practical queries such as Markham swimming, Richmond Hill
+piano, Toronto kids art, and Chinese-language service terms when catalog
+content supports them. Default relevance must be deterministic and
+understandable: exact/strong Provider-name relevance outranks category,
+location, description/content, and any justified data-quality/completeness
+signal, followed by a deterministic tie-breaker. No ratings, popularity,
+advertising bids, click-through rates, reviews, or other nonexistent signals
+may be invented. Distance/GIS may be prepared architecturally, but must not be
+implemented without reliable geographic data.
+
+Out of scope: Programs, Sessions, Occurrences, Inventory, Registrations,
+Payments, CRM, Billing, Reviews, and Messaging.
+
+Acceptance must cover applicable functional, security, data,
+search/relevance, user-journey, mobile, and demo behavior. A technically
+working implementation that fails objective discovery or safe-ingestion
+criteria is not acceptable.
+
+### TASK-017 — Public Experience & Bilingual UX
+
+Objective: Turn the technical Provider Alpha into a coherent user-facing
+product.
+
+Public Alpha language priority is English and Simplified Chinese. French is
+not a primary Public Alpha language. Owns localization, locale switching,
+product homepage, responsive desktop/mobile header/navigation and footer,
+Provider discovery UX, search/filter/sort presentation, useful Provider cards
+and detail presentation, prominent Claim Provider CTA, useful empty/loading/
+error states, visual hierarchy, accessibility, and responsive/mobile quality.
+Pages must visibly resemble a usable product and may not be approved merely
+because they render.
+
+Acceptance must cover functional, security, data, user-journey, bilingual,
+mobile, visual, accessibility, and demo criteria, objectively reviewable on
+the supported surfaces.
+
+### TASK-018 — Authentication, Claim & Admin Experience
+
+Objective: Make existing identity, Provider Claim, and Admin Operations
+capabilities coherent and demonstrable.
+
+Owns Google OAuth integration through existing Supabase Auth while preserving
+email/password auth; password recovery when architecturally appropriate; safe
+OAuth callbacks and internal redirects; signed-in navigation; claim
+explanation/submission; Pending/Approved/Rejected lifecycle presentation;
+authorized admin discoverability; usable admin operations; Provider
+import/publication review UX; Claim review UX; and clearer operational identity
+presentation than raw UUID-first UI.
+
+Preserve database-owned platform-admin role, verified server identity, and no
+client-controlled authorization. No generic role-management UI and no
+service-role application client unless explicitly justified by the canonical
+task and architecture review.
+
+Acceptance must cover functional, security, data, user-journey, bilingual,
+mobile, visual, and demo criteria, including rejection of unsafe identity,
+redirect, or authorization behavior.
+
+### TASK-019 — Demo Data & Full-Funnel Validation
+
+Objective: Make the complete Public Alpha demonstrable with deterministic,
+meaningful data and prove the full funnel.
+
+Owns deterministic dev/demo Provider data with enough catalog diversity for
+search/filter/ranking, safe import fixtures, pending-publication examples,
+appropriate claim fixtures, search-relevance acceptance scenarios, bilingual
+and desktop/mobile funnel validation, and regression coverage of TASK-016
+through TASK-018. Seed data contains no real personal/private data, remains
+deterministic, contains no schema DDL, and does not bypass canonical
+RLS/security behavior.
+
+The visitor → search → detail → auth → claim → admin review → outcome journey
+must be validated end to end. Do not fabricate capabilities merely to make
+screenshots look richer. Acceptance must cover functional, security, data,
+search/relevance, user-journey, bilingual, mobile, visual, and demo criteria.
+
+### TASK-020 — Public Alpha Release Candidate & Preview Readiness
+
+Objective: Produce a coherent release candidate suitable for public Preview
+deployment.
+
+Owns final Public Alpha integration; UX and bilingual consistency; responsive,
+accessibility, and regression review; search relevance; import/catalog;
+authentication/claim/admin; security; deployment configuration and
+environment documentation; Preview build validation; public Demo readiness;
+and final smoke-test planning.
+
+Acceptance must cover functional, security, data, search/relevance, visual,
+user-journey, bilingual, mobile, accessibility, and demo readiness. TASK-020
+must not introduce new product domains and is the HARD STOP.
+
+TASK-021 must not be created, planned, specified, or implemented.
+
 ## Pilot operating rules
 
-- TASK-007 through TASK-010 are the only authorized autonomous pilot range.
-- TASK-011 through TASK-015 are roadmap-locked, but no implementation task may
-  start automatically; each requires its own approved specification.
+- TASK-016 through TASK-020 are the authorized autonomous range.
+- Each task requires its canonical specification before implementation starts.
 - Only one task may be active at a time.
 - Each task requires specification → Developer → full local validation → Independent Reviewer → fixes/re-review if required → APPROVE → closure commit/tag → `PROJECT_STATE.md` update.
 - Reviewer approval is mandatory before closure.
@@ -202,6 +307,5 @@ implementation.
 - Normal lint, typecheck, test, RLS, E2E, and migration failures must be diagnosed and fixed automatically.
 - Full Access agents perform local Windows/Podman/Supabase validation themselves.
 - Hosted Supabase mutation remains forbidden.
-- TASK-010 closure ended the autonomous pilot and resulted in
-  `PILOT_COMPLETE / STOP`. The Public Alpha range above is a planning lock,
-  not authorization to start TASK-011.
+- TASK-020 closure transitions the controller to `ALPHA_COMPLETE / STOP`.
+- The controller must never advance to TASK-021.
