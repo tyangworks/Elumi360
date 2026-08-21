@@ -8,3 +8,6 @@ test-results
 *.tsbuildinfo
 .DS_Store
 next-env.d.ts
+
+# Visual donor only; never stage the prototype in the production commit.
+site-prototype/

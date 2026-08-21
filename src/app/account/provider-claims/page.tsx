@@ -35,20 +35,26 @@ export default async function ProviderClaimsPage({
 
   return (
     <section
-      className="mx-auto w-full max-w-2xl space-y-6"
+      className="mx-auto w-full max-w-4xl space-y-8"
       aria-labelledby="provider-claims-title"
     >
       <Link className="text-sm underline" href="/account">
         {messages.backToAccount}
       </Link>
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold" id="provider-claims-title">
+        <p className="text-accent text-xs font-bold tracking-[0.16em] uppercase">
+          {messages.homeEyebrow}
+        </p>
+        <h1
+          className="mt-3 text-4xl font-medium sm:text-6xl"
+          id="provider-claims-title"
+        >
           {messages.providerClaims}
         </h1>
         <p className="text-muted">{messages.providerClaimsDescription}</p>
       </div>
       {provider?.status === "found" && provider.provider ? (
-        <div className="border-border bg-surface space-y-4 rounded-xl border p-6 shadow-sm">
+        <div className="border-border bg-surface space-y-4 rounded-2xl border p-6 shadow-sm sm:p-8">
           <h2 className="text-xl font-semibold">{provider.provider.name}</h2>
           <ProviderClaimForm
             messages={messages}
@@ -93,7 +99,7 @@ export default async function ProviderClaimsPage({
                 ) : (
                   <span>{messages.providerClaimUnavailable}</span>
                 )}
-                <p className="text-muted mt-1 text-sm">
+                <p className="text-muted mt-3 inline-flex rounded-full bg-[#fff3d8] px-3 py-1 text-sm">
                   {claim.status === "approved"
                     ? messages.providerClaimApproved
                     : claim.status === "rejected"

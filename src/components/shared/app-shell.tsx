@@ -5,6 +5,7 @@ import { getMessages, type Messages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/locales";
 
 import { LanguageSwitcher } from "./language-switcher";
+import { PrimaryNavigation } from "./primary-navigation";
 
 function Header({
   authenticated,
@@ -18,61 +19,25 @@ function Header({
   messages: Messages;
 }) {
   return (
-    <header className="border-border bg-surface border-b">
+    <header className="border-border bg-surface/95 sticky top-0 z-20 border-b backdrop-blur">
       <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 sm:flex-nowrap sm:gap-4 sm:px-6">
-        <Link className="text-lg font-bold tracking-tight" href="/">
-          {messages.brand}
-        </Link>
-        <nav
-          aria-label="Primary navigation"
-          className="order-3 flex w-full items-center justify-center gap-1 pb-2 sm:order-none sm:w-auto sm:justify-end sm:pb-0"
+        <Link
+          className="text-foreground flex items-center gap-2 text-lg font-bold tracking-tight"
+          href="/"
         >
-          <Link
-            className="hover:bg-surface-muted rounded-md px-3 py-2 text-sm font-medium"
-            href="/"
+          <span
+            className="bg-accent grid h-8 w-8 place-items-center rounded-[10px_10px_10px_3px] font-serif text-xl text-white"
+            aria-hidden="true"
           >
-            {messages.home}
-          </Link>
-          <Link
-            className="hover:bg-surface-muted rounded-md px-2 py-2 text-sm font-medium sm:px-3"
-            href="/providers"
-          >
-            {messages.providers}
-          </Link>
-          {authenticated ? (
-            <>
-              <Link
-                className="hover:bg-surface-muted rounded-md px-3 py-2 text-sm font-medium"
-                href="/account"
-              >
-                {messages.account}
-              </Link>
-              {isAdmin ? (
-                <Link
-                  className="hover:bg-surface-muted rounded-md px-3 py-2 text-sm font-medium"
-                  href="/admin/operations"
-                >
-                  {messages.adminOperations}
-                </Link>
-              ) : null}
-            </>
-          ) : (
-            <>
-              <Link
-                className="hover:bg-surface-muted rounded-md px-3 py-2 text-sm font-medium"
-                href="/sign-in"
-              >
-                {messages.signIn}
-              </Link>
-              <Link
-                className="border-border bg-surface hover:bg-surface-muted rounded-md border px-2 py-2 text-sm font-medium sm:px-3"
-                href="/sign-up"
-              >
-                {messages.createAccount}
-              </Link>
-            </>
-          )}
-        </nav>
+            ⌁
+          </span>
+          <span>{messages.brand}</span>
+        </Link>
+        <PrimaryNavigation
+          authenticated={authenticated}
+          isAdmin={isAdmin}
+          messages={messages}
+        />
         <LanguageSwitcher locale={locale} messages={messages} />
       </div>
     </header>

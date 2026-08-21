@@ -30,6 +30,10 @@ function pageHref(
   return query ? `/providers?${query}` : "/providers";
 }
 
+function filterHref(search: string, category: string, locality: string) {
+  return pageHref(search, 1, category, locality);
+}
+
 type ProviderSearchParams = {
   q?: string | string[];
   page?: string | string[];
@@ -78,11 +82,17 @@ export default async function ProvidersPage({
   return (
     <AppShell locale={locale} messages={messages}>
       <section
-        className="mx-auto w-full max-w-4xl space-y-8"
+        className="mx-auto w-full max-w-6xl space-y-8"
         aria-labelledby="providers-title"
       >
         <header className="space-y-3">
-          <h1 id="providers-title" className="text-3xl font-bold sm:text-4xl">
+          <p className="text-accent text-xs font-bold tracking-[0.16em] uppercase">
+            {messages.homeEyebrow}
+          </p>
+          <h1
+            id="providers-title"
+            className="mt-3 text-4xl font-medium sm:text-6xl"
+          >
             {messages.providerDirectory}
           </h1>
           <p className="text-muted">{messages.providerDirectoryDescription}</p>
@@ -168,6 +178,60 @@ export default async function ProvidersPage({
             </p>
           ) : null}
         </form>
+        {!result.error ? (
+          <div className="border-border flex flex-wrap items-center justify-between gap-3 border-y py-4">
+            <p
+              aria-label={messages.providerResults}
+              className="text-muted text-sm"
+            >
+              <strong className="text-foreground">
+                {result.providers.length}
+              </strong>{" "}
+              {messages.providerCountSuffix}
+            </p>
+            <div
+              className="flex flex-wrap gap-2 text-xs"
+              aria-label={messages.providerActiveFilters}
+            >
+              {params.search ? (
+                <Link
+                  className="border-accent bg-surface-muted text-accent rounded-full border px-3 py-1"
+                  href={filterHref(
+                    "",
+                    params.category ?? "",
+                    params.locality ?? "",
+                  )}
+                >
+                  {params.search} ×
+                </Link>
+              ) : null}
+              {params.category ? (
+                <Link
+                  className="border-accent bg-surface-muted text-accent rounded-full border px-3 py-1"
+                  href={filterHref(
+                    params.search ?? "",
+                    "",
+                    params.locality ?? "",
+                  )}
+                >
+                  {params.category} ×
+                </Link>
+              ) : null}
+              {params.locality ? (
+                <Link
+                  className="border-accent bg-surface-muted text-accent rounded-full border px-3 py-1"
+                  href={filterHref(
+                    params.search ?? "",
+                    params.category ?? "",
+                    "",
+                  )}
+                >
+                  {params.locality} ×
+                </Link>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
         {result.error ? (
           <ErrorState
             title={messages.providerDirectoryError}
@@ -180,28 +244,42 @@ export default async function ProvidersPage({
           />
         ) : (
           <div
-            className="grid gap-4 sm:grid-cols-2"
+            className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
             aria-label={messages.providers}
           >
             {result.providers.map((provider) => (
               <Link
                 key={provider.id}
                 href={`/providers/${provider.slug}`}
-                className="border-border bg-surface flex h-full flex-col rounded-xl border p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                className="border-border bg-surface group flex h-full flex-col overflow-hidden rounded-2xl border shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
               >
-                <h2 className="text-xl font-semibold">{provider.name}</h2>
-                <div className="text-muted mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                  {provider.category ? <span>{provider.category}</span> : null}
-                  {provider.locality ? <span>{provider.locality}</span> : null}
+                <div className="bg-surface-muted text-accent flex h-24 items-start justify-between p-4">
+                  <span className="text-4xl" aria-hidden="true">
+                    ◎
+                  </span>
+                  <span className="border-border rounded-full border bg-white/70 px-2 py-1 text-[10px]">
+                    {provider.category ?? messages.providers}
+                  </span>
                 </div>
-                {provider.description ? (
-                  <p className="text-muted mt-4 line-clamp-3 text-sm leading-6">
-                    {provider.description}
-                  </p>
-                ) : null}
-                <span className="text-accent mt-auto pt-6 text-sm font-semibold">
-                  {messages.providerExploreAction} →
-                </span>
+                <div className="flex flex-1 flex-col p-5">
+                  <h2 className="text-xl font-medium">{provider.name}</h2>
+                  <div className="text-muted mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                    {provider.category ? (
+                      <span>{provider.category}</span>
+                    ) : null}
+                    {provider.locality ? (
+                      <span>{provider.locality}</span>
+                    ) : null}
+                  </div>
+                  {provider.description ? (
+                    <p className="text-muted mt-4 line-clamp-3 text-sm leading-6">
+                      {provider.description}
+                    </p>
+                  ) : null}
+                  <span className="text-accent border-border mt-auto border-t pt-5 text-sm font-bold group-hover:underline">
+                    {messages.providerExploreAction} →
+                  </span>
+                </div>
               </Link>
             ))}
           </div>

@@ -128,6 +128,25 @@ export const messageKeys = [
   "adminOperationInvalid",
   "adminAuthorizationRequired",
   "adminOperationFailed",
+  "homeAlphaContext",
+  "homeBrowseHint",
+  "homeFutureConcept",
+  "providerResults",
+  "providerCountSuffix",
+  "providerActiveFilters",
+  "providerRemoveFilter",
+  "providerFutureConcept",
+  "claimReviewedTitle",
+  "claimReviewedDescription",
+  "claimStepFind",
+  "claimStepSignIn",
+  "claimStepReview",
+  "adminWorkspace",
+  "adminQueueSummary",
+  "adminDataQuality",
+  "adminPrivacyNote",
+  "menu",
+  "closeMenu",
 ] as const;
 
 export type MessageKey = (typeof messageKeys)[number];
@@ -269,6 +288,28 @@ const en: Messages = {
   adminOperationInvalid: "The admin operation is invalid.",
   adminAuthorizationRequired: "Admin authorization is required.",
   adminOperationFailed: "We could not complete the admin operation.",
+  homeAlphaContext: "Current alpha · Toronto and surrounding communities",
+  homeBrowseHint: "Try a search like music, camps, or Toronto",
+  homeFutureConcept: "Provider-level information today",
+  providerResults: "Providers on this page",
+  providerCountSuffix: "providers on this page",
+  providerActiveFilters: "Active filters",
+  providerRemoveFilter: "Remove filter",
+  providerFutureConcept: "More family-ready detail is a future concept.",
+  claimReviewedTitle: "Claiming is a reviewed workflow",
+  claimReviewedDescription:
+    "Submit a request from the Provider page. Our operations team reviews the relationship before any ownership access is granted.",
+  claimStepFind: "Find your Provider page",
+  claimStepSignIn: "Sign in and submit",
+  claimStepReview: "Wait for human review",
+  adminWorkspace: "Operations workspace",
+  adminQueueSummary:
+    "A focused queue for publication and Provider claim review.",
+  adminDataQuality: "Data quality",
+  adminPrivacyNote:
+    "Raw import payloads and claimant private data remain private and never appear in public discovery.",
+  menu: "Open menu",
+  closeMenu: "Close menu",
 };
 
 const fr: Messages = {
@@ -399,6 +440,29 @@ const fr: Messages = {
   adminAuthorizationRequired: "L’autorisation administrative est requise.",
   adminOperationFailed:
     "Nous n’avons pas pu terminer l’opération administrative.",
+  homeAlphaContext: "Alpha actuelle · Toronto et les communautés voisines",
+  homeBrowseHint: "Essayez une recherche comme musique, camps ou Toronto",
+  homeFutureConcept: "Informations sur les fournisseurs aujourd’hui",
+  providerResults: "Fournisseurs sur cette page",
+  providerCountSuffix: "fournisseurs sur cette page",
+  providerActiveFilters: "Filtres actifs",
+  providerRemoveFilter: "Supprimer le filtre",
+  providerFutureConcept:
+    "Plus de détails pour les familles est un concept futur.",
+  claimReviewedTitle: "La réclamation est un processus examiné",
+  claimReviewedDescription:
+    "Soumettez une demande depuis la page du fournisseur. Notre équipe examine la relation avant d’accorder tout accès de propriétaire.",
+  claimStepFind: "Trouvez votre page fournisseur",
+  claimStepSignIn: "Connectez-vous et soumettez",
+  claimStepReview: "Attendez l’examen humain",
+  adminWorkspace: "Espace de travail des opérations",
+  adminQueueSummary:
+    "Une file ciblée pour la publication et l’examen des réclamations.",
+  adminDataQuality: "Qualité des données",
+  adminPrivacyNote:
+    "Les données d’importation brutes et les renseignements privés des demandeurs restent privés.",
+  menu: "Ouvrir le menu",
+  closeMenu: "Fermer le menu",
 };
 
 const zh: Messages = {
@@ -530,6 +594,27 @@ const zh: Messages = {
   adminOperationInvalid: "管理员操作无效。",
   adminAuthorizationRequired: "需要管理员权限。",
   adminOperationFailed: "无法完成管理员操作。",
+  homeAlphaContext: "当前 Alpha · 多伦多及周边社区",
+  homeBrowseHint: "试试搜索音乐、营地或多伦多",
+  homeFutureConcept: "目前提供服务机构层面的信息",
+  providerResults: "本页服务机构",
+  providerCountSuffix: "家服务机构（本页）",
+  providerActiveFilters: "当前筛选",
+  providerRemoveFilter: "移除筛选",
+  providerFutureConcept: "更适合家庭的详细信息属于未来概念。",
+  claimReviewedTitle: "认领是一个需要审核的流程",
+  claimReviewedDescription:
+    "请从服务机构页面提交申请。运营团队会先审核申请人与服务机构的关系，再授予任何管理权限。",
+  claimStepFind: "找到您的服务机构页面",
+  claimStepSignIn: "登录并提交申请",
+  claimStepReview: "等待人工审核",
+  adminWorkspace: "运营工作台",
+  adminQueueSummary: "集中处理发布和服务机构认领审核。",
+  adminDataQuality: "数据质量",
+  adminPrivacyNote:
+    "原始导入内容和申请人的私密信息保持私有，不会出现在公开发现页面。",
+  menu: "打开菜单",
+  closeMenu: "关闭菜单",
 };
 
 export const messages: Record<Locale, Messages> = { en, zh, fr };

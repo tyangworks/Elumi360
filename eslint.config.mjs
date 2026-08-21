@@ -10,6 +10,10 @@ const eslintConfig = [
       "coverage/**",
       "playwright-report/**",
       "test-results/**",
+      "site-prototype/**",
+      "site-build-root.tar.gz",
+      "site-build.tar.gz",
+      "site-build.zip",
     ],
   },
 ];

@@ -23,14 +23,23 @@ export default async function AdminOperationsPage() {
   return (
     <AppShell authenticated locale={locale} messages={messages}>
       <section
-        className="mx-auto w-full max-w-3xl space-y-8"
+        className="mx-auto w-full max-w-5xl space-y-8"
         aria-labelledby="admin-operations-title"
       >
         <header className="space-y-2">
-          <h1 className="text-3xl font-bold" id="admin-operations-title">
+          <p className="text-accent text-xs font-bold tracking-[0.16em] uppercase">
+            {messages.homeEyebrow}
+          </p>
+          <h1
+            className="mt-3 text-4xl font-medium sm:text-6xl"
+            id="admin-operations-title"
+          >
             {messages.adminOperations}
           </h1>
-          <p className="text-muted">{messages.adminOperationsDescription}</p>
+          <p className="text-muted max-w-2xl text-lg leading-7">
+            {messages.adminOperationsDescription}
+          </p>
+          <p className="text-muted text-sm">{messages.adminQueueSummary}</p>
         </header>
         {result.error ? (
           <ErrorState

@@ -37,7 +37,7 @@ export function OperationsPanel({
     startTransition(async () => setState(await operation));
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
       {state.message ? (
         <p
           className="text-muted"
@@ -46,19 +46,29 @@ export function OperationsPanel({
           {localizeMessage(state.message, messages)}
         </p>
       ) : null}
-      <section aria-labelledby="admin-imports-title" className="space-y-4">
-        <h2 className="text-xl font-semibold" id="admin-imports-title">
-          {messages.adminImports}
-        </h2>
+      <section
+        aria-labelledby="admin-imports-title"
+        className="border-border bg-surface space-y-4 rounded-2xl border p-5 shadow-sm sm:p-6"
+      >
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-accent text-xs font-bold tracking-[0.12em] uppercase">
+              {messages.adminDataQuality}
+            </p>
+            <h2 className="mt-2 text-2xl font-medium" id="admin-imports-title">
+              {messages.adminImports}
+            </h2>
+          </div>
+          <span className="bg-surface-muted text-accent rounded-full px-3 py-1 text-xs">
+            {imports.length}
+          </span>
+        </div>
         {imports.length === 0 ? (
           <p className="text-muted">{messages.adminImportsEmpty}</p>
         ) : (
           <ul className="space-y-3" aria-label={messages.adminImports}>
             {imports.map((item) => (
-              <li
-                className="border-border bg-surface rounded-xl border p-4"
-                key={item.id}
-              >
+              <li className="border-border rounded-xl border p-4" key={item.id}>
                 <p className="font-medium">
                   {item.normalized_name ?? messages.adminUnknownProvider}
                 </p>
@@ -81,24 +91,37 @@ export function OperationsPanel({
           </ul>
         )}
       </section>
-      <section aria-labelledby="admin-claims-title" className="space-y-4">
-        <h2 className="text-xl font-semibold" id="admin-claims-title">
-          {messages.adminClaims}
-        </h2>
+      <section
+        aria-labelledby="admin-claims-title"
+        className="border-border bg-surface space-y-4 rounded-2xl border p-5 shadow-sm sm:p-6"
+      >
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <p className="text-accent text-xs font-bold tracking-[0.12em] uppercase">
+              {messages.providerClaims}
+            </p>
+            <h2 className="mt-2 text-2xl font-medium" id="admin-claims-title">
+              {messages.adminClaims}
+            </h2>
+          </div>
+          <span className="bg-surface-muted text-accent rounded-full px-3 py-1 text-xs">
+            {claims.length}
+          </span>
+        </div>
         {claims.length === 0 ? (
           <p className="text-muted">{messages.adminClaimsEmpty}</p>
         ) : (
           <ul className="space-y-3" aria-label={messages.adminClaims}>
             {claims.map((claim) => (
               <li
-                className="border-border bg-surface rounded-xl border p-4"
+                className="border-border rounded-xl border p-4"
                 key={claim.id}
               >
                 <p className="font-medium">
                   {claim.provider?.name ?? messages.adminUnknownProvider}
                 </p>
                 <p className="text-muted text-sm">
-                  {claim.claimant_profile_id}
+                  {messages.providerClaimPending}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button

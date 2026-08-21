@@ -3,3 +3,11 @@ TASK-002.md
 TASK-003.md
 supabase/.temp
 supabase/.branches
+
+# Approved prototype is a visual donor, not production source. Its generated
+# output is intentionally outside the production format gate.
+site-prototype
+site-build-root.tar.gz
+site-build.tar.gz
+site-build.zip
+specs/phase-00/TASK-021.md
