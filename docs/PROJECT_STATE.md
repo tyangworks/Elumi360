@@ -19,6 +19,7 @@ Repository root: `C:\Elumi360`
 - TASK-011 Provider Import Foundation — `228c66c`, `task-011-complete`
 - TASK-016 Provider Catalog & Ingestion Foundation — `422ed04`, `task-016-complete`
 - TASK-017 Provider Search & Discovery — `9132944`, `task-017-complete`
+- TASK-018 Public Experience & Bilingual UX — `c24c098`, `task-018-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -27,8 +28,10 @@ TASK-016 is COMPLETE. Implementation commit: `422ed04`; tag:
 `task-016-complete`. Independent Reviewer: APPROVE. Validation: PASS.
 TASK-017 is COMPLETE. Implementation commit: `9132944`; tag:
 `task-017-complete`. Independent Reviewer: APPROVE. Validation: PASS.
-Next planned task: TASK-018 — Public Experience & Bilingual UX. TASK-018 is
-NOT STARTED.
+TASK-018 is COMPLETE. Implementation commit: `c24c098`; tag:
+`task-018-complete`. Independent Reviewer: APPROVE. Validation: PASS.
+Next planned task: TASK-019 — Authentication, Claim & Admin Experience.
+TASK-019 is NOT STARTED.
 
 ## Technical baseline
 
@@ -150,6 +153,17 @@ safe filters and stable navigation without exposing import, claim, membership,
 or admin data. Repository, migration, RLS, build, and credential-free E2E
 validation passed. No visual/bilingual redesign or later product domain was
 introduced. Next: TASK-018 Public Experience & Bilingual UX.
+
+TASK-018 is COMPLETE and LOCAL DEMO-SAFE. The public homepage, bilingual
+English/Simplified Chinese shell, directory filters/cards, Provider detail
+pages, claim entry points, responsive navigation, localized metadata and
+states, and accessible public journey are implemented without schema or
+authorization changes. Canonical active Provider data remains the sole public
+source; imports, provenance, claims, memberships, and admin data remain
+private. Repository gates and 12 credential-free Playwright tests passed; the
+local Provider RLS regression was UNVERIFIED because the local Supabase API
+runtime exited without diagnostics. No later product domain was introduced.
+Next: TASK-019 Authentication, Claim & Admin Experience.
 
 TASK-012 — Public Provider Directory is COMPLETE. Implementation commit:
 `af82cc6f00d80089c5f54e988a79663308d1971b`; tag: `task-012-complete`.
