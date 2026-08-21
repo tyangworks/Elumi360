@@ -18,14 +18,17 @@ Repository root: `C:\Elumi360`
 - TASK-010 Provider Membership Foundation — `89ab09f`, `task-010-complete`
 - TASK-011 Provider Import Foundation — `228c66c`, `task-011-complete`
 - TASK-016 Provider Catalog & Ingestion Foundation — `422ed04`, `task-016-complete`
+- TASK-017 Provider Search & Discovery — `9132944`, `task-017-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
 TASK-015 is COMPLETE. Independent Reviewer: APPROVE. Validation: PASS.
 TASK-016 is COMPLETE. Implementation commit: `422ed04`; tag:
 `task-016-complete`. Independent Reviewer: APPROVE. Validation: PASS.
-Next planned task: TASK-017 — Provider Search & Discovery. TASK-017 is NOT
-STARTED.
+TASK-017 is COMPLETE. Implementation commit: `9132944`; tag:
+`task-017-complete`. Independent Reviewer: APPROVE. Validation: PASS.
+Next planned task: TASK-018 — Public Experience & Bilingual UX. TASK-018 is
+NOT STARTED.
 
 ## Technical baseline
 
@@ -137,6 +140,16 @@ for deterministic source/run/record idempotency. Generated types,
 normalization, RLS, malformed-input, concurrent-replay, publication, and
 security regressions passed. No Location, Program, Session, or other later
 product domain was introduced. Next: TASK-017 Provider Search & Discovery.
+
+TASK-017 is COMPLETE. Public Provider search now uses a SECURITY INVOKER,
+RLS-respecting database function over active canonical fields with bounded
+query/filter/page inputs, literal wildcard handling, explicit relevance bands,
+field-completeness weighting, deterministic name/slug/id tie-breakers, and
+page-size-plus-one pagination. The typed Provider boundary and route preserve
+safe filters and stable navigation without exposing import, claim, membership,
+or admin data. Repository, migration, RLS, build, and credential-free E2E
+validation passed. No visual/bilingual redesign or later product domain was
+introduced. Next: TASK-018 Public Experience & Bilingual UX.
 
 TASK-012 — Public Provider Directory is COMPLETE. Implementation commit:
 `af82cc6f00d80089c5f54e988a79663308d1971b`; tag: `task-012-complete`.
