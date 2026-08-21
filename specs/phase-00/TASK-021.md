@@ -437,4 +437,3 @@ Do not treat unavailable host-only checks as PASS.
 After Developer implementation and Independent Reviewer `APPROVE`, TASK-021
 must enter `HUMAN DEMO ACCEPTANCE`. The human gate is required before public
 Preview deployment and must not be auto-declared by technical validation.
-
