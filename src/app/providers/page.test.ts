@@ -11,9 +11,18 @@ describe("provider directory search parameter normalization", () => {
   });
 
   it("preserves single string values for the existing directory parser", () => {
-    expect(normalizeProviderSearchParams({ q: " North ", page: "2" })).toEqual({
+    expect(
+      normalizeProviderSearchParams({
+        q: " North ",
+        page: "2",
+        category: "Care",
+        locality: "Toronto",
+      }),
+    ).toEqual({
       search: " North ",
       page: "2",
+      category: "Care",
+      locality: "Toronto",
     });
   });
 });

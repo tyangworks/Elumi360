@@ -11,38 +11,23 @@ import {
   type PublicProviderDetailResult,
 } from "./types";
 
-function escapeIlike(value: string): string {
-  return value.replace(/[\\%_]/gu, (character) => `\\${character}`);
-}
-
-function quotePostgrestValue(value: string): string {
-  return `"${value.replace(/["\\]/gu, (character) => `\\${character}`)}"`;
-}
-
 export async function getPublicProviders(
   search?: unknown,
   page?: unknown,
+  category?: unknown,
+  locality?: unknown,
 ): Promise<ProviderDirectoryResult> {
-  const query = parseProviderDirectoryQuery(search, page);
-  const from = (query.page - 1) * PROVIDER_DIRECTORY_PAGE_SIZE;
-  const to = from + PROVIDER_DIRECTORY_PAGE_SIZE;
+  const query = parseProviderDirectoryQuery(search, page, category, locality);
 
   try {
     const client = await createSupabaseServerClient();
-    let request = client
-      .from("providers")
-      .select(
-        "id,slug,name,description,category,locality,website_url,status,created_at,updated_at",
-      )
-      .eq("status", "active")
-      .order("name", { ascending: true })
-      .order("slug", { ascending: true });
-    if (query.search) {
-      const pattern = `%${escapeIlike(query.search)}%`;
-      const literal = quotePostgrestValue(pattern);
-      request = request.or(`name.ilike.${literal},slug.ilike.${literal}`);
-    }
-    const { data, error } = await request.range(from, to);
+    const { data, error } = await client.rpc("search_public_providers", {
+      p_query: query.search,
+      p_category: query.category,
+      p_locality: query.locality,
+      p_page: query.page,
+      p_page_size: PROVIDER_DIRECTORY_PAGE_SIZE,
+    });
     if (error) {
       return {
         providers: [],
@@ -51,11 +36,26 @@ export async function getPublicProviders(
         error: true,
       };
     }
-    const providers = (data ?? []) as Provider[];
+    const rows = data ?? [];
+    const providers = rows.map(
+      (row) =>
+        ({
+          id: row.id,
+          slug: row.slug,
+          name: row.name,
+          description: row.description,
+          category: row.category,
+          locality: row.locality,
+          website_url: row.website_url,
+          status: row.status,
+          created_at: row.created_at,
+          updated_at: row.updated_at,
+        }) as Provider,
+    );
     return {
       providers: providers.slice(0, PROVIDER_DIRECTORY_PAGE_SIZE),
       page: query.page,
-      hasNextPage: providers.length > PROVIDER_DIRECTORY_PAGE_SIZE,
+      hasNextPage: rows.length > PROVIDER_DIRECTORY_PAGE_SIZE,
       error: false,
     };
   } catch {

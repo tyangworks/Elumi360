@@ -1,16 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const range = vi.fn();
-const or = vi.fn(() => ({ range }));
-const orderSlug = vi.fn(() => ({ range, or }));
-const orderName = vi.fn(() => ({ order: orderSlug }));
-const eq = vi.fn(() => ({ order: orderName }));
-const select = vi.fn(() => ({ eq }));
-const from = vi.fn(() => ({ select }));
+const rpc = vi.fn();
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({
-  createSupabaseServerClient: vi.fn(async () => ({ from })),
+  createSupabaseServerClient: vi.fn(async () => ({ rpc })),
 }));
 
 describe("public provider directory read", () => {
@@ -18,35 +12,38 @@ describe("public provider directory read", () => {
     vi.clearAllMocks();
   });
 
-  it("uses active-only deterministic ordering and bounded pages", async () => {
-    range.mockResolvedValue({
+  it("passes bounded search filters and pagination to the database ranking function", async () => {
+    rpc.mockResolvedValue({
       data: [
         {
           id: "provider-1",
           slug: "north-star",
           name: "North Star",
           status: "active",
+          relevance_score: 10004,
+          has_next_page: true,
         },
       ],
       error: null,
     });
     const { getPublicProviders } = await import("../server");
 
-    await expect(getPublicProviders(" North ", "2")).resolves.toEqual(
-      expect.objectContaining({ page: 2, error: false }),
+    await expect(
+      getPublicProviders(" North ", "2", "Care", "Toronto"),
+    ).resolves.toEqual(
+      expect.objectContaining({ page: 2, error: false, hasNextPage: false }),
     );
-    expect(from).toHaveBeenCalledWith("providers");
-    expect(eq).toHaveBeenCalledWith("status", "active");
-    expect(orderName).toHaveBeenCalledWith("name", { ascending: true });
-    expect(orderSlug).toHaveBeenCalledWith("slug", { ascending: true });
-    expect(or).toHaveBeenCalledWith(
-      'name.ilike."%North%",slug.ilike."%North%"',
-    );
-    expect(range).toHaveBeenCalledWith(12, 24);
+    expect(rpc).toHaveBeenCalledWith("search_public_providers", {
+      p_query: "North",
+      p_category: "Care",
+      p_locality: "Toronto",
+      p_page: 2,
+      p_page_size: 12,
+    });
   });
 
   it("fails closed on database errors", async () => {
-    range.mockResolvedValue({ data: null, error: new Error("private") });
+    rpc.mockResolvedValue({ data: null, error: new Error("private") });
     const { getPublicProviders } = await import("../server");
     await expect(getPublicProviders()).resolves.toEqual({
       providers: [],
@@ -57,26 +54,15 @@ describe("public provider directory read", () => {
   });
 
   it("uses the safe page and bounded range for oversized pages", async () => {
-    range.mockResolvedValue({ data: [], error: null });
+    rpc.mockResolvedValue({ data: [], error: null });
     const { getPublicProviders } = await import("../server");
 
     await expect(
       getPublicProviders(undefined, "9007199254740000"),
     ).resolves.toEqual(expect.objectContaining({ page: 1, error: false }));
-    expect(range).toHaveBeenCalledWith(0, 12);
-  });
-
-  it("quotes PostgREST logic-tree values for punctuation and wildcards", async () => {
-    range.mockResolvedValue({ data: [], error: null });
-    const { getPublicProviders } = await import("../server");
-
-    await getPublicProviders(String.raw`A,B()\\%_"`);
-
-    const calls = or.mock.calls as unknown[][];
-    const filter = String(calls.at(-1)?.[0] ?? "");
-    expect(filter).toContain('name.ilike."%A,B()');
-    expect(filter).toContain(',slug.ilike."%A,B()');
-    expect(filter.match(/\\/gu)?.length).toBeGreaterThan(0);
-    expect(filter).toMatch(/name\.ilike\.".*",slug\.ilike\.".*"$/u);
+    expect(rpc).toHaveBeenCalledWith(
+      "search_public_providers",
+      expect.objectContaining({ p_page: 1 }),
+    );
   });
 });

@@ -8,6 +8,8 @@ export const PROVIDER_DIRECTORY_MAX_QUERY_LENGTH = 80;
 
 export type ProviderDirectoryQuery = Readonly<{
   search: string;
+  category: string;
+  locality: string;
   page: number;
 }>;
 
@@ -37,14 +39,22 @@ export function parseProviderSlug(value: unknown): string | null {
 export function parseProviderDirectoryQuery(
   search: unknown,
   page: unknown,
+  category?: unknown,
+  locality?: unknown,
 ): ProviderDirectoryQuery {
   const normalizedSearch =
     typeof search === "string"
       ? search.trim().slice(0, PROVIDER_DIRECTORY_MAX_QUERY_LENGTH)
       : "";
   const parsedPage = typeof page === "string" ? Number(page) : Number.NaN;
+  const normalizedCategory =
+    typeof category === "string" ? category.trim().slice(0, 120) : "";
+  const normalizedLocality =
+    typeof locality === "string" ? locality.trim().slice(0, 160) : "";
   return {
     search: normalizedSearch,
+    category: normalizedCategory,
+    locality: normalizedLocality,
     page:
       Number.isInteger(parsedPage) &&
       parsedPage > 0 &&

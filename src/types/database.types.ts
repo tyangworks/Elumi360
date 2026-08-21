@@ -370,6 +370,29 @@ export type Database = {
         Args: { p_claim_id: string; p_decision: string };
         Returns: string;
       };
+      search_public_providers: {
+        Args: {
+          p_category?: string;
+          p_locality?: string;
+          p_page?: number;
+          p_page_size?: number;
+          p_query?: string;
+        };
+        Returns: {
+          category: string;
+          created_at: string;
+          description: string;
+          has_next_page: boolean;
+          id: string;
+          locality: string;
+          name: string;
+          relevance_score: number;
+          slug: string;
+          status: Database["public"]["Enums"]["provider_status"];
+          updated_at: string;
+          website_url: string;
+        }[];
+      };
     };
     Enums: {
       platform_role: "admin";

@@ -107,7 +107,7 @@ async function main() {
   );
 
   await runPsql(
-    "insert into public.providers (slug, name, status) values ('active-provider', 'Active Provider', 'active'), ('inactive-provider', 'Inactive Provider', 'inactive');",
+    "insert into public.providers (slug, name, description, category, locality, status) values ('active-provider', 'Active Provider', null, null, null, 'active'), ('inactive-provider', 'Inactive Provider', null, null, null, 'inactive'), ('alpha-care', 'Alpha Care', 'Wellness support', 'Family Care', 'Toronto', 'active'), ('beta-wellness', 'Beta Wellness', 'Family services', 'Wellness', 'Ottawa', 'active');",
   );
 
   const publicActive = await anonymous
@@ -133,6 +133,42 @@ async function main() {
   assert(
     !authActive.error && authActive.data?.length === 1,
     "Authenticated active provider read failed.",
+  );
+
+  const exactName = await anonymous.rpc("search_public_providers", {
+    p_query: "Alpha Care",
+    p_category: "",
+    p_locality: "",
+    p_page: 1,
+    p_page_size: 12,
+  });
+  assert(
+    !exactName.error && exactName.data?.[0]?.slug === "alpha-care",
+    "Exact-name provider search ranking failed.",
+  );
+  const categoryFilter = await anonymous.rpc("search_public_providers", {
+    p_query: "",
+    p_category: "wellness",
+    p_locality: "",
+    p_page: 1,
+    p_page_size: 12,
+  });
+  assert(
+    !categoryFilter.error &&
+      categoryFilter.data?.length === 1 &&
+      categoryFilter.data[0].slug === "beta-wellness",
+    "Provider category filter failed.",
+  );
+  const wildcard = await anonymous.rpc("search_public_providers", {
+    p_query: "%",
+    p_category: "",
+    p_locality: "",
+    p_page: 1,
+    p_page_size: 12,
+  });
+  assert(
+    !wildcard.error && wildcard.data?.length === 0,
+    "Search wildcard was not treated literally.",
   );
 
   const insert = await authenticated

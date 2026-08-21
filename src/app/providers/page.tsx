@@ -12,9 +12,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: `${messages.providerDirectory} | Elumi360` };
 }
 
-function pageHref(search: string, page: number): string {
+function pageHref(
+  search: string,
+  page: number,
+  category: string,
+  locality: string,
+): string {
   const params = new URLSearchParams();
   if (search) params.set("q", search);
+  if (category) params.set("category", category);
+  if (locality) params.set("locality", locality);
   if (page > 1) params.set("page", String(page));
   const query = params.toString();
   return query ? `/providers?${query}` : "/providers";
@@ -23,20 +30,28 @@ function pageHref(search: string, page: number): string {
 type ProviderSearchParams = {
   q?: string | string[];
   page?: string | string[];
+  category?: string | string[];
+  locality?: string | string[];
 };
 
 type NormalizedProviderSearchParams = {
   search?: string;
   page?: string;
+  category?: string;
+  locality?: string;
 };
 
 export function normalizeProviderSearchParams({
   q,
   page,
+  category,
+  locality,
 }: ProviderSearchParams): NormalizedProviderSearchParams {
   return {
     search: typeof q === "string" ? q : undefined,
     page: typeof page === "string" ? page : undefined,
+    category: typeof category === "string" ? category : undefined,
+    locality: typeof locality === "string" ? locality : undefined,
   };
 }
 
@@ -47,7 +62,12 @@ export default async function ProvidersPage({
 }) {
   const { locale, messages } = await getRequestMessages();
   const params = normalizeProviderSearchParams(await searchParams);
-  const result = await getPublicProviders(params.search, params.page);
+  const result = await getPublicProviders(
+    params.search,
+    params.page,
+    params.category,
+    params.locality,
+  );
 
   return (
     <AppShell locale={locale} messages={messages}>
@@ -111,7 +131,12 @@ export default async function ProvidersPage({
             {result.page > 1 ? (
               <Link
                 className="underline"
-                href={pageHref(params.search?.trim() ?? "", result.page - 1)}
+                href={pageHref(
+                  params.search?.trim() ?? "",
+                  result.page - 1,
+                  params.category?.trim() ?? "",
+                  params.locality?.trim() ?? "",
+                )}
               >
                 {messages.providerPrevious}
               </Link>
@@ -121,7 +146,12 @@ export default async function ProvidersPage({
             {result.hasNextPage ? (
               <Link
                 className="underline"
-                href={pageHref(params.search?.trim() ?? "", result.page + 1)}
+                href={pageHref(
+                  params.search?.trim() ?? "",
+                  result.page + 1,
+                  params.category?.trim() ?? "",
+                  params.locality?.trim() ?? "",
+                )}
               >
                 {messages.providerNext}
               </Link>

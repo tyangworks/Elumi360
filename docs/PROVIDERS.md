@@ -24,17 +24,23 @@ The server module `src/modules/providers/server.ts` validates and normalizes a
 slug, queries only active providers, and returns safe empty/error results on a
 database error. It does not accept an owner/profile identifier.
 
-## Public directory (TASK-012)
+## Public directory (TASK-012, TASK-017)
 
 The public, read-only directory is available at `/providers`, with active
-Provider details at `/providers/[slug]`. Directory search is a bounded,
-case-insensitive substring match against the database-owned `name` and `slug`;
-results use deterministic name-then-slug ordering and bounded offset
-pagination. Invalid search or pagination input falls back to safe defaults.
+Provider details at `/providers/[slug]`. Directory search is bounded and
+case-insensitive across the database-owned `name`, `slug`, `category`,
+`locality`, and `description` fields. Optional category and locality filters
+are case-insensitive exact filters. Ranking uses explicit relevance weights for
+exact name, name prefix/contains, slug, category, locality, and description,
+followed by field completeness and lowercased name, slug, and id tie-breakers.
+Pagination is bounded and stable, with one look-ahead row for `hasNextPage`.
+User wildcard characters are treated as literal search text. Invalid or
+oversized input falls back to safe bounded values.
 
 Only active Providers visible through the existing anonymous/authenticated RLS
 and SELECT grants are directory data. Public reads select only the Provider
-identity, slug, name, lifecycle status, and database timestamps. Provider
+identity, slug, name, approved descriptive fields, lifecycle status, and
+database timestamps. Provider
 imports, raw payloads, provenance, and unreviewed/inactive records remain
 private and are never queried or rendered by public pages.
 

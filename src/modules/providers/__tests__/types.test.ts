@@ -23,12 +23,18 @@ describe("provider slug", () => {
 
 describe("provider directory query", () => {
   it("trims and bounds searches and defaults invalid pages", () => {
-    expect(parseProviderDirectoryQuery("  North Star  ", "3")).toEqual({
+    expect(
+      parseProviderDirectoryQuery("  North Star  ", "3", " Care ", " Toronto "),
+    ).toEqual({
       search: "North Star",
+      category: "Care",
+      locality: "Toronto",
       page: 3,
     });
     expect(parseProviderDirectoryQuery("x".repeat(100), "-1")).toEqual({
       search: "x".repeat(80),
+      category: "",
+      locality: "",
       page: 1,
     });
     expect(parseProviderDirectoryQuery("", "1001").page).toBe(1);
