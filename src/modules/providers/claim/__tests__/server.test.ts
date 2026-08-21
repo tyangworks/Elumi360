@@ -113,9 +113,7 @@ describe("Provider claim server boundary", () => {
       data: [{ id: "claim-1", status: "pending" }],
       error: null,
     });
-    const claimsEq = vi.fn();
-    claimsEq.mockReturnValueOnce({ eq: claimsEq });
-    claimsEq.mockReturnValueOnce({ order });
+    const claimsEq = vi.fn(() => ({ order }));
     from.mockReturnValueOnce({
       select: vi.fn(() => ({ eq: claimsEq })),
     });
@@ -124,15 +122,12 @@ describe("Provider claim server boundary", () => {
       claims: [{ id: "claim-1", status: "pending" }],
       error: false,
     });
-    expect(claimsEq).toHaveBeenCalledWith("status", "pending");
 
     const failedOrder = vi.fn().mockResolvedValue({
       data: null,
       error: new Error("private"),
     });
-    const failedEq = vi.fn();
-    failedEq.mockReturnValueOnce({ eq: failedEq });
-    failedEq.mockReturnValueOnce({ order: failedOrder });
+    const failedEq = vi.fn(() => ({ order: failedOrder }));
     from.mockReturnValueOnce({ select: vi.fn(() => ({ eq: failedEq })) });
     await expect(getCurrentProviderClaims()).resolves.toEqual({
       claims: [],

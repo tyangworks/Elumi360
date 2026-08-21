@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { signInWithEmailPassword } from "../actions";
+import { signInWithEmailPassword, signInWithGoogle } from "../actions";
 import { idleAuthState } from "../errors";
 import { signInPayloadFromFormData } from "../payload";
 import { SubmitButton } from "./submit-button";
@@ -40,10 +40,26 @@ export function SignInForm({
       }
     });
   }
+  function handleGoogleSignIn() {
+    startTransition(async () => {
+      const result = await signInWithGoogle(next);
+      setState(result);
+      if (result.status === "success" && result.redirectTo)
+        window.location.assign(result.redirectTo);
+    });
+  }
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <div>
+        <button
+          type="button"
+          className="border-border mb-4 min-h-10 w-full rounded-md border px-4 py-2 font-medium"
+          onClick={handleGoogleSignIn}
+          disabled={pending}
+        >
+          {messages.googleSignIn}
+        </button>
         {state.fieldErrors?.email?.[0] ? (
           <p className="text-sm text-red-700" role="alert">
             {localizeMessage(state.fieldErrors.email[0], messages)}
@@ -89,6 +105,9 @@ export function SignInForm({
           {messages.createAccount}
         </Link>
       </p>
+      <Link className="text-muted text-sm underline" href="/auth/recovery">
+        {messages.forgotPassword}
+      </Link>
     </form>
   );
 }

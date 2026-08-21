@@ -8,10 +8,12 @@ import { LanguageSwitcher } from "./language-switcher";
 
 function Header({
   authenticated,
+  isAdmin,
   locale,
   messages,
 }: {
   authenticated: boolean;
+  isAdmin: boolean;
   locale: Locale;
   messages: Messages;
 }) {
@@ -38,12 +40,22 @@ function Header({
             {messages.providers}
           </Link>
           {authenticated ? (
-            <Link
-              className="hover:bg-surface-muted rounded-md px-3 py-2 text-sm font-medium"
-              href="/account"
-            >
-              {messages.account}
-            </Link>
+            <>
+              <Link
+                className="hover:bg-surface-muted rounded-md px-3 py-2 text-sm font-medium"
+                href="/account"
+              >
+                {messages.account}
+              </Link>
+              {isAdmin ? (
+                <Link
+                  className="hover:bg-surface-muted rounded-md px-3 py-2 text-sm font-medium"
+                  href="/admin/operations"
+                >
+                  {messages.adminOperations}
+                </Link>
+              ) : null}
+            </>
           ) : (
             <>
               <Link
@@ -81,11 +93,13 @@ function Footer({ messages }: { messages: Messages }) {
 export function AppShell({
   children,
   authenticated = false,
+  isAdmin = false,
   locale = "en",
   messages = getMessages("en"),
 }: {
   children: ReactNode;
   authenticated?: boolean;
+  isAdmin?: boolean;
   locale?: Locale;
   messages?: Messages;
 }) {
@@ -93,6 +107,7 @@ export function AppShell({
     <div className="flex min-h-screen flex-col">
       <Header
         authenticated={authenticated}
+        isAdmin={isAdmin}
         locale={locale}
         messages={messages}
       />

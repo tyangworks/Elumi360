@@ -17,4 +17,7 @@ causes the transaction to fail without changing the claim or membership.
 
 There is no role-management UI, generic permission framework, bulk operation,
 impersonation, membership-management workflow, or later product-domain admin
-surface. TASK-015 owns final launch-readiness integration and operations review.
+surface. TASK-019 keeps `/admin/operations` undiscoverable to unauthenticated
+and non-admin users while preserving the existing publication and claim review
+server actions. TASK-015 owns final launch-readiness integration and operations
+review.

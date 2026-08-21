@@ -33,8 +33,18 @@ npm run supabase:stop
 
 The test creates a unique local account through the public sign-up form. It uses no admin client and no service-role key. The default `npm run test:e2e` suite remains credential-free and does not require Supabase.
 
-## Confirmation and deferred features
+## Confirmation, recovery, and OAuth
 
 Local confirmations stay disabled so authentication E2E is deterministic without Mailpit. Hosted environments may enable confirmation later with appropriate Site URL, redirect URL, email template, and SMTP decisions. `/auth/confirm` accepts only the supported signup/email token-hash types (`email` and `signup`), removes tokens from the final URL, and maps failures to a stable error code.
 
-Password reset, OAuth, magic links, OTP login, phone auth, MFA, passkeys, roles, and business authorization remain deferred to their owning tasks. Private account Profiles are implemented separately in [`PROFILES.md`](./PROFILES.md). Never add service-role/admin configuration or mutate a hosted project from this task.
+TASK-019 adds an internal `/auth/callback` OAuth/recovery exchange boundary,
+`/auth/recovery` request page, and `/auth/recovery/update` completion page.
+Google OAuth is initiated server-side and may degrade safely when the provider
+is not configured. Recovery completion requires verified claims from the
+exchanged recovery session before `auth.updateUser({ password })` is called.
+Callback `next` values are restricted to same-origin internal paths; raw
+OAuth/Auth errors and tokens are never rendered. Magic links, OTP login, phone
+auth, MFA, passkeys, roles, and business authorization remain deferred to their
+owning tasks. Private account Profiles are implemented separately in
+[`PROFILES.md`](./PROFILES.md). Never add service-role/admin configuration or
+mutate a hosted project from this task.

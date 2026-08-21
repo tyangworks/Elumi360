@@ -108,6 +108,15 @@ test("foundation routes preserve shell and keyboard navigation", async ({
   }
 
   await page.goto("/sign-in");
+  await expect(
+    page.getByRole("button", { name: "Continue with Google" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Forgot your password?" }).click();
+  await expect(page).toHaveURL("/auth/recovery");
+  await expect(
+    page.getByRole("heading", { name: "Recover your account" }),
+  ).toBeVisible();
+  await page.goto("/sign-in");
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toHaveAttribute("href", "/");
   await page

@@ -24,6 +24,15 @@ export const signInSchema = z.object({
   password: z.string().min(1, "Enter your password.").max(1024),
 });
 
+export const passwordRecoverySchema = z.object({ email });
+
+export const passwordUpdateSchema = z
+  .object({ password, confirmPassword: z.string() })
+  .refine((value) => value.password === value.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Passwords do not match.",
+  });
+
 export type SignUpInput = z.infer<typeof signUpSchema>;
 export type SignInInput = z.infer<typeof signInSchema>;
 
@@ -41,4 +50,12 @@ export function parseSignUpPayload(payload: unknown) {
 
 export function parseSignInPayload(payload: unknown) {
   return signInPayloadSchema.safeParse(payload);
+}
+
+export function parsePasswordUpdatePayload(payload: unknown) {
+  return passwordUpdateSchema.safeParse(payload);
+}
+
+export function parsePasswordRecoveryPayload(payload: unknown) {
+  return passwordRecoverySchema.safeParse(payload);
 }

@@ -10,5 +10,7 @@ RLS and grants allow an authenticated claimant to insert and read only their own
 requests. One pending request is allowed per claimant and Provider; multiple
 claimants may be pending while operations review the Provider.
 
-This task intentionally does not approve, reject, publish, create memberships,
-collect evidence, or expose an admin workflow. TASK-014 owns those operations.
+The authenticated claims page presents the claimant's complete database-owned
+status history: pending, approved, and rejected. Status is read from the
+server boundary and cannot be set by the browser. Approval/rejection and
+publication remain admin-only operations.

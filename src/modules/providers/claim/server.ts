@@ -60,7 +60,6 @@ export async function getCurrentProviderClaims(): Promise<CurrentProviderClaimsR
       .from("provider_claim_requests")
       .select("id,provider_id,claimant_profile_id,status,created_at,updated_at")
       .eq("claimant_profile_id", claims.sub)
-      .eq("status", "pending")
       .order("created_at", { ascending: false });
     return { claims: error ? [] : (data ?? []), error: Boolean(error) };
   } catch {

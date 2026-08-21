@@ -16,7 +16,11 @@ export default async function AuthErrorPage({
         <p>
           {code === "confirmation_failed"
             ? messages.confirmationFailed
-            : messages.invalidAuthRequest}
+            : code === "oauth_failed"
+              ? messages.oauthUnavailable
+              : code === "recovery_failed"
+                ? messages.recoveryUnavailable
+                : messages.invalidAuthRequest}
         </p>
         <Link className="underline" href="/sign-in">
           {messages.returnToSignIn}

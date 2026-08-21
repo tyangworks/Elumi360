@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
@@ -7,6 +7,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("../actions", () => ({
   signInWithEmailPassword: vi.fn(),
   signUpWithEmailPassword: vi.fn(),
+  requestPasswordRecovery: vi.fn(),
 }));
 
 describe("auth form semantics", () => {
@@ -38,5 +39,27 @@ describe("auth form semantics", () => {
     expect(emailInput).not.toBeDisabled();
     expect(emailInput).toHaveAttribute("autocomplete", "username");
     expect(passwordInput).toHaveAttribute("autocomplete", "current-password");
+  });
+
+  it("renders localized recovery validation feedback", async () => {
+    const { requestPasswordRecovery } = await import("../actions");
+    vi.mocked(requestPasswordRecovery).mockResolvedValue({
+      status: "error",
+      fieldErrors: { email: ["Enter a valid email address."] },
+    });
+    const { RecoveryForm } = await import("../components/recovery-form");
+    const { getMessages } = await import("@/lib/i18n/messages");
+    render(<RecoveryForm messages={getMessages("zh")} />);
+    fireEvent.change(screen.getByLabelText("电子邮件"), {
+      target: { value: "bad" },
+    });
+    fireEvent.submit(
+      screen.getByRole("button", { name: "发送恢复邮件" }).closest("form")!,
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        "请输入有效的电子邮件地址。",
+      ),
+    );
   });
 });

@@ -61,14 +61,14 @@ export default async function ProviderClaimsPage({
         </p>
       ) : null}
       <section
-        aria-labelledby="pending-provider-claims-title"
+        aria-labelledby="provider-claims-history-title"
         className="space-y-3"
       >
         <h2
           className="text-xl font-semibold"
-          id="pending-provider-claims-title"
+          id="provider-claims-history-title"
         >
-          {messages.providerClaimsPending}
+          {messages.providerClaimsHistory}
         </h2>
         {currentClaims.error ? (
           <p className="text-danger" role="alert">
@@ -77,7 +77,7 @@ export default async function ProviderClaimsPage({
         ) : claimProviders.length === 0 ? (
           <p className="text-muted">{messages.providerClaimsEmpty}</p>
         ) : (
-          <ul className="space-y-3" aria-label={messages.providerClaimsPending}>
+          <ul className="space-y-3" aria-label={messages.providerClaimsHistory}>
             {claimProviders.map(({ claim, provider: claimProvider }) => (
               <li
                 className="border-border bg-surface rounded-xl border p-4"
@@ -94,7 +94,11 @@ export default async function ProviderClaimsPage({
                   <span>{messages.providerClaimUnavailable}</span>
                 )}
                 <p className="text-muted mt-1 text-sm">
-                  {messages.providerClaimPending}
+                  {claim.status === "approved"
+                    ? messages.providerClaimApproved
+                    : claim.status === "rejected"
+                      ? messages.providerClaimRejected
+                      : messages.providerClaimPending}
                 </p>
               </li>
             ))}
