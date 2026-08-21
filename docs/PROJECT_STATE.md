@@ -23,6 +23,7 @@ Repository root: `C:\Elumi360`
 - TASK-019 Authentication, Claim & Admin Experience — `77c1416`, `task-019-complete`
 - TASK-020 Public Alpha Release Candidate — `2d68d4d`, `task-020-complete`
 - TASK-022 Provider Profile & Catalog Completeness — `aeb3844`, `task-022-complete`
+- TASK-023 Admin Console & Provider Management — `a0c988d`, `task-023-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -49,6 +50,15 @@ now flows through normalization, ingestion, typed reads, deterministic EN/ZH
 search, compact cards, and fuller detail pages with safe public contact/media/
 social fields. Private Auth, claim, membership, import payload, and provenance
 boundaries remain intact. Next task: TASK-023.
+TASK-023 is COMPLETE. Implementation commit: `a0c988dff4d7568afafdff7428c0012f803e7bb7`; tag: `task-023-complete`.
+Independent Reviewer: APPROVE. Validation: REPOSITORY-VERIFIED repository
+gates and credential-free E2E; HOST-VERIFIED migration reset, database lint,
+generated types, Provider/import RLS regressions, and authenticated admin E2E.
+The Provider-level Admin Console now supports canonical Provider browse/search/
+filter/sort/pagination, create/edit, safe lifecycle confirmation, optimistic
+concurrency, and preserved claims/operations workflows. Admin authorization is
+database-owned and server-derived; no private Auth, claim, membership, or raw
+import data is exposed. Next task: TASK-024.
 
 ## Technical baseline
 
@@ -248,8 +258,8 @@ TASK-016 Provider Catalog & Ingestion Foundation; TASK-017 Provider Search &
 Discovery; TASK-018 Public Experience & Bilingual UX (LOCAL DEMO-SAFE);
 TASK-019 Authentication, Claim & Admin Experience (FULL-FUNNEL DEMO); and
 TASK-020 Public Alpha Release Candidate (PUBLIC ALPHA RELEASE CANDIDATE).
-TASK-021 is complete and closed. TASK-022 is complete and closed. The next
-authorized task is TASK-023; the controller remains limited to TASK-022 through
-TASK-026 and stops before TASK-027. The historical TASK-021 implementation,
+TASK-021 is complete and closed. TASK-022 and TASK-023 are complete and closed.
+The next authorized task is TASK-024; the controller remains limited to
+TASK-022 through TASK-026 and stops before TASK-027. The historical TASK-021 implementation,
 specification, completion commit, and tag remain authoritative and must not be
 reopened.
