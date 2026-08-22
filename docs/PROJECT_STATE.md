@@ -27,6 +27,7 @@ Repository root: `C:\Elumi360`
 - TASK-024 Provider Import / Export Workbench & Data Quality — `6570b16`, `task-024-complete`
 - TASK-025 Provider Governance, Audit & Operational Safety — `6802f56`, `task-025-complete`
 - TASK-026 Public Alpha Product & Operations Hardening — `f0e75a8`, `task-026-complete`
+- TASK-027 Marketplace Taxonomy & Classification — `7a51690`, `task-027-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -92,12 +93,13 @@ authoritative Windows migration, RLS, and authenticated E2E gates; hosted OAuth
 configuration remains UNVERIFIED. Public Alpha readiness now keeps Google
 OAuth disabled unless explicitly enabled through the typed server environment
 boundary, while preserving email/password Auth, safe redirects, Provider-only
-scope, and the existing security and authorization boundaries. Authorized wave
-complete; TASK-027 was not started. The next authorized planning wave is
-TASK-027 through TASK-031; specifications are prepared under
-`specs/phase-00/`. The dependency chain is TASK-027 → TASK-028 → TASK-029 →
-TASK-030 → TASK-031. The controller must stop before TASK-032. TASK-027
-remains NOT IMPLEMENTED.
+scope, and the existing security and authorization boundaries. TASK-027 is
+COMPLETE. Implementation commit: `7a51690`; tag: `task-027-complete`.
+Independent Reviewer: APPROVE. Validation: REPOSITORY-VERIFIED repository
+gates and HOST-VERIFIED local migration, RLS, concurrency, and authenticated /
+anonymous E2E evidence recorded in `docs/TASK-027_VALIDATION.md`. The next
+authorized task is TASK-028. The dependency chain remains TASK-028 → TASK-029
+→ TASK-030 → TASK-031. The controller must stop before TASK-032.
 
 ## Technical baseline
 
