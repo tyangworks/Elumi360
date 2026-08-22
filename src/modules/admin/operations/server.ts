@@ -1,6 +1,7 @@
 import "server-only";
 
 import { AppError } from "@/lib/errors";
+import { recordAdminAuditEvent } from "@/modules/admin/audit/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireCurrentPlatformRole } from "@/modules/authorization/server/require-current-platform-role";
 
@@ -64,22 +65,71 @@ export async function publishAdminImportRecord(recordId: unknown): Promise<{
   providerSlug?: string;
 }> {
   const parsedId = parseAdminOperationId(recordId);
-  if (!parsedId) return { status: "invalid" };
+  const correlationId = crypto.randomUUID();
+  if (!parsedId) {
+    const audited = await recordAdminAuditEvent({
+      action: "import",
+      targetType: "import_record",
+      outcome: "invalid",
+      correlationId,
+      summary: { reason: "invalid_record_id" },
+    });
+    return audited === false ? { status: "error" } : { status: "invalid" };
+  }
   try {
     await requireCurrentPlatformRole("admin");
     const client = await createSupabaseServerClient();
     const { data, error } = await client.rpc("publish_provider_import_record", {
       p_record_id: parsedId,
     });
-    if (error) return { status: "error" };
-    if (typeof data !== "string") return { status: "error" };
+    if (error) {
+      const audited = await recordAdminAuditEvent({
+        action: "import",
+        targetType: "import_record",
+        targetId: parsedId,
+        outcome: "failed",
+        correlationId,
+        summary: { reason: "publish_failed" },
+      });
+      if (audited === false) return { status: "error" };
+      return { status: "error" };
+    }
+    if (typeof data !== "string") {
+      const audited = await recordAdminAuditEvent({
+        action: "import",
+        targetType: "import_record",
+        targetId: parsedId,
+        outcome: "failed",
+        correlationId,
+        summary: { reason: "invalid_publish_result" },
+      });
+      return audited === false ? { status: "error" } : { status: "error" };
+    }
     const slugResult = await client.rpc("get_published_provider_slug", {
       p_record_id: data,
     });
-    return typeof slugResult.data === "string"
-      ? { status: "success", providerSlug: slugResult.data }
-      : { status: "error" };
+    if (typeof slugResult.data !== "string") {
+      const audited = await recordAdminAuditEvent({
+        action: "import",
+        targetType: "import_record",
+        targetId: parsedId,
+        outcome: "failed",
+        correlationId,
+        summary: { reason: "missing_published_slug" },
+      });
+      return audited === false ? { status: "error" } : { status: "error" };
+    }
+    return { status: "success", providerSlug: slugResult.data };
   } catch (error) {
+    const audited = await recordAdminAuditEvent({
+      action: "import",
+      targetType: "import_record",
+      ...(parsedId ? { targetId: parsedId } : {}),
+      outcome: "failed",
+      correlationId,
+      summary: { reason: "publish_exception" },
+    });
+    if (audited === false) return { status: "error" };
     if (error instanceof AppError) {
       if (error.code === "unauthenticated")
         return { status: "unauthenticated" };
@@ -97,7 +147,18 @@ export async function reviewAdminClaim(
 }> {
   const parsedId = parseAdminOperationId(claimId);
   const parsedDecision = parseClaimDecision(decision);
-  if (!parsedId || !parsedDecision) return { status: "invalid" };
+  const correlationId = crypto.randomUUID();
+  if (!parsedId || !parsedDecision) {
+    const audited = await recordAdminAuditEvent({
+      action: "claim_review",
+      targetType: "claim",
+      ...(parsedId ? { targetId: parsedId } : {}),
+      outcome: "invalid",
+      correlationId,
+      summary: { reason: "invalid_review_request" },
+    });
+    return audited === false ? { status: "error" } : { status: "invalid" };
+  }
   try {
     await requireCurrentPlatformRole("admin");
     const client = await createSupabaseServerClient();
@@ -105,11 +166,40 @@ export async function reviewAdminClaim(
       p_claim_id: parsedId,
       p_decision: parsedDecision,
     });
-    if (error) return { status: "error" };
-    return typeof data === "string"
-      ? { status: "success" }
-      : { status: "error" };
+    if (error) {
+      const audited = await recordAdminAuditEvent({
+        action: "claim_review",
+        targetType: "claim",
+        targetId: parsedId,
+        outcome: "failed",
+        correlationId,
+        summary: { reason: "review_failed", decision: parsedDecision },
+      });
+      if (audited === false) return { status: "error" };
+      return { status: "error" };
+    }
+    if (typeof data !== "string") {
+      const audited = await recordAdminAuditEvent({
+        action: "claim_review",
+        targetType: "claim",
+        targetId: parsedId,
+        outcome: "failed",
+        correlationId,
+        summary: { reason: "invalid_review_result" },
+      });
+      return audited === false ? { status: "error" } : { status: "error" };
+    }
+    return { status: "success" };
   } catch (error) {
+    const audited = await recordAdminAuditEvent({
+      action: "claim_review",
+      targetType: "claim",
+      ...(parsedId ? { targetId: parsedId } : {}),
+      outcome: "failed",
+      correlationId,
+      summary: { reason: "claim_review_exception" },
+    });
+    if (audited === false) return { status: "error" };
     if (error instanceof AppError) {
       if (error.code === "unauthenticated")
         return { status: "unauthenticated" };

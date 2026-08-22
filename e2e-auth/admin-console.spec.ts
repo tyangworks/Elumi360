@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 test("local admin can browse, create, edit, and confirm Provider lifecycle", async ({
   page,
 }) => {
+  test.setTimeout(45_000);
   const email = `elumi-admin-e2e+${Date.now()}@example.com`;
   const password = "LocalAdminPassphrase 123!";
   await page.goto("/admin");
@@ -37,8 +38,22 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   await page.getByRole("button", { name: "Activate Provider" }).click();
   await expect(page.getByText(/Confirm this lifecycle change/)).toBeVisible();
   await page.getByRole("button", { name: "Activate Provider" }).click();
+  await page.waitForTimeout(750);
+  await page.reload();
 
   const providerUrl = page.url();
+  const providerId = providerUrl.split("/").pop()!;
+  await page.goto(`/providers/${slug}`);
+  await page.getByRole("link", { name: "Claim this provider" }).click();
+  await page.getByRole("button", { name: "Claim this provider" }).click();
+  await expect(page.getByRole("status")).toContainText("submitted");
+
+  await page.goto("/admin/operations");
+  await expect(page.getByText("Pending Provider claims")).toBeVisible();
+  await page.getByRole("button", { name: "Approve claim" }).click();
+  await expect(page.getByRole("status")).toContainText("completed");
+
+  await page.goto(providerUrl);
   const secondPage = await page.context().newPage();
   await secondPage.goto(providerUrl);
   await page.getByLabel("Name", { exact: true }).fill("Admin E2E Updated");
@@ -49,13 +64,23 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   await expect(
     secondPage.getByRole("alert").filter({ hasText: "changed" }),
   ).toBeVisible();
+  await secondPage.reload();
+  await secondPage
+    .getByLabel("Name", { exact: true })
+    .fill("Admin E2E Recovered");
+  await secondPage.getByRole("button", { name: "Save changes" }).click();
+  await secondPage.waitForTimeout(750);
+  await secondPage.reload();
+  await expect(secondPage.getByLabel("Name", { exact: true })).toHaveValue(
+    "Admin E2E Recovered",
+  );
   await secondPage.close();
 
   await page.goto("/admin/operations");
   await expect(
     page.getByRole("heading", { name: "Admin operations" }),
   ).toBeVisible();
-  await page.getByLabel("Language").selectOption("zh");
+  await page.getByLabel(/Language|语言/).selectOption("zh");
   await expect(page).toHaveURL(/\/admin\/operations$/);
   await expect(page.getByRole("heading", { name: "管理员操作" })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -100,6 +125,45 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   );
   expect(exportCsv).toContain("status,created_at,updated_at");
   expect(exportCsv).toContain("https://source.example/workbench");
+
+  await page.goto("/admin/audit");
+  await expect(
+    page.getByRole("heading", { name: /Audit history|审计历史/ }),
+  ).toBeVisible();
+  await expect(
+    page.locator("article").filter({ hasText: "status_change" }).first(),
+  ).toBeVisible();
+  await page.goto("/admin/audit?action=claim_review&outcome=success");
+  const claimAudit = page
+    .locator("article")
+    .filter({ hasText: "claim_review" })
+    .first();
+  await expect(claimAudit).toContainText(/Recovery guidance|恢复建议/);
+  await expect(claimAudit).toContainText(/Summary|摘要/);
+  await page.goto("/admin/audit?action=update&target=provider&outcome=failed");
+  const failedAudit = page
+    .locator("article")
+    .filter({ hasText: /Recovery guidance|恢复建议/ })
+    .first();
+  await expect(failedAudit).toContainText(/conflict|冲突/);
+  await expect(failedAudit).toContainText(
+    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+  );
+  await expect(failedAudit).toContainText(providerId);
+  await page.goto("/admin/audit?action=update&target=provider&outcome=success");
+  const successfulAudit = page
+    .locator("article")
+    .filter({ hasText: /Recovery guidance|恢复建议/ })
+    .first();
+  await expect(successfulAudit).toContainText(/success|成功/);
+  await expect(successfulAudit).toContainText(providerId);
+  await expect(successfulAudit).toContainText(
+    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i,
+  );
+  await page.getByLabel(/Language|语言/).selectOption("zh");
+  await expect(page.getByRole("heading", { name: "审计历史" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator("main")).toBeVisible();
 });
 
 test("signed-in non-admin is denied the admin console", async ({ page }) => {
@@ -123,6 +187,10 @@ test("signed-in non-admin is denied the admin console", async ({ page }) => {
   await expect(page).toHaveURL(/\/account$/);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin$/);
+  await expect(
+    page.getByRole("heading", { name: "Page not found." }),
+  ).toBeVisible();
+  await page.goto("/admin/audit");
   await expect(
     page.getByRole("heading", { name: "Page not found." }),
   ).toBeVisible();

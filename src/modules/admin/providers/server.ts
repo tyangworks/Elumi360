@@ -3,6 +3,7 @@ import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireCurrentPlatformRole } from "@/modules/authorization/server/require-current-platform-role";
 import { AppError } from "@/lib/errors";
+import { recordAdminAuditEvent } from "@/modules/admin/audit/server";
 import { parseAdminOperationId } from "../operations/types";
 import type { Json } from "@/types/database.types";
 import {
@@ -82,7 +83,17 @@ export async function updateAdminProvider(
   expectedUpdatedAt: unknown,
 ) {
   const parsedId = parseAdminOperationId(id);
-  if (!parsedId) return { status: "invalid" as const };
+  if (!parsedId) {
+    const audited = await recordAdminAuditEvent({
+      action: "update",
+      targetType: "provider",
+      outcome: "invalid",
+      summary: { reason: "invalid_provider_id" },
+    });
+    return audited === false
+      ? { status: "error" as const }
+      : { status: "invalid" as const };
+  }
   return mutateAdminProvider(
     "update",
     payload,
@@ -96,8 +107,19 @@ export async function setAdminProviderStatus(
   expectedUpdatedAt: unknown,
 ) {
   const parsedId = parseAdminOperationId(id);
-  if (!parsedId || (status !== "active" && status !== "inactive"))
-    return { status: "invalid" as const };
+  if (!parsedId || (status !== "active" && status !== "inactive")) {
+    const audited = await recordAdminAuditEvent({
+      action: "status_change",
+      targetType: "provider",
+      ...(parsedId ? { targetId: parsedId } : {}),
+      outcome: "invalid",
+      summary: { reason: "invalid_request" },
+    });
+    return audited === false
+      ? { status: "error" as const }
+      : { status: "invalid" as const };
+  }
+  const correlationId = crypto.randomUUID();
   try {
     await requireCurrentPlatformRole("admin");
     const client = await createSupabaseServerClient();
@@ -107,13 +129,35 @@ export async function setAdminProviderStatus(
       p_expected_updated_at:
         typeof expectedUpdatedAt === "string" ? expectedUpdatedAt : "",
     });
-    if (error)
+    if (error) {
+      const audited = await recordAdminAuditEvent({
+        action: "status_change",
+        targetType: "provider",
+        targetId: parsedId,
+        outcome: error.code === "40001" ? "failed" : "failed",
+        correlationId,
+        summary: { status_after: status === "active" ? "active" : "inactive" },
+      });
       return {
         status:
-          error.code === "40001" ? ("conflict" as const) : ("error" as const),
+          audited === false
+            ? ("error" as const)
+            : error.code === "40001"
+              ? ("conflict" as const)
+              : ("error" as const),
       };
+    }
     return { status: "success" as const };
   } catch (error) {
+    const audited = await recordAdminAuditEvent({
+      action: "status_change",
+      targetType: "provider",
+      targetId: parsedId,
+      outcome: "failed",
+      correlationId,
+      summary: { reason: "status_change_exception" },
+    });
+    if (audited === false) return { status: "error" as const };
     return error instanceof AppError && error.code === "forbidden"
       ? { status: "forbidden" as const }
       : { status: "error" as const };
@@ -126,8 +170,23 @@ async function mutateAdminProvider(
   id?: string,
   expectedUpdatedAt?: string | null,
 ) {
-  if (typeof payload !== "object" || payload === null || Array.isArray(payload))
-    return { status: "invalid" as const };
+  if (
+    typeof payload !== "object" ||
+    payload === null ||
+    Array.isArray(payload)
+  ) {
+    const audited = await recordAdminAuditEvent({
+      action: mode === "create" ? "create" : "update",
+      targetType: "provider",
+      ...(id ? { targetId: id } : {}),
+      outcome: "invalid",
+      summary: { reason: "invalid_payload" },
+    });
+    return audited === false
+      ? { status: "error" as const }
+      : { status: "invalid" as const };
+  }
+  const correlationId = crypto.randomUUID();
   try {
     await requireCurrentPlatformRole("admin");
     const client = await createSupabaseServerClient();
@@ -141,20 +200,49 @@ async function mutateAdminProvider(
             p_payload: payload as Json,
             p_expected_updated_at: expectedUpdatedAt ?? "",
           });
-    if (result.error)
+    if (result.error) {
+      const audited = await recordAdminAuditEvent({
+        action: mode === "create" ? "create" : "update",
+        targetType: "provider",
+        ...(id ? { targetId: id } : {}),
+        outcome: result.error.code === "40001" ? "failed" : "failed",
+        correlationId,
+        summary: {
+          reason: result.error.code === "40001" ? "conflict" : "failed",
+        },
+      });
       return {
         status:
-          result.error.code === "40001"
-            ? ("conflict" as const)
-            : ("error" as const),
+          audited === false
+            ? ("error" as const)
+            : result.error.code === "40001"
+              ? ("conflict" as const)
+              : ("error" as const),
       };
-    return {
-      status:
-        typeof result.data === "string"
-          ? ("success" as const)
-          : ("error" as const),
-    };
+    }
+    if (typeof result.data !== "string") {
+      const audited = await recordAdminAuditEvent({
+        action: mode === "create" ? "create" : "update",
+        targetType: "provider",
+        ...(id ? { targetId: id } : {}),
+        outcome: "failed",
+        correlationId,
+        summary: { reason: "invalid_database_result" },
+      });
+      return audited === false
+        ? { status: "error" as const }
+        : { status: "error" as const };
+    }
+    return { status: "success" as const };
   } catch (error) {
+    const audited = await recordAdminAuditEvent({
+      action: mode === "create" ? "create" : "update",
+      targetType: "provider",
+      ...(id ? { targetId: id } : {}),
+      outcome: "failed",
+      summary: { reason: "provider_mutation_exception" },
+    });
+    if (audited === false) return { status: "error" as const };
     return error instanceof AppError && error.code === "forbidden"
       ? { status: "forbidden" as const }
       : { status: "error" as const };

@@ -5,6 +5,7 @@ import { AppError } from "@/lib/errors";
 const requireAdmin = vi.fn();
 const rpc = vi.fn();
 const from = vi.fn();
+const recordAudit = vi.fn().mockResolvedValue(true);
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/modules/authorization/server/require-current-platform-role", () => ({
@@ -13,9 +14,15 @@ vi.mock("@/modules/authorization/server/require-current-platform-role", () => ({
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: vi.fn(async () => ({ rpc, from })),
 }));
+vi.mock("@/modules/admin/audit/server", () => ({
+  recordAdminAuditEvent: recordAudit,
+}));
 
 describe("admin operation server boundary", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    recordAudit.mockResolvedValue(true);
+  });
 
   it("validates IDs before authorization or database access", async () => {
     const { publishAdminImportRecord, reviewAdminClaim } =
@@ -55,6 +62,14 @@ describe("admin operation server boundary", () => {
     expect(rpc).toHaveBeenNthCalledWith(3, "review_provider_claim_request", {
       p_claim_id: "123e4567-e89b-12d3-a456-426614174000",
       p_decision: "approve",
+    });
+  });
+
+  it("does not hide an invalid operation when its required audit write fails", async () => {
+    recordAudit.mockResolvedValue(false);
+    const { publishAdminImportRecord } = await import("../server");
+    await expect(publishAdminImportRecord("bad")).resolves.toEqual({
+      status: "error",
     });
   });
 

@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+const recordAudit = vi.fn(async () => true);
+vi.mock("@/modules/admin/audit/server", () => ({
+  recordAdminAuditEvent: recordAudit,
+}));
+
 const requireRole = vi.fn();
 const ingest = vi.fn();
 const getAdminOperations = vi.fn(async () => ({
@@ -21,6 +27,7 @@ vi.mock("@/modules/admin/operations/server", () => ({
 describe("admin Provider CSV partial commit", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    recordAudit.mockResolvedValue(true);
     ingest
       .mockResolvedValueOnce({
         outcome: "inserted",
@@ -78,5 +85,16 @@ describe("admin Provider CSV partial commit", () => {
     });
     expect(result.preview.fatalErrors).toEqual(["too_many_rows"]);
     expect(ingest).not.toHaveBeenCalled();
+  });
+
+  it("reports required audit persistence failure instead of claiming a complete import", async () => {
+    recordAudit.mockResolvedValue(false);
+    const { commitProviderCsv } = await import("../actions");
+    const result = await commitProviderCsv(
+      "source_record_id,name,slug\nvalid-1,Valid Provider,valid-provider",
+      "crawler",
+      "audit-failure-run",
+    );
+    expect(result).toMatchObject({ committed: 1, auditError: true, failed: 1 });
   });
 });

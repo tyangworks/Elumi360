@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("server-only", () => ({}));
+vi.mock("@/modules/admin/audit/server", () => ({
+  recordAdminAuditEvent: vi.fn(async () => true),
+}));
+
 const publishAdminImportRecord = vi.fn();
 const reviewAdminClaim = vi.fn();
 

@@ -27,12 +27,15 @@ export function ImportWorkbench({
       const result = await commitProviderCsv(csv, sourceKey, sourceRunId);
       setPreview(result.preview);
       setQuality(result.quality);
+      const summary = messages.adminImportSummary
+        .replace("{committed}", String(result.committed))
+        .replace("{duplicate}", String(result.duplicate))
+        .replace("{skipped}", String(result.skipped))
+        .replace("{failed}", String(result.failed));
       setSummary(
-        messages.adminImportSummary
-          .replace("{committed}", String(result.committed))
-          .replace("{duplicate}", String(result.duplicate))
-          .replace("{skipped}", String(result.skipped))
-          .replace("{failed}", String(result.failed)),
+        result.auditError
+          ? `${summary} ${messages.adminImportAuditFailure}`
+          : summary,
       );
     });
   return (

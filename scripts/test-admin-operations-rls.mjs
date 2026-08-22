@@ -182,6 +182,16 @@ async function main() {
     .single();
   assert(!claimInsert.error && claimInsert.data?.id, "Claim fixture failed.");
   const claimId = claimInsert.data.id;
+  const claimSubmissionAudit = await admin.rpc("get_admin_audit_events", {
+    p_action: "claim_review",
+    p_target_type: "claim",
+    p_limit: 100,
+  });
+  assert(
+    !claimSubmissionAudit.error &&
+      !claimSubmissionAudit.data?.some((event) => event.target_id === claimId),
+    "Claimant submission was recorded as an admin claim review.",
+  );
   const adminClaims = await admin
     .from("provider_claim_requests")
     .select("id,status")
@@ -255,6 +265,57 @@ async function main() {
     p_decision: "reject",
   });
   assert(unauthorisedReview.error, "Non-admin claim review was accepted.");
+  const adminAudit = await admin.rpc("get_admin_audit_events", {
+    p_action: null,
+    p_target_type: null,
+    p_limit: 100,
+  });
+  assert(
+    !adminAudit.error &&
+      adminAudit.data?.some(
+        (event) =>
+          event.target_type === "provider" && event.target_id === providerId,
+      ),
+    "Material provider operations were not recorded in the audit ledger.",
+  );
+  const claimReviewAudit = await admin.rpc("get_admin_audit_events", {
+    p_action: "claim_review",
+    p_target_type: "claim",
+    p_limit: 100,
+  });
+  assert(
+    !claimReviewAudit.error &&
+      claimReviewAudit.data?.some(
+        (event) => event.target_id === approvedInsert.data.id,
+      ),
+    "Admin claim review was not recorded in the audit ledger.",
+  );
+  const exportAudit = await admin.rpc("record_admin_audit_event", {
+    p_action: "export",
+    p_target_type: "provider",
+    p_outcome: "success",
+    p_summary: {
+      count: 1,
+      filtered: true,
+      status: "active",
+      secret: "redact-me",
+    },
+  });
+  assert(!exportAudit.error && exportAudit.data, "Export audit write failed.");
+  const exportAuditRows = await admin.rpc("get_admin_audit_events", {
+    p_action: "export",
+    p_target_type: "provider",
+    p_limit: 10,
+  });
+  assert(
+    !exportAuditRows.error &&
+      !JSON.stringify(exportAuditRows.data).includes("redact-me"),
+    "Audit writer retained an unsafe summary field.",
+  );
+  const adminAuditTable = await admin.from("admin_audit_events").select("id");
+  const otherAuditTable = await other.from("admin_audit_events").select("id");
+  assert(adminAuditTable.error, "Admin audit table was directly readable.");
+  assert(otherAuditTable.error, "Non-admin audit rows were exposed.");
   await localSql(`delete from public.providers where id = '${providerId}';`);
   await localSql(`delete from public.profiles where id = '${otherId}';`);
   console.log("Admin operations RLS integration passed.");

@@ -34,6 +34,7 @@ export function PrimaryNavigation({
       ? [
           { href: "/admin", key: "adminProviders" as const },
           { href: "/admin/imports", key: "adminImportWorkbench" as const },
+          { href: "/admin/audit", key: "adminAuditTitle" as const },
         ]
       : []),
   ];

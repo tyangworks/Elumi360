@@ -1,6 +1,7 @@
 "use server";
 
 import { requireCurrentPlatformRole } from "@/modules/authorization/server/require-current-platform-role";
+import { recordAdminAuditEvent } from "@/modules/admin/audit/server";
 import { ingestProviderImportRecord } from "@/modules/providers/import/server";
 import { parseProviderCsv } from "./csv";
 
@@ -23,6 +24,18 @@ export async function commitProviderCsv(
   sourceRunId: unknown,
 ) {
   await requireCurrentPlatformRole("admin");
+  const correlationId = crypto.randomUUID();
+  const auditImport = async (
+    outcome: "success" | "duplicate" | "invalid" | "failed",
+    summary: Record<string, unknown>,
+  ) =>
+    recordAdminAuditEvent({
+      action: "import",
+      targetType: "import_batch",
+      outcome,
+      correlationId,
+      summary,
+    });
   const preview =
     typeof value === "string"
       ? parseProviderCsv(value)
@@ -33,13 +46,18 @@ export async function commitProviderCsv(
           fatalErrors: ["invalid_file"],
           rowErrors: [],
         };
-  if (preview.fatalErrors.length)
+  if (preview.fatalErrors.length) {
+    const audited = await auditImport("invalid", {
+      reason: "preview_rejected",
+      total_rows: preview.rows.length + preview.rowErrors.length,
+    });
     return {
       preview,
       committed: 0,
       duplicate: 0,
       skipped: preview.rows.length + preview.rowErrors.length,
-      failed: 0,
+      failed: audited === false ? 1 : 0,
+      auditError: audited === false,
       outcomes: preview.rowErrors.map(({ rowNumber, error }) => ({
         rowNumber,
         status: "invalid",
@@ -47,6 +65,7 @@ export async function commitProviderCsv(
       })),
       quality: await getProviderImportQuality(),
     };
+  }
   let committed = 0;
   let duplicate = 0;
   let skipped = 0;
@@ -56,12 +75,17 @@ export async function commitProviderCsv(
   const normalizedSourceRunId =
     typeof sourceRunId === "string" ? sourceRunId.trim() : "";
   if (!normalizedSourceKey || !normalizedSourceRunId) {
+    const audited = await auditImport("invalid", {
+      reason: "missing_source_identity",
+      total_rows: preview.rows.length + preview.rowErrors.length,
+    });
     return {
       preview,
       committed: 0,
       duplicate: 0,
       skipped: preview.rows.length + preview.rowErrors.length,
-      failed: preview.rows.length,
+      failed: preview.rows.length + (audited === false ? 1 : 0),
+      auditError: audited === false,
       outcomes: preview.rowErrors.map(({ rowNumber, error }) => ({
         rowNumber,
         status: "invalid",
@@ -115,7 +139,31 @@ export async function commitProviderCsv(
     }
   }
   const quality = await getProviderImportQuality();
-  return { preview, committed, duplicate, skipped, failed, outcomes, quality };
+  const outcome =
+    failed > 0
+      ? "failed"
+      : duplicate > 0 && committed === 0
+        ? "duplicate"
+        : skipped > 0 && committed === 0
+          ? "invalid"
+          : "success";
+  const audited = await auditImport(outcome, {
+    total_rows: preview.rows.length + preview.rowErrors.length,
+    committed,
+    duplicate,
+    skipped,
+    failed,
+  });
+  return {
+    preview,
+    committed,
+    duplicate,
+    skipped,
+    failed: failed + (audited === false ? 1 : 0),
+    auditError: audited === false,
+    outcomes,
+    quality,
+  };
 }
 
 export async function getProviderImportQuality() {

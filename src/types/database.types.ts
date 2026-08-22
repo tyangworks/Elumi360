@@ -34,6 +34,50 @@ export type Database = {
   };
   public: {
     Tables: {
+      admin_audit_events: {
+        Row: {
+          action: string;
+          actor_profile_id: string | null;
+          correlation_id: string;
+          created_at: string;
+          id: string;
+          outcome: string;
+          summary: Json;
+          target_id: string | null;
+          target_type: string;
+        };
+        Insert: {
+          action: string;
+          actor_profile_id?: string | null;
+          correlation_id?: string;
+          created_at?: string;
+          id?: string;
+          outcome?: string;
+          summary?: Json;
+          target_id?: string | null;
+          target_type: string;
+        };
+        Update: {
+          action?: string;
+          actor_profile_id?: string | null;
+          correlation_id?: string;
+          created_at?: string;
+          id?: string;
+          outcome?: string;
+          summary?: Json;
+          target_id?: string | null;
+          target_type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "admin_audit_events_actor_profile_id_fkey";
+            columns: ["actor_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       platform_role_assignments: {
         Row: {
           created_at: string;
@@ -511,6 +555,32 @@ export type Database = {
         };
         Returns: string;
       };
+      get_admin_audit_events: {
+        Args: {
+          p_action?: string;
+          p_correlation_id?: string;
+          p_limit?: number;
+          p_outcome?: string;
+          p_target_type?: string;
+        };
+        Returns: {
+          action: string;
+          actor_profile_id: string | null;
+          correlation_id: string;
+          created_at: string;
+          id: string;
+          outcome: string;
+          summary: Json;
+          target_id: string | null;
+          target_type: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "admin_audit_events";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       get_admin_claim_requests: {
         Args: never;
         Returns: {
@@ -614,6 +684,17 @@ export type Database = {
       };
       publish_provider_import_record: {
         Args: { p_record_id: string };
+        Returns: string;
+      };
+      record_admin_audit_event: {
+        Args: {
+          p_action: string;
+          p_correlation_id?: string;
+          p_outcome?: string;
+          p_summary?: Json;
+          p_target_id?: string;
+          p_target_type: string;
+        };
         Returns: string;
       };
       review_provider_claim_request: {

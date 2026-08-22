@@ -252,7 +252,59 @@ UX/accessibility consistency; production build; deployment configuration
 audit; and Preview readiness documentation/checklist.
 
 Milestone: TASK-020 complete = PUBLIC ALPHA RELEASE CANDIDATE.
-TASK-020 remains the HARD STOP. TASK-021 must remain NOT STARTED / BLOCKED.
+
+## Prepared Provider Marketplace Operations Wave
+
+The following specifications are prepared in `specs/phase-00/`. They are not
+started or completed. This wave remains Provider-only and must not introduce
+Location, Program, Session, Occurrence, Inventory, Registration, Payments, CRM,
+Billing, Reviews, or Messaging.
+
+### TASK-021 — Prototype-to-Production Demo Integration
+
+Completed and closed. The historical specification and implementation remain
+authoritative; see the repository completion record and `task-021-complete`.
+
+### TASK-022 — Provider Profile & Catalog Completeness
+
+Owns the canonical Provider profile contract across source/crawler data,
+ingestion, normalization, database, search, cards, and detail, including only
+explicitly public business contact information and defined EN/ZH behavior.
+
+Depends on: completed TASK-021 and existing Provider/Auth/admin foundations.
+
+### TASK-023 — Admin Console & Provider Management
+
+Owns the Provider-level Admin Console, Provider CRUD/editing, publication
+lifecycle, safe archive/restore policy, and existing claim/operations workflows
+using the TASK-022 contract and existing Auth/admin role.
+
+Depends on: TASK-022.
+
+### TASK-024 — Provider Import / Export Workbench & Data Quality
+
+Owns preview-first import over the existing TASK-016 ingestion path,
+validation/duplicates/retry/partial-failure reporting, Admin-only UTF-8 CSV
+export, and incomplete/invalid/duplicate/suspicious Provider data-quality
+views.
+
+Depends on: TASK-022 and TASK-023.
+
+### TASK-025 — Provider Governance, Audit & Operational Safety
+
+Owns the smallest append-oriented, redacted, server-attributed audit and
+recovery layer for Provider lifecycle, admin edits, imports/exports, and claim
+decisions. It is not a general workflow engine.
+
+Depends on: TASK-024.
+
+### TASK-026 — Public Alpha Product & Operations Hardening
+
+Owns integrated browser, mobile, bilingual, accessibility, security, data,
+operations, smoke-test, OAuth truthfulness, and documentation readiness across
+TASK-022 through TASK-025. It stops the controller before TASK-027.
+
+Depends on: TASK-025.
 
 Globally out of scope for TASK-016 through TASK-020: Programs, Sessions,
 Occurrences, Inventory, Registrations, Payments, CRM, Billing, Reviews, and
@@ -265,7 +317,9 @@ Mobile, Demo, and Acceptance Criteria, with objective reviewable gates.
 
 ## Pilot operating rules
 
-- TASK-016 through TASK-020 are the authorized autonomous range.
+- TASK-022 through TASK-026 are the prepared future autonomous range. TASK-021
+  is historically closed and must not be reopened. The controller must stop
+  before TASK-027.
 - Each task requires its canonical specification before implementation starts.
 - Only one task may be active at a time.
 - Each task requires specification → Developer → full local validation → Independent Reviewer → fixes/re-review if required → APPROVE → closure commit/tag → `PROJECT_STATE.md` update.
@@ -277,6 +331,15 @@ Mobile, Demo, and Acceptance Criteria, with objective reviewable gates.
 - Hosted Supabase mutation remains forbidden.
 - TASK-018 completion marks the local-demo-safe milestone.
 - TASK-019 completion marks the full-funnel-demo milestone.
-- TASK-020 closure transitions the controller to `ALPHA_COMPLETE / STOP` and
-  marks the Public Alpha release candidate milestone.
-- The controller must never advance to TASK-021.
+- Only `REVIEWER APPROVE` permits closure and advancement to the next task.
+- CRITICAL/HIGH findings or authoritative-host blockers stop automation; they
+  must never be fabricated as PASS.
+- The controller must not advance beyond TASK-026.
+
+## Repository reconciliation note
+
+TASK-021 is legitimately complete and closed. Its implementation commit,
+`task-021-complete` tag, PROJECT_STATE record, and historical specification are
+preserved. The next task is TASK-022; the prior TASK-021 STOPPED controller
+state was a recoverable orchestration error, not evidence that TASK-021 should
+run again.

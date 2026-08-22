@@ -167,6 +167,9 @@ export default async function AdminPage({
         <Link className="underline" href="/admin/operations">
           {messages.adminOperations}
         </Link>
+        <Link className="underline" href="/admin/audit">
+          {messages.adminAuditTitle}
+        </Link>
       </section>
     </AppShell>
   );

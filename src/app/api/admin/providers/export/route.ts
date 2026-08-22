@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireCurrentPlatformRole } from "@/modules/authorization/server/require-current-platform-role";
+import { recordAdminAuditEvent } from "@/modules/admin/audit/server";
 import { csvCell } from "@/modules/admin/imports/csv";
 
 const columns = [
@@ -46,6 +47,7 @@ const providerColumns = columns.filter(
     ),
 );
 export async function GET(request: Request) {
+  const correlationId = crypto.randomUUID();
   try {
     await requireCurrentPlatformRole("admin");
     const client = await createSupabaseServerClient();
@@ -71,8 +73,18 @@ export async function GET(request: Request) {
       builder,
       client.rpc("get_admin_import_records"),
     ]);
-    if (result.error || importsResult.error)
+    if (result.error || importsResult.error) {
+      const audited = await recordAdminAuditEvent({
+        action: "export",
+        targetType: "provider",
+        outcome: "failed",
+        correlationId,
+        summary: { reason: "query_failed" },
+      });
+      if (audited === false)
+        return NextResponse.json({ error: "export_failed" }, { status: 500 });
       return NextResponse.json({ error: "export_failed" }, { status: 500 });
+    }
     const lines = [columns.join(",")];
     const providers = (result.data ?? []) as unknown as Array<
       Record<string, unknown>
@@ -106,6 +118,19 @@ export async function GET(request: Request) {
           )
           .join(","),
       );
+    const audit = await client.rpc("record_admin_audit_event", {
+      p_action: "export",
+      p_target_type: "provider",
+      p_correlation_id: correlationId,
+      p_outcome: "success",
+      p_summary: {
+        count: providers.length,
+        filtered: Boolean(query || status),
+        status: status === "active" || status === "inactive" ? status : null,
+      },
+    });
+    if (audit.error)
+      return NextResponse.json({ error: "export_failed" }, { status: 500 });
     return new NextResponse(`\uFEFF${lines.join("\r\n")}\r\n`, {
       headers: {
         "content-type": "text/csv; charset=utf-8",
@@ -114,6 +139,15 @@ export async function GET(request: Request) {
       },
     });
   } catch {
+    const audited = await recordAdminAuditEvent({
+      action: "export",
+      targetType: "provider",
+      correlationId,
+      outcome: "failed",
+      summary: { reason: "export_failed" },
+    });
+    if (!audited)
+      return NextResponse.json({ error: "export_failed" }, { status: 500 });
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 }

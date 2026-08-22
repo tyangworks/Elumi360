@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { recordAdminAuditEvent } from "@/modules/admin/audit/server";
 
 import { publishAdminImportRecord, reviewAdminClaim } from "./server";
 import {
@@ -43,7 +44,18 @@ export async function publishProviderImportRecord(
   recordId: unknown,
 ): Promise<AdminOperationActionState> {
   if (!parseAdminOperationId(recordId)) {
-    return { status: "invalid", message: "The admin operation is invalid." };
+    const audited = await recordAdminAuditEvent({
+      action: "import",
+      targetType: "import_record",
+      outcome: "invalid",
+      summary: { reason: "invalid_record_id" },
+    });
+    return audited
+      ? { status: "invalid", message: "The admin operation is invalid." }
+      : {
+          status: "error",
+          message: "We could not complete the admin operation.",
+        };
   }
   return resultState(await publishAdminImportRecord(recordId));
 }
@@ -53,7 +65,18 @@ export async function reviewProviderClaimRequest(
   decision: unknown,
 ): Promise<AdminOperationActionState> {
   if (!parseAdminOperationId(claimId) || !parseClaimDecision(decision)) {
-    return { status: "invalid", message: "The admin operation is invalid." };
+    const audited = await recordAdminAuditEvent({
+      action: "claim_review",
+      targetType: "claim",
+      outcome: "invalid",
+      summary: { reason: "invalid_review_request" },
+    });
+    return audited
+      ? { status: "invalid", message: "The admin operation is invalid." }
+      : {
+          status: "error",
+          message: "We could not complete the admin operation.",
+        };
   }
   return resultState(await reviewAdminClaim(claimId, decision));
 }
