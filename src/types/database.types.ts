@@ -34,6 +34,63 @@ export type Database = {
   };
   public: {
     Tables: {
+      activity_categories: {
+        Row: {
+          code: string;
+          created_at: string;
+          id: string;
+          name_en: string;
+          name_zh: string;
+          parent_id: string | null;
+          slug: string;
+          sort_order: number;
+          status: Database["public"]["Enums"]["taxonomy_status"];
+          successor_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          code: string;
+          created_at?: string;
+          id?: string;
+          name_en: string;
+          name_zh: string;
+          parent_id?: string | null;
+          slug: string;
+          sort_order?: number;
+          status?: Database["public"]["Enums"]["taxonomy_status"];
+          successor_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name_en?: string;
+          name_zh?: string;
+          parent_id?: string | null;
+          slug?: string;
+          sort_order?: number;
+          status?: Database["public"]["Enums"]["taxonomy_status"];
+          successor_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_categories_parent_id_fkey";
+            columns: ["parent_id"];
+            isOneToOne: false;
+            referencedRelation: "activity_categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "activity_categories_successor_id_fkey";
+            columns: ["successor_id"];
+            isOneToOne: false;
+            referencedRelation: "activity_categories";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       admin_audit_events: {
         Row: {
           action: string;
@@ -124,6 +181,39 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      provider_activity_categories: {
+        Row: {
+          activity_category_id: string;
+          created_at: string;
+          provider_id: string;
+        };
+        Insert: {
+          activity_category_id: string;
+          created_at?: string;
+          provider_id: string;
+        };
+        Update: {
+          activity_category_id?: string;
+          created_at?: string;
+          provider_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_activity_categories_activity_category_id_fkey";
+            columns: ["activity_category_id"];
+            isOneToOne: false;
+            referencedRelation: "activity_categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_activity_categories_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       provider_claim_requests: {
         Row: {
@@ -356,6 +446,121 @@ export type Database = {
           },
         ];
       };
+      provider_provider_types: {
+        Row: {
+          created_at: string;
+          provider_id: string;
+          provider_type_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          provider_id: string;
+          provider_type_id: string;
+        };
+        Update: {
+          created_at?: string;
+          provider_id?: string;
+          provider_type_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_provider_types_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_provider_types_provider_type_id_fkey";
+            columns: ["provider_type_id"];
+            isOneToOne: false;
+            referencedRelation: "provider_types";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      provider_taxonomy_legacy_review: {
+        Row: {
+          created_at: string;
+          id: string;
+          normalized_value: string;
+          provider_id: string;
+          raw_value: string;
+          reason: string;
+          source_field: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          normalized_value: string;
+          provider_id: string;
+          raw_value: string;
+          reason?: string;
+          source_field: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          normalized_value?: string;
+          provider_id?: string;
+          raw_value?: string;
+          reason?: string;
+          source_field?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_taxonomy_legacy_review_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      provider_types: {
+        Row: {
+          code: string;
+          created_at: string;
+          id: string;
+          name_en: string;
+          name_zh: string;
+          slug: string;
+          status: Database["public"]["Enums"]["taxonomy_status"];
+          successor_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          code: string;
+          created_at?: string;
+          id?: string;
+          name_en: string;
+          name_zh: string;
+          slug: string;
+          status?: Database["public"]["Enums"]["taxonomy_status"];
+          successor_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          id?: string;
+          name_en?: string;
+          name_zh?: string;
+          slug?: string;
+          status?: Database["public"]["Enums"]["taxonomy_status"];
+          successor_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_types_successor_id_fkey";
+            columns: ["successor_id"];
+            isOneToOne: false;
+            referencedRelation: "provider_types";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       providers: {
         Row: {
           activity_types: string[] | null;
@@ -440,11 +645,69 @@ export type Database = {
         };
         Relationships: [];
       };
+      taxonomy_aliases: {
+        Row: {
+          activity_category_id: string | null;
+          alias: string;
+          created_at: string;
+          id: string;
+          normalized_alias: string | null;
+          provider_type_id: string | null;
+        };
+        Insert: {
+          activity_category_id?: string | null;
+          alias: string;
+          created_at?: string;
+          id?: string;
+          normalized_alias?: string | null;
+          provider_type_id?: string | null;
+        };
+        Update: {
+          activity_category_id?: string | null;
+          alias?: string;
+          created_at?: string;
+          id?: string;
+          normalized_alias?: string | null;
+          provider_type_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "taxonomy_aliases_activity_category_id_fkey";
+            columns: ["activity_category_id"];
+            isOneToOne: false;
+            referencedRelation: "activity_categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "taxonomy_aliases_provider_type_id_fkey";
+            columns: ["provider_type_id"];
+            isOneToOne: false;
+            referencedRelation: "provider_types";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
+      admin_apply_activity_category_match: {
+        Args: { p_category_id: string };
+        Returns: number;
+      };
+      admin_apply_provider_type_match: {
+        Args: { p_provider_type_id: string };
+        Returns: number;
+      };
+      admin_assign_provider_taxonomy: {
+        Args: {
+          p_activity_category_ids?: string[];
+          p_provider_id: string;
+          p_provider_type_ids?: string[];
+        };
+        Returns: undefined;
+      };
       admin_create_provider: { Args: { p_payload: Json }; Returns: string };
       admin_get_provider: {
         Args: { p_provider_id: string };
@@ -534,6 +797,22 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      admin_merge_activity_category: {
+        Args: {
+          p_expected_updated_at: string;
+          p_source_id: string;
+          p_successor_id: string;
+        };
+        Returns: number;
+      };
+      admin_merge_provider_type: {
+        Args: {
+          p_expected_updated_at: string;
+          p_source_id: string;
+          p_successor_id: string;
+        };
+        Returns: number;
+      };
       admin_normalize_activity_types: {
         Args: { p_value: Json };
         Returns: string[];
@@ -606,6 +885,19 @@ export type Database = {
           source_url: string;
           status: Database["public"]["Enums"]["provider_import_record_status"];
           validation_errors: Json;
+        }[];
+      };
+      get_public_providers_for_activity_category: {
+        Args: { p_slug: string };
+        Returns: {
+          description: string;
+          description_zh: string;
+          id: string;
+          locality: string;
+          name: string;
+          name_zh: string;
+          slug: string;
+          website_url: string;
         }[];
       };
       get_published_provider_slug: {
@@ -682,6 +974,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      public_activity_category_alias_matches: {
+        Args: { p_category_id: string; p_query_pattern: string };
+        Returns: boolean;
+      };
       publish_provider_import_record: {
         Args: { p_record_id: string };
         Returns: string;
@@ -750,6 +1046,7 @@ export type Database = {
       provider_membership_role: "owner" | "staff";
       provider_membership_status: "active" | "inactive";
       provider_status: "active" | "inactive";
+      taxonomy_status: "active" | "deprecated";
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -897,6 +1194,7 @@ export const Constants = {
       provider_membership_role: ["owner", "staff"],
       provider_membership_status: ["active", "inactive"],
       provider_status: ["active", "inactive"],
+      taxonomy_status: ["active", "deprecated"],
     },
   },
 } as const;

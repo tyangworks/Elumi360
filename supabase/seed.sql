@@ -32,6 +32,38 @@ on conflict (id) do update set
   website_url = excluded.website_url,
   status = excluded.status;
 
+insert into public.provider_types (id, code, slug, name_en, name_zh)
+values
+  ('66666666-6666-4666-8666-666666666666', 'studio', 'studio', 'Studio', '工作室'),
+  ('77777777-7777-4777-8777-777777777777', 'community_center', 'community-center', 'Community center', '社区中心')
+on conflict (id) do update set code = excluded.code, slug = excluded.slug, name_en = excluded.name_en, name_zh = excluded.name_zh, status = 'active';
+
+insert into public.activity_categories (id, code, slug, name_en, name_zh, sort_order)
+values
+  ('88888888-8888-4888-8888-888888888888', 'arts', 'arts', 'Arts', '艺术', 10),
+  ('99999999-9999-4999-8999-999999999999', 'sports', 'sports', 'Sports', '体育', 20)
+on conflict (id) do update set code = excluded.code, slug = excluded.slug, name_en = excluded.name_en, name_zh = excluded.name_zh, status = 'active';
+
+insert into public.taxonomy_aliases (id, alias, activity_category_id)
+values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab', 'Art classes', '88888888-8888-4888-8888-888888888888')
+on conflict (id) do update set alias = excluded.alias, activity_category_id = excluded.activity_category_id, provider_type_id = null;
+
+insert into public.taxonomy_aliases (id, alias, provider_type_id)
+values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaac', 'Creative studio', '66666666-6666-4666-8666-666666666666')
+on conflict (id) do update set alias = excluded.alias, provider_type_id = excluded.provider_type_id, activity_category_id = null;
+
+insert into public.provider_provider_types (provider_id, provider_type_id)
+values
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '66666666-6666-4666-8666-666666666666'),
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', '77777777-7777-4777-8777-777777777777')
+on conflict do nothing;
+
+insert into public.provider_activity_categories (provider_id, activity_category_id)
+values
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', '88888888-8888-4888-8888-888888888888'),
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', '99999999-9999-4999-8999-999999999999')
+on conflict do nothing;
+
 update public.providers
 set alternate_name = 'Maple Arts',
     name_zh = '枫叶艺术工作室',

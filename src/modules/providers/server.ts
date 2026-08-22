@@ -7,10 +7,45 @@ import {
   parseProviderDirectoryQuery,
   parseProviderSlug,
   type Provider,
+  type PublicProvider,
   type ProviderDirectoryResult,
   type ProviderFilterOptions,
   type PublicProviderDetailResult,
 } from "./types";
+
+async function attachCanonicalTaxonomy(
+  client: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  provider: Provider,
+): Promise<PublicProvider | null> {
+  const [categories, types] = await Promise.all([
+    client
+      .from("provider_activity_categories")
+      .select("activity_categories(id,slug,name_en,name_zh)")
+      .eq("provider_id", provider.id),
+    client
+      .from("provider_provider_types")
+      .select("provider_types(id,slug,name_en,name_zh)")
+      .eq("provider_id", provider.id),
+  ]);
+  if (!categories || !types)
+    return {
+      ...provider,
+      canonical_activity_categories: [],
+      canonical_provider_types: [],
+    };
+  if (categories.error || types.error) return null;
+  const canonicalActivityCategories = (categories.data ?? [])
+    .map((row) => row.activity_categories)
+    .filter(Boolean) as PublicProvider["canonical_activity_categories"];
+  const canonicalProviderTypes = (types.data ?? [])
+    .map((row) => row.provider_types)
+    .filter(Boolean) as PublicProvider["canonical_provider_types"];
+  return {
+    ...provider,
+    canonical_activity_categories: canonicalActivityCategories,
+    canonical_provider_types: canonicalProviderTypes,
+  };
+}
 
 export async function getPublicProviders(
   search?: unknown,
@@ -46,8 +81,21 @@ export async function getPublicProviders(
           ),
         ) as Provider,
     );
+    const canonicalProviders = await Promise.all(
+      providers.map((provider) => attachCanonicalTaxonomy(client, provider)),
+    );
+    if (canonicalProviders.some((provider) => provider === null)) {
+      return {
+        providers: [],
+        page: query.page,
+        hasNextPage: false,
+        error: true,
+      };
+    }
     return {
-      providers: providers.slice(0, PROVIDER_DIRECTORY_PAGE_SIZE),
+      providers: canonicalProviders
+        .filter((provider): provider is PublicProvider => provider !== null)
+        .slice(0, PROVIDER_DIRECTORY_PAGE_SIZE),
       page: query.page,
       hasNextPage: rows.length > PROVIDER_DIRECTORY_PAGE_SIZE,
       error: false,
@@ -60,15 +108,23 @@ export async function getPublicProviders(
 export async function getPublicProviderFilterOptions(): Promise<ProviderFilterOptions> {
   try {
     const client = await createSupabaseServerClient();
-    const { data, error } = await client
+    const providersResult = await client
       .from("providers")
       .select("category,locality")
       .eq("status", "active");
-    if (error) return { categories: [], localities: [], error: true };
+    const categoriesResult = await client
+      .from("activity_categories")
+      .select("slug")
+      .eq("status", "active");
+    if (categoriesResult.error || providersResult.error)
+      return { categories: [], localities: [], error: true };
     const categories = new Set<string>();
     const localities = new Set<string>();
-    for (const row of data ?? []) {
-      if (row.category?.trim()) categories.add(row.category.trim());
+    for (const row of categoriesResult.data ?? []) {
+      if (typeof row.slug === "string" && row.slug.trim())
+        categories.add(row.slug.trim());
+    }
+    for (const row of providersResult.data ?? []) {
       if (row.locality?.trim()) localities.add(row.locality.trim());
     }
     return {
@@ -99,7 +155,9 @@ export async function getPublicProviderBySlug(
       .maybeSingle();
 
     if (error) return { status: "error" };
-    return data ? { status: "found", provider: data } : { status: "not_found" };
+    if (!data) return { status: "not_found" };
+    const provider = await attachCanonicalTaxonomy(client, data);
+    return provider ? { status: "found", provider } : { status: "error" };
   } catch {
     return { status: "error" };
   }
@@ -120,7 +178,9 @@ export async function getPublicProviderById(
       .eq("status", "active")
       .maybeSingle();
     if (error) return { status: "error" };
-    return data ? { status: "found", provider: data } : { status: "not_found" };
+    if (!data) return { status: "not_found" };
+    const provider = await attachCanonicalTaxonomy(client, data);
+    return provider ? { status: "found", provider } : { status: "error" };
   } catch {
     return { status: "error" };
   }

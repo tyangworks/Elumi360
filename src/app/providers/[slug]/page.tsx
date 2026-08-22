@@ -150,7 +150,9 @@ export default async function ProviderDetailPage({
                     </p>
                   </section>
                 ) : null}
-                {provider.service_area ||
+                {(provider.canonical_provider_types?.length ?? 0) > 0 ||
+                (provider.canonical_activity_categories?.length ?? 0) > 0 ||
+                provider.service_area ||
                 provider.activity_types?.length ||
                 provider.audience_age_min !== null ||
                 provider.audience_age_max !== null ? (
@@ -170,6 +172,31 @@ export default async function ProviderDetailPage({
                           {messages.providerServiceArea}:{" "}
                         </strong>
                         {provider.service_area}
+                      </p>
+                    ) : null}
+                    {(provider.canonical_provider_types?.length ?? 0) > 0 ? (
+                      <p className="text-muted text-sm">
+                        <strong className="text-foreground">
+                          {messages.providerType}:{" "}
+                        </strong>
+                        {provider.canonical_provider_types
+                          ?.map((item) =>
+                            locale === "zh" ? item.name_zh : item.name_en,
+                          )
+                          .join(", ")}
+                      </p>
+                    ) : null}
+                    {(provider.canonical_activity_categories?.length ?? 0) >
+                    0 ? (
+                      <p className="text-muted text-sm">
+                        <strong className="text-foreground">
+                          {messages.providerActivityCategory}:{" "}
+                        </strong>
+                        {provider.canonical_activity_categories
+                          ?.map((item) =>
+                            locale === "zh" ? item.name_zh : item.name_en,
+                          )
+                          .join(", ")}
                       </p>
                     ) : null}
                     {provider.activity_types?.length ? (

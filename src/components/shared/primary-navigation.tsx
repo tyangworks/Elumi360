@@ -9,6 +9,7 @@ import type { Messages } from "@/lib/i18n/messages";
 const publicLinks = [
   { href: "/", key: "home" as const },
   { href: "/providers", key: "providers" as const },
+  { href: "/categories", key: "browseByCategory" as const },
 ];
 
 export function PrimaryNavigation({
@@ -33,6 +34,7 @@ export function PrimaryNavigation({
     ...(authenticated && isAdmin
       ? [
           { href: "/admin", key: "adminProviders" as const },
+          { href: "/admin/taxonomy", key: "adminTaxonomy" as const },
           { href: "/admin/imports", key: "adminImportWorkbench" as const },
           { href: "/admin/audit", key: "adminAuditTitle" as const },
         ]

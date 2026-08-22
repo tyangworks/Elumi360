@@ -2,6 +2,26 @@ import type { Database } from "@/types/database.types";
 
 export type Provider = Database["public"]["Tables"]["providers"]["Row"];
 
+export type CanonicalProviderType = Readonly<{
+  id: string;
+  slug: string;
+  name_en: string;
+  name_zh: string;
+}>;
+
+export type CanonicalActivityCategory = Readonly<{
+  id: string;
+  slug: string;
+  name_en: string;
+  name_zh: string;
+}>;
+
+export type PublicProvider = Provider &
+  Readonly<{
+    canonical_provider_types: readonly CanonicalProviderType[];
+    canonical_activity_categories: readonly CanonicalActivityCategory[];
+  }>;
+
 export const PROVIDER_DIRECTORY_PAGE_SIZE = 12;
 export const PROVIDER_DIRECTORY_MAX_PAGE = 1000;
 export const PROVIDER_DIRECTORY_MAX_QUERY_LENGTH = 80;
@@ -27,7 +47,7 @@ export type ProviderFilterOptions = Readonly<{
 }>;
 
 export type PublicProviderDetailResult =
-  | Readonly<{ status: "found"; provider: Provider }>
+  | Readonly<{ status: "found"; provider: PublicProvider }>
   | Readonly<{ status: "not_found" }>
   | Readonly<{ status: "error" }>;
 

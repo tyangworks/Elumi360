@@ -70,7 +70,7 @@ describe("public provider directory read", () => {
   });
 
   it("derives sorted distinct canonical filter options from active providers", async () => {
-    filterEq.mockResolvedValue({
+    filterEq.mockResolvedValueOnce({
       data: [
         { category: "Care", locality: "Toronto" },
         { category: "Care", locality: "Ottawa" },
@@ -78,14 +78,19 @@ describe("public provider directory read", () => {
       ],
       error: null,
     });
+    filterEq.mockResolvedValueOnce({
+      data: [{ slug: "care" }],
+      error: null,
+    });
     const { getPublicProviderFilterOptions } = await import("../server");
     await expect(getPublicProviderFilterOptions()).resolves.toEqual({
-      categories: ["Care"],
+      categories: ["care"],
       localities: ["Ottawa", "Toronto"],
       error: false,
     });
     expect(from).toHaveBeenCalledWith("providers");
     expect(filterSelect).toHaveBeenCalledWith("category,locality");
+    expect(filterSelect).toHaveBeenCalledWith("slug");
     expect(filterEq).toHaveBeenCalledWith("status", "active");
   });
 });

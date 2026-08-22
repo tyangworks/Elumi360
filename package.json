@@ -34,6 +34,8 @@
     "test:provider-imports:rls": "node scripts/test-provider-imports-rls.mjs",
     "test:provider-claims:rls": "node scripts/test-provider-claims-rls.mjs",
     "test:admin-operations:rls": "node scripts/test-admin-operations-rls.mjs",
+    "test:taxonomy:rls": "node scripts/test-taxonomy-rls.mjs",
+    "test:taxonomy:concurrency": "node scripts/test-taxonomy-concurrency.mjs",
     "test:e2e:profiles": "playwright test --config=playwright.profiles.config.ts"
   },
   "dependencies": {

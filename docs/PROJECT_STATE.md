@@ -93,7 +93,11 @@ configuration remains UNVERIFIED. Public Alpha readiness now keeps Google
 OAuth disabled unless explicitly enabled through the typed server environment
 boundary, while preserving email/password Auth, safe redirects, Provider-only
 scope, and the existing security and authorization boundaries. Authorized wave
-complete; TASK-027 was not started.
+complete; TASK-027 was not started. The next authorized planning wave is
+TASK-027 through TASK-031; specifications are prepared under
+`specs/phase-00/`. The dependency chain is TASK-027 → TASK-028 → TASK-029 →
+TASK-030 → TASK-031. The controller must stop before TASK-032. TASK-027
+remains NOT IMPLEMENTED.
 
 ## Technical baseline
 
@@ -293,8 +297,8 @@ TASK-016 Provider Catalog & Ingestion Foundation; TASK-017 Provider Search &
 Discovery; TASK-018 Public Experience & Bilingual UX (LOCAL DEMO-SAFE);
 TASK-019 Authentication, Claim & Admin Experience (FULL-FUNNEL DEMO); and
 TASK-020 Public Alpha Release Candidate (PUBLIC ALPHA RELEASE CANDIDATE).
-TASK-021 is complete and closed. TASK-022 and TASK-023 are complete and closed.
-The next authorized task is TASK-024; the controller remains limited to
-TASK-022 through TASK-026 and stops before TASK-027. The historical TASK-021 implementation,
-specification, completion commit, and tag remain authoritative and must not be
-reopened.
+TASK-021 is complete and closed. TASK-022 through TASK-026 are complete and
+closed. The historical TASK-021 implementation, specification, completion
+commit, and tag remain authoritative and must not be reopened. The next
+authorized planning wave is TASK-027 through TASK-031 and stops before
+TASK-032.

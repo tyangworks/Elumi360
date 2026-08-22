@@ -1,0 +1,29 @@
+import { expect, test } from "@playwright/test";
+
+test("public category browse is truthful and bilingual on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  const response = await page.goto("/categories");
+  expect(response?.ok()).toBeTruthy();
+  await expect(
+    page.getByRole("heading", { name: "Browse by category" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: /Arts/ })).toHaveAttribute(
+    "href",
+    "/categories/arts",
+  );
+  await page.goto("/categories/arts");
+  await expect(page.getByText("Maple Arts Studio")).toBeVisible();
+  await page.goto("/categories");
+  await page.locator("#language-locale").selectOption("zh");
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh");
+  await expect(page.getByRole("heading", { name: "按分类浏览" })).toBeVisible();
+});
+
+test("anonymous taxonomy administration keeps its safe auth boundary", async ({
+  page,
+}) => {
+  await page.goto("/admin/taxonomy");
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fadmin%2Ftaxonomy$/);
+});
