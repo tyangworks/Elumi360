@@ -25,6 +25,7 @@ Repository root: `C:\Elumi360`
 - TASK-022 Provider Profile & Catalog Completeness — `aeb3844`, `task-022-complete`
 - TASK-023 Admin Console & Provider Management — `a0c988d`, `task-023-complete`
 - TASK-024 Provider Import / Export Workbench & Data Quality — `6570b16`, `task-024-complete`
+- TASK-025 Provider Governance, Audit & Operational Safety — `6802f56`, `task-025-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -70,6 +71,17 @@ preview-first import, explicit partial-failure and retry outcomes, authoritative
 idempotency, safe source provenance, operational CSV export, and data-quality
 views without exposing private Auth, claimant, raw-payload, or secret data.
 Next task: TASK-025.
+
+TASK-025 is COMPLETE. Implementation commit: `6802f56`; tag:
+`task-025-complete`. Independent Reviewer: APPROVE. Validation:
+REPOSITORY-VERIFIED targeted Vitest coverage, TypeScript typecheck, and diff
+validation; HOST-VERIFIED evidence remains required for migration reset,
+database lint, generated types, RLS regressions, and authenticated admin E2E.
+The Provider-level governance layer now records redacted, server-attributed
+admin/provider/import/export/claim events with append-oriented storage,
+least-privilege access, searchable bilingual audit history, and localized
+recovery guidance. No Auth users, claimant evidence, raw payloads, secrets, or
+later product domains are exposed. Next task: TASK-026.
 
 ## Technical baseline
 
