@@ -24,6 +24,7 @@ Repository root: `C:\Elumi360`
 - TASK-020 Public Alpha Release Candidate — `2d68d4d`, `task-020-complete`
 - TASK-022 Provider Profile & Catalog Completeness — `aeb3844`, `task-022-complete`
 - TASK-023 Admin Console & Provider Management — `a0c988d`, `task-023-complete`
+- TASK-024 Provider Import / Export Workbench & Data Quality — `6570b16`, `task-024-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -59,6 +60,16 @@ filter/sort/pagination, create/edit, safe lifecycle confirmation, optimistic
 concurrency, and preserved claims/operations workflows. Admin authorization is
 database-owned and server-derived; no private Auth, claim, membership, or raw
 import data is exposed. Next task: TASK-024.
+TASK-024 is COMPLETE. Implementation commit: `6570b16`; tag: `task-024-complete`.
+Independent Reviewer: APPROVE, including the authorized manual hotfix review.
+Validation: REPOSITORY-VERIFIED targeted import/workbench tests and TypeScript
+typecheck; HOST-VERIFIED developer evidence for migration reset, database lint,
+generated types, Provider-import/Admin-operations RLS, and authenticated admin
+E2E. The Provider-level import/export workbench now provides bounded UTF-8
+preview-first import, explicit partial-failure and retry outcomes, authoritative
+idempotency, safe source provenance, operational CSV export, and data-quality
+views without exposing private Auth, claimant, raw-payload, or secret data.
+Next task: TASK-025.
 
 ## Technical baseline
 
