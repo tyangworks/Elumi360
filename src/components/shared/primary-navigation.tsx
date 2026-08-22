@@ -31,7 +31,10 @@ export function PrimaryNavigation({
           { href: "/sign-up", key: "createAccount" as const },
         ]),
     ...(authenticated && isAdmin
-      ? [{ href: "/admin", key: "adminProviders" as const }]
+      ? [
+          { href: "/admin", key: "adminProviders" as const },
+          { href: "/admin/imports", key: "adminImportWorkbench" as const },
+        ]
       : []),
   ];
 

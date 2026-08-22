@@ -1,0 +1,82 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const requireRole = vi.fn();
+const ingest = vi.fn();
+const getAdminOperations = vi.fn(async () => ({
+  imports: [],
+  claims: [],
+  error: false,
+}));
+
+vi.mock("@/modules/authorization/server/require-current-platform-role", () => ({
+  requireCurrentPlatformRole: requireRole,
+}));
+vi.mock("@/modules/providers/import/server", () => ({
+  ingestProviderImportRecord: ingest,
+}));
+vi.mock("@/modules/admin/operations/server", () => ({
+  getAdminOperations,
+}));
+
+describe("admin Provider CSV partial commit", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    ingest
+      .mockResolvedValueOnce({
+        outcome: "inserted",
+        status: "pending",
+        validationErrors: [],
+      })
+      .mockResolvedValueOnce({
+        outcome: "existing",
+        status: "pending",
+        validationErrors: [],
+      });
+  });
+
+  it("commits valid rows while classifying duplicate and invalid rows", async () => {
+    const { commitProviderCsv } = await import("../actions");
+    const result = await commitProviderCsv(
+      "source_record_id,name,slug\nvalid-1,Valid Provider,valid-provider\nvalid-1,Valid Provider,valid-provider\ninvalid-1,,",
+      "crawler",
+      "run-1",
+    );
+    expect(result).toMatchObject({
+      committed: 1,
+      duplicate: 1,
+      skipped: 1,
+      failed: 0,
+    });
+    expect(result.outcomes.slice(0, 2)).toEqual([
+      { rowNumber: 2, status: "pending", errors: [] },
+      { rowNumber: 3, status: "pending", errors: [] },
+    ]);
+    expect(result.outcomes[2]).toMatchObject({
+      rowNumber: 4,
+      status: "invalid",
+      errors: expect.arrayContaining(["invalid_name", "invalid_slug"]),
+    });
+    expect(ingest).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not ingest any rows from an oversized file", async () => {
+    const { IMPORT_MAX_ROWS } = await import("../csv");
+    const { commitProviderCsv } = await import("../actions");
+    const csv = [
+      "source_record_id,name,slug",
+      ...Array.from(
+        { length: IMPORT_MAX_ROWS + 1 },
+        (_, index) => `row-${index},Provider ${index},provider-${index}`,
+      ),
+    ].join("\n");
+    const result = await commitProviderCsv(csv, "crawler", "oversized-run");
+    expect(result).toMatchObject({
+      committed: 0,
+      duplicate: 0,
+      skipped: 0,
+      failed: 0,
+    });
+    expect(result.preview.fatalErrors).toEqual(["too_many_rows"]);
+    expect(ingest).not.toHaveBeenCalled();
+  });
+});

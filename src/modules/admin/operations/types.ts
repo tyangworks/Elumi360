@@ -8,7 +8,8 @@ type AdminImportRpcRow =
   Database["public"]["Functions"]["get_admin_import_records"]["Returns"][number];
 
 export type AdminImportReview = Readonly<
-  AdminImportRpcRow & {
+  Omit<AdminImportRpcRow, "validation_errors"> & {
+    validation_errors?: AdminImportRpcRow["validation_errors"];
     provider: Pick<Provider, "id" | "slug" | "name" | "status"> | null;
   }
 >;

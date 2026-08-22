@@ -118,7 +118,7 @@ async function main() {
   );
 
   const invoke = (target, sourceRecordId, name, rawPayload = { name }) =>
-    target.rpc("ingest_provider_import_record", {
+    target.rpc("ingest_provider_import_record_result", {
       p_source_key: "local-crawler",
       p_source_run_id: `run-${suffix}`,
       p_source_record_id: sourceRecordId,
@@ -147,18 +147,31 @@ async function main() {
     });
   const first = await invoke(admin, "source-1", "North Star Centre");
   assert(
-    !first.error && typeof first.data === "string",
+    !first.error && first.data?.outcome === "inserted",
     "Admin import failed.",
   );
   const repeat = await invoke(admin, "source-1", "North Star Centre");
   assert(
-    !repeat.error && repeat.data === first.data,
+    !repeat.error && repeat.data?.outcome === "existing",
     "Repeated source record was not idempotent.",
   );
   const duplicate = await invoke(admin, "source-2", "North Star Centre");
   assert(
-    !duplicate.error && typeof duplicate.data === "string",
+    !duplicate.error && duplicate.data?.status === "duplicate",
     "Duplicate import failed.",
+  );
+  const mixedValid = await invoke(
+    admin,
+    "mixed-valid",
+    `Mixed Valid Provider ${suffix}`,
+  );
+  const mixedInvalid = await invoke(admin, "mixed-invalid", "");
+  assert(
+    !mixedValid.error &&
+      mixedValid.data?.status === "pending" &&
+      !mixedInvalid.error &&
+      mixedInvalid.data?.status === "invalid",
+    "Mixed valid/invalid import outcomes were not classified independently.",
   );
   const concurrent = await Promise.all([
     invoke(admin, "concurrent-source", "Concurrent Provider"),
@@ -166,16 +179,18 @@ async function main() {
   ]);
   assert(
     concurrent.every(
-      (result) => !result.error && typeof result.data === "string",
-    ) && concurrent[0].data === concurrent[1].data,
+      (result) =>
+        !result.error &&
+        ["inserted", "existing"].includes(result.data?.outcome),
+    ) && new Set(concurrent.map((result) => result.data?.outcome)).size === 2,
     "Concurrent replay was not idempotent.",
   );
   const invalid = await invoke(admin, "source-3", "", []);
   assert(
-    !invalid.error && typeof invalid.data === "string",
+    !invalid.error && invalid.data?.status === "invalid",
     "Invalid import was not retained.",
   );
-  const malformed = await admin.rpc("ingest_provider_import_record", {
+  const malformed = await admin.rpc("ingest_provider_import_record_result", {
     p_source_key: "x".repeat(121),
     p_source_run_id: "y".repeat(201),
     p_source_record_id: "z".repeat(201),
@@ -191,8 +206,17 @@ async function main() {
     p_validation_errors: {},
   });
   assert(
-    !malformed.error && typeof malformed.data === "string",
+    !malformed.error && malformed.data?.status === "invalid",
     "Malformed import was not retained as invalid.",
+  );
+  const sourceRecords = await admin.rpc("get_admin_import_records");
+  const sourceUrl = (sourceRecords.data ?? []).find(
+    (record) => record.id === first.data?.record_id,
+  );
+  assert(
+    !sourceRecords.error &&
+      sourceUrl?.source_url === "https://source.example/provider",
+    "Imported source URL provenance was not retained.",
   );
 
   const nonAdminResult = await invoke(
@@ -220,7 +244,7 @@ async function main() {
   const directMutation = await admin
     .from("provider_import_records")
     .delete()
-    .eq("id", first.data);
+    .eq("id", first.data?.record_id);
   assert(
     !publicImported.error && publicImported.data?.length === 0,
     "Imported Provider became public before review.",
@@ -231,7 +255,7 @@ async function main() {
   );
 
   await runLocalSql(
-    `do $$ declare pending_count integer; duplicate_count integer; invalid_count integer; provider_count integer; provider_status text; linked_duplicate uuid; invalid_without_provider integer; begin select count(*) into pending_count from public.provider_import_records where status = 'pending'; select count(*) into duplicate_count from public.provider_import_records where status = 'duplicate'; select count(*) into invalid_count from public.provider_import_records where status = 'invalid'; select count(*) into invalid_without_provider from public.provider_import_records where status = 'invalid' and provider_id is null; select count(*) into provider_count from public.providers where slug = 'north-star-centre'; select status into provider_status from public.providers where slug = 'north-star-centre'; select provider_id into linked_duplicate from public.provider_import_records where source_record_id = 'source-2'; if pending_count <> 3 or duplicate_count <> 1 or invalid_count < 2 or invalid_without_provider <> invalid_count or provider_count <> 1 or provider_status <> 'inactive' or linked_duplicate is null then raise exception 'import state assertions failed'; end if; end $$;`,
+    `do $$ declare pending_count integer; duplicate_count integer; invalid_count integer; provider_count integer; provider_status text; linked_duplicate uuid; invalid_without_provider integer; begin select count(*) into pending_count from public.provider_import_records where status = 'pending'; select count(*) into duplicate_count from public.provider_import_records where status = 'duplicate'; select count(*) into invalid_count from public.provider_import_records where status = 'invalid'; select count(*) into invalid_without_provider from public.provider_import_records where status = 'invalid' and provider_id is null; select count(*) into provider_count from public.providers where slug = 'north-star-centre'; select status into provider_status from public.providers where slug = 'north-star-centre'; select provider_id into linked_duplicate from public.provider_import_records where source_record_id = 'source-2'; if pending_count <> 4 or duplicate_count <> 1 or invalid_count < 3 or invalid_without_provider <> invalid_count or provider_count <> 1 or provider_status <> 'inactive' or linked_duplicate is null then raise exception 'import state assertions failed'; end if; end $$;`,
   );
   console.log("Provider import RLS integration passed.");
 }

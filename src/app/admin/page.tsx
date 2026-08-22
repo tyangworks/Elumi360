@@ -54,6 +54,12 @@ export default async function AdminPage({
           >
             {messages.adminProviderNew}
           </Link>
+          <Link
+            className="underline"
+            href={`/api/admin/providers/export?q=${encodeURIComponent(params.q ?? "")}&status=${encodeURIComponent(params.status ?? "")}`}
+          >
+            {messages.adminProviderExport}
+          </Link>
         </header>
         <form
           className="border-border bg-surface grid gap-3 rounded-xl border p-4 sm:grid-cols-[1fr_auto_auto]"

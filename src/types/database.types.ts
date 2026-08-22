@@ -533,7 +533,9 @@ export type Database = {
           source_key: string;
           source_record_id: string;
           source_run_id: string;
+          source_url: string;
           status: Database["public"]["Enums"]["provider_import_record_status"];
+          validation_errors: Json;
         }[];
       };
       get_published_provider_slug: {
@@ -576,6 +578,39 @@ export type Database = {
           p_website_url: string;
         };
         Returns: string;
+      };
+      ingest_provider_import_record_result: {
+        Args: {
+          p_activity_types?: string[];
+          p_alternate_name?: string;
+          p_audience_age_max?: number;
+          p_audience_age_min?: number;
+          p_category: string;
+          p_category_zh?: string;
+          p_cover_image_url?: string;
+          p_dedupe_key: string;
+          p_description: string;
+          p_description_zh?: string;
+          p_locality: string;
+          p_logo_url?: string;
+          p_name_zh?: string;
+          p_normalized_name: string;
+          p_normalized_slug: string;
+          p_public_address?: string;
+          p_public_email?: string;
+          p_public_phone?: string;
+          p_raw_payload: Json;
+          p_region?: string;
+          p_service_area?: string;
+          p_social_links?: Json;
+          p_source_key: string;
+          p_source_record_id: string;
+          p_source_run_id: string;
+          p_source_url: string;
+          p_validation_errors: Json;
+          p_website_url: string;
+        };
+        Returns: Json;
       };
       publish_provider_import_record: {
         Args: { p_record_id: string };

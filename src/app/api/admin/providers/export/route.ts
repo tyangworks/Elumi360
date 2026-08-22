@@ -1,0 +1,119 @@
+import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { requireCurrentPlatformRole } from "@/modules/authorization/server/require-current-platform-role";
+import { csvCell } from "@/modules/admin/imports/csv";
+
+const columns = [
+  "id",
+  "source_record_id",
+  "source_url",
+  "source_key",
+  "source_run_id",
+  "slug",
+  "name",
+  "name_zh",
+  "alternate_name",
+  "description",
+  "description_zh",
+  "category",
+  "category_zh",
+  "locality",
+  "region",
+  "service_area",
+  "public_address",
+  "public_phone",
+  "public_email",
+  "website_url",
+  "activity_types",
+  "audience_age_min",
+  "audience_age_max",
+  "social_links",
+  "logo_url",
+  "cover_image_url",
+  "status",
+  "created_at",
+  "updated_at",
+] as const;
+const providerColumns = columns.filter(
+  (
+    column,
+  ): column is Exclude<
+    (typeof columns)[number],
+    "source_url" | "source_record_id" | "source_key" | "source_run_id"
+  > =>
+    !["source_url", "source_record_id", "source_key", "source_run_id"].includes(
+      column,
+    ),
+);
+export async function GET(request: Request) {
+  try {
+    await requireCurrentPlatformRole("admin");
+    const client = await createSupabaseServerClient();
+    const params = new URL(request.url).searchParams;
+    const query =
+      params
+        .get("q")
+        ?.replace(/[(),]/gu, " ")
+        .replace(/[%*_]/gu, " ")
+        .trim()
+        .slice(0, 80) ?? "";
+    const status = params.get("status");
+    let builder = client
+      .from("providers")
+      .select(providerColumns.join(","))
+      .order("name", { ascending: true })
+      .order("id", { ascending: true });
+    if (query)
+      builder = builder.or(`name.ilike.%${query}%,slug.ilike.%${query}%`);
+    if (status === "active" || status === "inactive")
+      builder = builder.eq("status", status);
+    const [result, importsResult] = await Promise.all([
+      builder,
+      client.rpc("get_admin_import_records"),
+    ]);
+    if (result.error || importsResult.error)
+      return NextResponse.json({ error: "export_failed" }, { status: 500 });
+    const lines = [columns.join(",")];
+    const providers = (result.data ?? []) as unknown as Array<
+      Record<string, unknown>
+    >;
+    const provenance = new Map<string, Record<string, unknown>>();
+    for (const record of importsResult.data ?? []) {
+      if (!record.provider_id) continue;
+      const existing = provenance.get(record.provider_id);
+      if (
+        !existing ||
+        (!existing.source_url && record.source_url) ||
+        (!existing.source_record_id && record.source_record_id)
+      ) {
+        provenance.set(record.provider_id, record);
+      }
+    }
+    for (const provider of providers)
+      lines.push(
+        columns
+          .map((column) =>
+            csvCell(
+              column === "source_record_id"
+                ? (provenance.get(String(provider.id))?.source_record_id ??
+                    provider.id)
+                : Array.isArray(provider[column])
+                  ? provider[column].join("|")
+                  : (provider[column] ??
+                    provenance.get(String(provider.id))?.[column] ??
+                    ""),
+            ),
+          )
+          .join(","),
+      );
+    return new NextResponse(`\uFEFF${lines.join("\r\n")}\r\n`, {
+      headers: {
+        "content-type": "text/csv; charset=utf-8",
+        "content-disposition": 'attachment; filename="elumi360-providers.csv"',
+        "cache-control": "no-store",
+      },
+    });
+  } catch {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+}

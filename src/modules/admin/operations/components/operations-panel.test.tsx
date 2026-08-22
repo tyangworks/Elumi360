@@ -44,6 +44,7 @@ describe("OperationsPanel", () => {
             normalized_name: "North Star",
             status: "pending",
             provider_id: "223e4567-e89b-12d3-a456-426614174000",
+            source_url: "",
             created_at: "2026-08-20T00:00:00Z",
             provider: null,
           },

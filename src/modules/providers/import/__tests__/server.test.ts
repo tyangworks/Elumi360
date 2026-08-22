@@ -18,7 +18,15 @@ describe("Provider import server boundary", () => {
   });
 
   it("requires admin authorization and maps normalized input to RPC", async () => {
-    rpc.mockResolvedValue({ data: "record-1", error: null });
+    rpc.mockResolvedValue({
+      data: {
+        record_id: "record-1",
+        outcome: "inserted",
+        status: "pending",
+        validation_errors: [],
+      },
+      error: null,
+    });
     const { ingestProviderImportRecord } = await import("../server");
     await expect(
       ingestProviderImportRecord({
@@ -26,10 +34,10 @@ describe("Provider import server boundary", () => {
         sourceRunId: "run-1",
         record: { sourceRecordId: "source-1", name: "North Star Centre" },
       }),
-    ).resolves.toMatchObject({ recordId: "record-1" });
+    ).resolves.toMatchObject({ recordId: "record-1", outcome: "inserted" });
     expect(requireRole).toHaveBeenCalledWith("admin");
     expect(rpc).toHaveBeenCalledWith(
-      "ingest_provider_import_record",
+      "ingest_provider_import_record_result",
       expect.objectContaining({
         p_source_key: "crawler",
         p_normalized_slug: "north-star-centre",

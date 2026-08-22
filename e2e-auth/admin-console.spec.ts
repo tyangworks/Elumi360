@@ -60,6 +60,46 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   await expect(page.getByRole("heading", { name: "管理员操作" })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("main")).toBeVisible();
+  await page.locator("#language-locale").selectOption("en");
+  await page.goto("/admin/imports");
+  await page
+    .getByLabel(/CSV preview|CSV 预览/)
+    .fill(
+      "source_record_id,source_url,name,slug\nworkbench-1,https://source.example/workbench,Workbench Provider,workbench-provider",
+    );
+  await page.getByRole("button", { name: /Preview import|预览导入/ }).click();
+  await expect(page.getByText(/1 rows/)).toBeVisible();
+  await page.getByLabel(/Source run ID|来源运行 ID/).fill(`run-${Date.now()}`);
+  await page
+    .getByRole("button", { name: /Commit valid rows|提交有效行/ })
+    .click();
+  await expect(page.getByRole("status")).toContainText(
+    /1 committed|已提交 1|重复 1/,
+  );
+  const mixedRunId = `run-mixed-${Date.now()}`;
+  await page
+    .getByLabel(/CSV preview|CSV 预览/)
+    .fill(
+      "source_record_id,name,slug\nworkbench-1,Workbench Provider,workbench-provider\nmixed-valid,Mixed Valid,mixed-valid\nmixed-invalid,,",
+    );
+  await page.getByRole("button", { name: /Preview import|预览导入/ }).click();
+  await page.getByLabel(/Source run ID|来源运行 ID/).fill(mixedRunId);
+  await page
+    .getByRole("button", { name: /Commit valid rows|提交有效行/ })
+    .click();
+  await expect(page.getByRole("status")).toContainText(/1 committed|已提交 1/);
+  await expect(page.getByRole("status")).toContainText(/1 duplicate|重复 1/);
+
+  const exportResponse = await page.request.get(
+    `/api/admin/providers/export?q=${encodeURIComponent("workbench-provider")}`,
+  );
+  expect(exportResponse.ok()).toBe(true);
+  const exportCsv = await exportResponse.text();
+  expect(exportCsv).toContain(
+    "id,source_record_id,source_url,source_key,source_run_id",
+  );
+  expect(exportCsv).toContain("status,created_at,updated_at");
+  expect(exportCsv).toContain("https://source.example/workbench");
 });
 
 test("signed-in non-admin is denied the admin console", async ({ page }) => {

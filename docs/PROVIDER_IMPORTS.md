@@ -28,3 +28,32 @@ until the authorized publication workflow changes their status.
 Raw payloads and import tables have no client table grants or public RLS
 policies. Publication, claim, directory, and admin review workflows are owned
 by later Public Alpha tasks.
+
+## Admin workbench
+
+TASK-024 exposes the existing ingestion boundary through `/admin/imports` for
+platform admins. The workbench accepts bounded UTF-8 CSV text (maximum 1 MB
+and 1,000 data rows), previews parsed
+and normalized rows, reports malformed/unknown/duplicate rows, and requires a
+source run ID before committing valid rows. Preview is read-only; fatal file
+errors, including an oversized row count, stop the commit before ingestion;
+the limit is shown with split-and-retry guidance. Row-level invalid and duplicate findings remain
+eligible for partial commit. Each eligible row calls the existing idempotent
+ingestion function and reports authoritative per-row outcomes without exposing
+raw payloads.
+
+Platform admins can export the explicit public Provider catalog projection from
+the Admin catalog page. The export is UTF-8 CSV, deterministically ordered, and
+does not include Auth users, private claim evidence, raw import payloads,
+secrets, or unrelated PII.
+
+The export uses the same stable header vocabulary as the importer and includes
+the operational fields needed for faithful administration: `id`, `status`,
+`created_at`, `updated_at`, `source_key`, and `source_run_id`. Its
+`source_record_id` is the canonical Provider ID when no source record is
+available, and `source_url` is preserved from the private provenance record.
+The importer accepts these operational fields for round-trip compatibility
+while mutation remains controlled by the existing normalized Provider
+contract; source/run authorization remains explicit workbench input and never
+comes from the CSV. Private Auth, claim, raw-payload, secret, and unrelated PII
+fields remain excluded.

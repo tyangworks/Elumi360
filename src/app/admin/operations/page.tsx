@@ -8,6 +8,7 @@ import { getAdminOperations } from "@/modules/admin/operations/server";
 import { OperationsPanel } from "@/modules/admin/operations/components/operations-panel";
 import { AppShell } from "@/components/shared/app-shell";
 import { ErrorState } from "@/components/shared/status";
+import Link from "next/link";
 
 export default async function AdminOperationsPage() {
   const claims = await getVerifiedAuthClaims();
@@ -40,6 +41,9 @@ export default async function AdminOperationsPage() {
             {messages.adminOperationsDescription}
           </p>
           <p className="text-muted text-sm">{messages.adminQueueSummary}</p>
+          <Link className="underline" href="/admin/imports">
+            {messages.adminImportWorkbench}
+          </Link>
         </header>
         {result.error ? (
           <ErrorState
