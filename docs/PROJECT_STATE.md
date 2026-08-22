@@ -26,6 +26,7 @@ Repository root: `C:\Elumi360`
 - TASK-023 Admin Console & Provider Management — `a0c988d`, `task-023-complete`
 - TASK-024 Provider Import / Export Workbench & Data Quality — `6570b16`, `task-024-complete`
 - TASK-025 Provider Governance, Audit & Operational Safety — `6802f56`, `task-025-complete`
+- TASK-026 Public Alpha Product & Operations Hardening — `f0e75a8`, `task-026-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -82,6 +83,17 @@ admin/provider/import/export/claim events with append-oriented storage,
 least-privilege access, searchable bilingual audit history, and localized
 recovery guidance. No Auth users, claimant evidence, raw payloads, secrets, or
 later product domains are exposed. Next task: TASK-026.
+
+TASK-026 is COMPLETE. Implementation commit: `f0e75a8`; tag:
+`task-026-complete`. Independent Reviewer: APPROVE. Validation:
+REPOSITORY-VERIFIED targeted environment/auth tests, TypeScript typecheck,
+lint, and diff validation; HOST-VERIFIED evidence remains required for the
+authoritative Windows migration, RLS, and authenticated E2E gates; hosted OAuth
+configuration remains UNVERIFIED. Public Alpha readiness now keeps Google
+OAuth disabled unless explicitly enabled through the typed server environment
+boundary, while preserving email/password Auth, safe redirects, Provider-only
+scope, and the existing security and authorization boundaries. Authorized wave
+complete; TASK-027 was not started.
 
 ## Technical baseline
 
