@@ -7,6 +7,7 @@ const rawEnvironment: RawEnvironment = {
   ELUMI_ENV: process.env.ELUMI_ENV,
   APP_BASE_URL: process.env.APP_BASE_URL,
   LOG_LEVEL: process.env.LOG_LEVEL,
+  GOOGLE_OAUTH_ENABLED: process.env.GOOGLE_OAUTH_ENABLED,
   NODE_ENV: process.env.NODE_ENV,
   PORT: process.env.PORT,
   VERCEL_ENV: process.env.VERCEL_ENV,

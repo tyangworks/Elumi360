@@ -168,7 +168,7 @@ test("foundation routes preserve shell and keyboard navigation", async ({
   await page.goto("/sign-in");
   await expect(
     page.getByRole("button", { name: "Continue with Google" }),
-  ).toBeVisible();
+  ).toHaveCount(0);
   await page.getByRole("link", { name: "Forgot your password?" }).click();
   await expect(page).toHaveURL("/auth/recovery");
   await expect(

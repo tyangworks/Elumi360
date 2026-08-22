@@ -19,9 +19,11 @@ import {
 export function SignInForm({
   next,
   messages = getMessages("en"),
+  googleOAuthEnabled = false,
 }: {
   next?: string;
   messages?: Messages;
+  googleOAuthEnabled?: boolean;
 }) {
   const router = useRouter();
   const [state, setState] = useState(idleAuthState);
@@ -52,14 +54,16 @@ export function SignInForm({
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <div>
-        <button
-          type="button"
-          className="border-border mb-4 min-h-10 w-full rounded-md border px-4 py-2 font-medium"
-          onClick={handleGoogleSignIn}
-          disabled={pending}
-        >
-          {messages.googleSignIn}
-        </button>
+        {googleOAuthEnabled ? (
+          <button
+            type="button"
+            className="border-border mb-4 min-h-10 w-full rounded-md border px-4 py-2 font-medium"
+            onClick={handleGoogleSignIn}
+            disabled={pending}
+          >
+            {messages.googleSignIn}
+          </button>
+        ) : null}
         {state.fieldErrors?.email?.[0] ? (
           <p className="text-sm text-red-700" role="alert">
             {localizeMessage(state.fieldErrors.email[0], messages)}

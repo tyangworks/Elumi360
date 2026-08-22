@@ -122,14 +122,21 @@ export function resolveLogLevel(input: RawEnvironment): LogLevel {
   return parsed.LOG_LEVEL ?? "info";
 }
 
+export function resolveGoogleOAuthEnabled(input: RawEnvironment): boolean {
+  const parsed = parseInput(input);
+  return parsed.GOOGLE_OAUTH_ENABLED === "true";
+}
+
 export function resolveEnvironmentConfig(input: RawEnvironment): Readonly<{
   environment: ElumiEnvironment;
   baseUrl: URL;
   logLevel: LogLevel;
+  googleOAuthEnabled: boolean;
 }> {
   return Object.freeze({
     environment: resolveEnvironment(input),
     baseUrl: resolveBaseUrl(input),
     logLevel: resolveLogLevel(input),
+    googleOAuthEnabled: resolveGoogleOAuthEnabled(input),
   });
 }

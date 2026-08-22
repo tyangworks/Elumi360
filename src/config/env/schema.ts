@@ -22,6 +22,7 @@ export const rawServerEnvSchema = z.object({
   ELUMI_ENV: z.enum(elumiEnvironments).optional(),
   APP_BASE_URL: httpUrlSchema.optional(),
   LOG_LEVEL: z.enum(logLevels).optional(),
+  GOOGLE_OAUTH_ENABLED: z.enum(["true", "false"]).optional(),
   NODE_ENV: z.string().optional(),
   PORT: z.string().optional(),
   VERCEL_ENV: z.string().optional(),

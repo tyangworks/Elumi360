@@ -1,6 +1,7 @@
 import { AuthShell } from "@/modules/auth/components/auth-shell";
 import { SignInForm } from "@/modules/auth/components/sign-in-form";
 import { getRequestMessages } from "@/lib/i18n/server";
+import { serverEnv } from "@/config/env/server";
 
 export default async function SignInPage({
   searchParams,
@@ -11,7 +12,11 @@ export default async function SignInPage({
   const { locale, messages } = await getRequestMessages();
   return (
     <AuthShell title={messages.signIn} locale={locale} messages={messages}>
-      <SignInForm next={params.next} messages={messages} />
+      <SignInForm
+        next={params.next}
+        messages={messages}
+        googleOAuthEnabled={serverEnv.googleOAuthEnabled}
+      />
     </AuthShell>
   );
 }

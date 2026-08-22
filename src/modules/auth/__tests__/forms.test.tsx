@@ -41,6 +41,14 @@ describe("auth form semantics", () => {
     expect(passwordInput).toHaveAttribute("autocomplete", "current-password");
   });
 
+  it("does not render an unavailable Google OAuth control", async () => {
+    const { SignInForm } = await import("../components/sign-in-form");
+    render(<SignInForm googleOAuthEnabled={false} />);
+    expect(
+      screen.queryByRole("button", { name: "Continue with Google" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("renders localized recovery validation feedback", async () => {
     const { requestPasswordRecovery } = await import("../actions");
     vi.mocked(requestPasswordRecovery).mockResolvedValue({

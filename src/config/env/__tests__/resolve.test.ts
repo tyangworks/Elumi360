@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   resolveBaseUrl,
   resolveEnvironment,
+  resolveEnvironmentConfig,
   resolveLogLevel,
+  resolveGoogleOAuthEnabled,
 } from "../resolve";
 
 describe("environment resolution", () => {
@@ -82,5 +84,20 @@ describe("environment resolution", () => {
     expect(() => resolveLogLevel({ LOG_LEVEL: "verbose" })).toThrow(
       /LOG_LEVEL/,
     );
+  });
+
+  it("keeps Google OAuth disabled unless explicitly enabled", () => {
+    expect(resolveGoogleOAuthEnabled({})).toBe(false);
+    expect(resolveGoogleOAuthEnabled({ GOOGLE_OAUTH_ENABLED: "true" })).toBe(
+      true,
+    );
+  });
+
+  it("includes Google OAuth readiness in the resolved server configuration", () => {
+    expect(resolveEnvironmentConfig({}).googleOAuthEnabled).toBe(false);
+    expect(
+      resolveEnvironmentConfig({ GOOGLE_OAUTH_ENABLED: "true" })
+        .googleOAuthEnabled,
+    ).toBe(true);
   });
 });

@@ -34,4 +34,13 @@ describe("environment schema", () => {
       EnvironmentConfigError,
     );
   });
+
+  it("accepts only explicit OAuth availability values", () => {
+    expect(parseRawEnvironment({ GOOGLE_OAUTH_ENABLED: "true" })).toMatchObject(
+      { GOOGLE_OAUTH_ENABLED: "true" },
+    );
+    expect(() => parseRawEnvironment({ GOOGLE_OAUTH_ENABLED: "yes" })).toThrow(
+      /GOOGLE_OAUTH_ENABLED/,
+    );
+  });
 });
