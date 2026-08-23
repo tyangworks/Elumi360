@@ -101,6 +101,19 @@ anonymous E2E evidence recorded in `docs/TASK-027_VALIDATION.md`. The next
 authorized task is TASK-028. The dependency chain remains TASK-028 → TASK-029
 → TASK-030 → TASK-031. The controller must stop before TASK-032.
 
+TASK-028 is COMPLETE. Implementation commit: `9ee1646`; tag:
+`task-028-complete`. Independent Reviewer: APPROVE. Validation:
+REPOSITORY-VERIFIED repository gates and HOST-VERIFIED migration reset,
+database lint, generated types, Provider portal/membership/claim/taxonomy RLS
+and concurrency suites, and focused credentialed Provider/Admin E2E recorded in
+`docs/TASK-028_VALIDATION.md`. Provider owners and staff now use relational,
+database-owned authorization for Provider creation, contextual claims,
+membership inspection, profile management, draft preview, and canonical
+taxonomy assignment. Verified Auth identity, active-only public reads, claim
+history, Admin approval, optimistic concurrency, localized pending/error
+states, and private membership/claim boundaries remain authoritative. The next
+authorized task is TASK-029. The controller must stop before TASK-032.
+
 ## Technical baseline
 
 Elumi360 is a modular monolith using Next.js 16 App Router, React, strict
