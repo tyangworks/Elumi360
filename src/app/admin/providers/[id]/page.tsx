@@ -17,6 +17,7 @@ import { AdminLocationList } from "@/modules/locations/components/admin-location
 import { getAdminPrograms } from "@/modules/programs/server";
 import { getAdminSessions } from "@/modules/sessions/server";
 import { getAdminOccurrences } from "@/modules/occurrences/server";
+import { getAdminInventory } from "@/modules/inventory/server";
 export default async function AdminProviderPage({
   params,
 }: {
@@ -37,6 +38,7 @@ export default async function AdminProviderPage({
   const programs = await getAdminPrograms(id);
   const sessions = await getAdminSessions(id);
   const occurrences = await getAdminOccurrences(id);
+  const inventory = await getAdminInventory(id);
   return (
     <AppShell authenticated isAdmin locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
@@ -77,6 +79,39 @@ export default async function AdminProviderPage({
                     {locale === "zh" ? program.title_zh : program.title_en}
                   </span>{" "}
                   · {program.status}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section
+          className="border-border bg-surface rounded-2xl border p-5"
+          aria-labelledby="admin-inventory-title"
+        >
+          <h2 id="admin-inventory-title" className="text-xl font-semibold">
+            {locale === "zh" ? "名额检查" : "Inventory inspection"}
+          </h2>
+          {inventory.error ? (
+            <p className="text-danger mt-3" role="alert">
+              {messages.adminOperationFailed}
+            </p>
+          ) : inventory.inventory.length === 0 ? (
+            <p className="text-muted mt-3">
+              {locale === "zh" ? "暂无名额数据。" : "No inventory records."}
+            </p>
+          ) : (
+            <ul className="mt-3 grid gap-2">
+              {inventory.inventory.map((item) => (
+                <li
+                  className="border-border rounded-md border p-3 text-sm"
+                  key={item.id}
+                >
+                  {locale === "zh" ? "总名额" : "Capacity"}: {item.capacity} ·{" "}
+                  {locale === "zh" ? "剩余" : "Remaining"}:{" "}
+                  {item.capacity -
+                    item.held_count -
+                    item.reserved_count -
+                    item.confirmed_count}
                 </li>
               ))}
             </ul>

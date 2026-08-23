@@ -17,6 +17,7 @@ import { getPublicLocations } from "@/modules/locations/server";
 import { getPublicPrograms } from "@/modules/programs/server";
 import { getPublicSessions } from "@/modules/sessions/server";
 import { getPublicOccurrences } from "@/modules/occurrences/server";
+import { getPublicOccurrenceInventory } from "@/modules/inventory/server";
 
 const socialLabels: Record<string, string> = {
   facebook: "Facebook",
@@ -83,6 +84,7 @@ export default async function ProviderDetailPage({
   const programs = await getPublicPrograms(provider.id);
   const sessions = await getPublicSessions(provider.id);
   const occurrences = await getPublicOccurrences(provider.id);
+  const publicInventory = await getPublicOccurrenceInventory(provider.id);
   const claims = await getVerifiedAuthClaims();
 
   return (
@@ -353,6 +355,47 @@ export default async function ProviderDetailPage({
                           </p>
                           <p className="text-muted mt-2 text-sm">
                             {occurrence.timezone}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+                <section
+                  className="mt-8 space-y-3"
+                  aria-labelledby="provider-inventory"
+                >
+                  <h2 id="provider-inventory" className="text-lg font-semibold">
+                    {locale === "zh" ? "可用量" : "Availability"}
+                  </h2>
+                  <p className="text-muted text-sm">
+                    {locale === "zh"
+                      ? "可用量仅来自真实保存的名额数据；不代表预订或报名。"
+                      : "Availability is derived only from persisted Inventory; this does not provide booking or registration."}
+                  </p>
+                  {publicInventory.error ? (
+                    <p className="text-danger text-sm" role="alert">
+                      {messages.pageLoadError}
+                    </p>
+                  ) : publicInventory.inventory.length === 0 ? (
+                    <p className="text-muted text-sm">
+                      {locale === "zh"
+                        ? "暂无可用量数据。"
+                        : "No availability data yet."}
+                    </p>
+                  ) : (
+                    <ul className="grid gap-3 sm:grid-cols-2">
+                      {publicInventory.inventory.map((item) => (
+                        <li
+                          className="border-border rounded-md border p-4"
+                          key={item.occurrence_id}
+                        >
+                          <p className="font-semibold">
+                            {new Date(item.starts_at).toLocaleString(locale)}
+                          </p>
+                          <p className="text-muted mt-2 text-sm">
+                            {locale === "zh" ? "剩余" : "Remaining"}:{" "}
+                            {item.remaining_capacity} / {item.capacity}
                           </p>
                         </li>
                       ))}

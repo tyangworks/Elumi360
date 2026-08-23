@@ -19,6 +19,8 @@ import { SessionManager } from "@/modules/sessions/components/session-manager";
 import { getProviderSessions } from "@/modules/sessions/server";
 import { OccurrenceManager } from "@/modules/occurrences/components/occurrence-manager";
 import { getProviderOccurrences } from "@/modules/occurrences/server";
+import { InventoryManager } from "@/modules/inventory/components/inventory-manager";
+import { getProviderInventory } from "@/modules/inventory/server";
 
 export default async function ProviderEditPage({
   params,
@@ -45,6 +47,10 @@ export default async function ProviderEditPage({
     sessions.sessions.map((session) => getProviderOccurrences(session.id)),
   );
   const occurrences = occurrenceResults.flatMap((result) => result.occurrences);
+  const inventoryResults = await Promise.all(
+    occurrences.map((occurrence) => getProviderInventory(occurrence.id)),
+  );
+  const inventory = inventoryResults.flatMap((result) => result.inventory);
   return (
     <AppShell authenticated locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
@@ -84,6 +90,14 @@ export default async function ProviderEditPage({
           error={
             sessions.error || occurrenceResults.some((result) => result.error)
           }
+        />
+        <InventoryManager
+          providerId={id}
+          occurrences={occurrences}
+          inventory={inventory}
+          locale={locale}
+          messages={messages}
+          error={inventoryResults.some((result) => result.error)}
         />
         {!taxonomy.error ? (
           <ProviderTaxonomyForm

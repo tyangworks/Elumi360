@@ -7,6 +7,7 @@ const getPublicLocations = vi.fn();
 const getPublicPrograms = vi.fn();
 const getPublicSessions = vi.fn();
 const getPublicOccurrences = vi.fn();
+const getPublicOccurrenceInventory = vi.fn();
 
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 vi.mock("@/components/shared/app-shell", () => ({
@@ -38,6 +39,7 @@ vi.mock("@/modules/locations/server", () => ({ getPublicLocations }));
 vi.mock("@/modules/programs/server", () => ({ getPublicPrograms }));
 vi.mock("@/modules/sessions/server", () => ({ getPublicSessions }));
 vi.mock("@/modules/occurrences/server", () => ({ getPublicOccurrences }));
+vi.mock("@/modules/inventory/server", () => ({ getPublicOccurrenceInventory }));
 
 describe("Provider detail claim CTA", () => {
   afterEach(() => cleanup());
@@ -48,6 +50,10 @@ describe("Provider detail claim CTA", () => {
     getPublicPrograms.mockResolvedValue({ programs: [], error: false });
     getPublicSessions.mockResolvedValue({ sessions: [], error: false });
     getPublicOccurrences.mockResolvedValue({ occurrences: [], error: false });
+    getPublicOccurrenceInventory.mockResolvedValue({
+      inventory: [],
+      error: false,
+    });
     getPublicProviderBySlug.mockResolvedValue({
       status: "found",
       provider: {

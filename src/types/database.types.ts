@@ -194,6 +194,47 @@ export type Database = {
           },
         ];
       };
+      occurrence_inventory: {
+        Row: {
+          capacity: number;
+          confirmed_count: number;
+          created_at: string;
+          held_count: number;
+          id: string;
+          occurrence_id: string;
+          reserved_count: number;
+          updated_at: string;
+        };
+        Insert: {
+          capacity?: number;
+          confirmed_count?: number;
+          created_at?: string;
+          held_count?: number;
+          id?: string;
+          occurrence_id: string;
+          reserved_count?: number;
+          updated_at?: string;
+        };
+        Update: {
+          capacity?: number;
+          confirmed_count?: number;
+          created_at?: string;
+          held_count?: number;
+          id?: string;
+          occurrence_id?: string;
+          reserved_count?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "occurrence_inventory_occurrence_id_fkey";
+            columns: ["occurrence_id"];
+            isOneToOne: true;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       occurrences: {
         Row: {
           cancellation_reason: string | null;
@@ -1061,6 +1102,25 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_list_inventory: {
+        Args: { p_provider_id: string };
+        Returns: {
+          capacity: number;
+          confirmed_count: number;
+          created_at: string;
+          held_count: number;
+          id: string;
+          occurrence_id: string;
+          reserved_count: number;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "occurrence_inventory";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       admin_list_locations: {
         Args: { p_provider_id: string };
         Returns: {
@@ -1410,6 +1470,10 @@ export type Database = {
         };
         Returns: Json;
       };
+      inventory_validate_payload: {
+        Args: { p_payload: Json };
+        Returns: undefined;
+      };
       location_is_member: { Args: { p_provider_id: string }; Returns: boolean };
       location_validate_payload: {
         Args: { p_payload: Json };
@@ -1433,6 +1497,10 @@ export type Database = {
         Returns: undefined;
       };
       provider_create_for_owner: { Args: { p_payload: Json }; Returns: string };
+      provider_create_inventory: {
+        Args: { p_occurrence_id: string; p_payload: Json };
+        Returns: string;
+      };
       provider_create_location: {
         Args: { p_payload: Json; p_provider_id: string };
         Returns: string;
@@ -1499,6 +1567,25 @@ export type Database = {
         };
       };
       provider_get_taxonomy: { Args: { p_provider_id: string }; Returns: Json };
+      provider_list_inventory: {
+        Args: { p_occurrence_id: string };
+        Returns: {
+          capacity: number;
+          confirmed_count: number;
+          created_at: string;
+          held_count: number;
+          id: string;
+          occurrence_id: string;
+          reserved_count: number;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "occurrence_inventory";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       provider_list_locations: {
         Args: { p_provider_id: string };
         Returns: {
@@ -1685,6 +1772,14 @@ export type Database = {
         };
         Returns: string;
       };
+      provider_update_inventory: {
+        Args: {
+          p_expected_updated_at: string;
+          p_inventory_id: string;
+          p_payload: Json;
+        };
+        Returns: undefined;
+      };
       provider_update_location: {
         Args: {
           p_expected_updated_at: string;
@@ -1770,6 +1865,20 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      public_list_occurrence_inventory: {
+        Args: { p_provider_id: string };
+        Returns: {
+          capacity: number;
+          ends_at: string;
+          location_id: string;
+          occurrence_id: string;
+          remaining_capacity: number;
+          session_id: string;
+          starts_at: string;
+          status: Database["public"]["Enums"]["occurrence_status"];
+          timezone: string;
+        }[];
+      };
       public_list_occurrences: {
         Args: { p_provider_id: string };
         Returns: {
@@ -1846,6 +1955,16 @@ export type Database = {
           p_summary?: Json;
           p_target_id?: string;
           p_target_type: string;
+        };
+        Returns: string;
+      };
+      record_inventory_audit_event: {
+        Args: {
+          p_correlation_id?: string;
+          p_outcome: string;
+          p_provider_id: string;
+          p_reason?: string;
+          p_target_id: string;
         };
         Returns: string;
       };
