@@ -47,6 +47,18 @@ content change makes prior evidence stale and requires the final gate again.
 Evidence uses only `REPOSITORY-VERIFIED`, `HOST-VERIFIED`, or `UNVERIFIED`;
 secrets and raw credentials are never recorded.
 
+Candidate identity is the SHA-256 of the task id, exact baseline identity, and
+the canonically sorted semantic task change set. The controller normalizes
+working-tree/index content and baseline-to-implementation-commit content to
+the same Git content identity, so an exact approved candidate remains equal
+across the legitimate uncommitted-to-committed transition. Closure still
+rejects changed approved content, extra substantive commit content, and
+unexpected post-commit worktree changes. Repository-backed forward
+reconciliation may advance a demonstrably stale controller only when a
+completion tag, reachable history, PROJECT_STATE closure, next-task
+not-started evidence, and wave boundary all agree; it never manufactures or
+repeats closure.
+
 ## PRE_REVIEW_GATE and host validation
 
 Worker A completes implementation, the full Developer acceptance-criteria
