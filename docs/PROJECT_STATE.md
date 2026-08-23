@@ -159,6 +159,13 @@ Developer-ready state. TASK-032 remains blocked.
   timezone/DST validation across manual and generated paths, bounded and
   idempotent expansion, Provider/Admin authorization, RLS, audit outcomes,
   public projection boundaries, and the Session/Occurrence scope boundary.
+- TASK-034 is COMPLETE. Implementation commit: `c1f2c50`; tag:
+  `task-034-complete`. Independent Reviewer: APPROVE at the initial review
+  cycle. Validation: REPOSITORY-VERIFIED inventory bounds, RLS, audit,
+  transactional concurrency, public availability, repository gates, and the
+  candidate-bound TASK-034 validation record. Inventory remains limited to
+  persisted capacity/count foundations; booking, registration, payment,
+  attendance, and later TASK-035 functionality remain out of scope.
 - Automation Governance v2 is active at `docs/AUTOMATION_GOVERNANCE.md`.
 - Routine Local Environment Self-Healing is active and inherited by future
   tasks by default; bounded recovery consumes zero Independent Review cycles.
@@ -167,8 +174,9 @@ Developer-ready state. TASK-032 remains blocked.
 - TASK-032 through TASK-034 are the current Session → Occurrence → Inventory
   wave with four normal review cycles each. The controller stops before
   TASK-035.
-- TASK-034 is current and Developer-ready at review cycle 0/4; application
-  implementation has not started. TASK-035 remains blocked.
+- TASK-034 is COMPLETE and the authorized wave is closed. The deterministic
+  controller is STOPPED before TASK-035; TASK-035 remains blocked and not
+  started.
 
 ## Technical baseline
 
