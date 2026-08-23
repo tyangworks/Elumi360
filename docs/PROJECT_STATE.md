@@ -127,6 +127,18 @@ Session, or other later-domain functionality. The controller cleared the
 TASK-029 mechanical state and advanced to TASK-030 in its initial
 Developer-ready state. TASK-032 remains blocked.
 
+## Current automation handoff
+
+- TASK-029 remains CLOSED; `ceba9f3`, `task-029-complete`, and closure state
+  commit `4657030` are immutable history.
+- TASK-030 is current and Developer-ready at review cycle 0/4; implementation
+  has not started. TASK-031 is not started.
+- Automation Governance v2 is active at `docs/AUTOMATION_GOVERNANCE.md`.
+- PRE_REVIEW_GATE, candidate fingerprints, candidate-bound evidence, and the
+  approved-candidate closure lock are controller requirements.
+- TASK-030 and TASK-031 retain a maximum of four normal review cycles. The
+  controller stops before TASK-032.
+
 ## Technical baseline
 
 Elumi360 is a modular monolith using Next.js 16 App Router, React, strict
