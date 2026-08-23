@@ -152,6 +152,8 @@ Developer-ready state. TASK-032 remains blocked.
 - TASK-032 through TASK-034 are the next planned Session → Occurrence →
   Inventory wave with four normal review cycles each. The controller stops
   before TASK-035.
+- TASK-032 is current and Developer-ready at review cycle 0/4; application
+  implementation has not started. TASK-033 and TASK-034 remain planned only.
 
 ## Technical baseline
 
