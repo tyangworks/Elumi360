@@ -1,0 +1,87 @@
+import { notFound, redirect } from "next/navigation";
+import { AppShell } from "@/components/shared/app-shell";
+import { getRequestMessages } from "@/lib/i18n/server";
+import { getVerifiedAuthClaims } from "@/modules/auth/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  ProviderPortalForm,
+  ProviderTaxonomyForm,
+} from "@/modules/providers/portal-form";
+import {
+  getProviderMemberships,
+  getProviderTaxonomyOptions,
+} from "@/modules/providers/portal-server";
+
+export default async function ProviderEditPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  if (!(await getVerifiedAuthClaims()))
+    redirect(
+      `/provider/sign-in?next=${encodeURIComponent(`/provider/${(await params).id}`)}`,
+    );
+  const id = (await params).id;
+  const client = await createSupabaseServerClient();
+  const { data, error } = await client.rpc("provider_get_manageable", {
+    p_provider_id: id,
+  });
+  if (error || !data) notFound();
+  const { locale, messages } = await getRequestMessages();
+  const taxonomy = await getProviderTaxonomyOptions(id);
+  const memberships = await getProviderMemberships(id);
+  return (
+    <AppShell authenticated locale={locale} messages={messages}>
+      <section className="mx-auto w-full max-w-4xl space-y-6">
+        <h1 className="text-4xl font-bold">{messages.providerPortalEdit}</h1>
+        <ProviderPortalForm provider={data} messages={messages} />
+        {!taxonomy.error ? (
+          <ProviderTaxonomyForm
+            providerId={id}
+            taxonomy={taxonomy}
+            messages={messages}
+          />
+        ) : (
+          <p className="text-danger" role="alert">
+            {messages.providerPortalLoadError}
+          </p>
+        )}
+        <section
+          className="border-border bg-surface rounded-2xl border p-5"
+          aria-labelledby="provider-members-title"
+        >
+          <h2 id="provider-members-title" className="text-xl font-semibold">
+            {messages.providerManagers}
+          </h2>
+          <p className="text-muted mt-1 text-sm">
+            {messages.providerManagersHelp}
+          </p>
+          <p className="mt-3 text-sm break-all">
+            <span className="sr-only">{messages.providerClaimLink}: </span>
+            <a
+              className="underline"
+              href={`/claim?provider=${id}`}
+            >{`/claim?provider=${id}`}</a>
+          </p>
+          {memberships.error ? (
+            <p className="text-danger mt-3" role="alert">
+              {messages.providerPortalLoadError}
+            </p>
+          ) : (
+            <ul className="mt-4 space-y-2">
+              {memberships.memberships.map((membership) => (
+                <li
+                  className="border-border rounded-md border p-3 text-sm"
+                  key={membership.profile_id}
+                >
+                  {membership.display_name ?? membership.profile_id} ·{" "}
+                  {membership.role} · {membership.status}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </section>
+    </AppShell>
+  );
+}

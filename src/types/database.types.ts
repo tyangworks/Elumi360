@@ -745,6 +745,18 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_list_provider_memberships: {
+        Args: { p_provider_id: string };
+        Returns: {
+          created_at: string;
+          display_name: string;
+          profile_id: string;
+          provider_id: string;
+          role: Database["public"]["Enums"]["provider_membership_role"];
+          status: Database["public"]["Enums"]["provider_membership_status"];
+          updated_at: string;
+        }[];
+      };
       admin_list_provider_page: {
         Args: {
           p_page?: number;
@@ -973,6 +985,105 @@ export type Database = {
           p_website_url: string;
         };
         Returns: Json;
+      };
+      provider_assign_taxonomy: {
+        Args: {
+          p_activity_category_ids?: string[];
+          p_provider_id: string;
+          p_provider_type_ids?: string[];
+        };
+        Returns: undefined;
+      };
+      provider_create_for_owner: { Args: { p_payload: Json }; Returns: string };
+      provider_get_manageable: {
+        Args: { p_provider_id: string };
+        Returns: {
+          activity_types: string[] | null;
+          alternate_name: string | null;
+          audience_age_max: number | null;
+          audience_age_min: number | null;
+          category: string | null;
+          category_zh: string | null;
+          cover_image_url: string | null;
+          created_at: string;
+          description: string | null;
+          description_zh: string | null;
+          id: string;
+          locality: string | null;
+          logo_url: string | null;
+          name: string;
+          name_zh: string | null;
+          public_address: string | null;
+          public_email: string | null;
+          public_phone: string | null;
+          region: string | null;
+          service_area: string | null;
+          slug: string;
+          social_links: Json | null;
+          status: Database["public"]["Enums"]["provider_status"];
+          updated_at: string;
+          website_url: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "providers";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      provider_get_taxonomy: { Args: { p_provider_id: string }; Returns: Json };
+      provider_list_manageable: {
+        Args: never;
+        Returns: {
+          activity_types: string[] | null;
+          alternate_name: string | null;
+          audience_age_max: number | null;
+          audience_age_min: number | null;
+          category: string | null;
+          category_zh: string | null;
+          cover_image_url: string | null;
+          created_at: string;
+          description: string | null;
+          description_zh: string | null;
+          id: string;
+          locality: string | null;
+          logo_url: string | null;
+          name: string;
+          name_zh: string | null;
+          public_address: string | null;
+          public_email: string | null;
+          public_phone: string | null;
+          region: string | null;
+          service_area: string | null;
+          slug: string;
+          social_links: Json | null;
+          status: Database["public"]["Enums"]["provider_status"];
+          updated_at: string;
+          website_url: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "providers";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      provider_list_memberships: {
+        Args: { p_provider_id: string };
+        Returns: {
+          display_name: string;
+          profile_id: string;
+          role: Database["public"]["Enums"]["provider_membership_role"];
+          status: Database["public"]["Enums"]["provider_membership_status"];
+        }[];
+      };
+      provider_update_for_member: {
+        Args: {
+          p_expected_updated_at: string;
+          p_payload: Json;
+          p_provider_id: string;
+        };
+        Returns: string;
       };
       public_activity_category_alias_matches: {
         Args: { p_category_id: string; p_query_pattern: string };

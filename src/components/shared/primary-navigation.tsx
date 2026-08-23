@@ -25,6 +25,7 @@ export function PrimaryNavigation({
   const [isOpen, setIsOpen] = useState(true);
   const links = [
     ...publicLinks,
+    { href: "/for-providers", key: "forProviders" as const },
     ...(authenticated
       ? [{ href: "/account", key: "account" as const }]
       : [

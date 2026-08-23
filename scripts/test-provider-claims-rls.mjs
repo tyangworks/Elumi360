@@ -49,7 +49,10 @@ async function localSql(sql) {
     });
     const stderr = [];
     child.stderr.on("data", (chunk) => stderr.push(chunk));
-    child.once("error", reject);
+    child.once("error", (error) => {
+      void rm(directory, { recursive: true, force: true });
+      reject(error);
+    });
     child.once("exit", (code) => {
       void rm(directory, { recursive: true, force: true });
       if (code === 0) resolve();
@@ -57,7 +60,7 @@ async function localSql(sql) {
         reject(
           new Error(
             Buffer.concat(stderr).toString("utf8").trim() ||
-              "Local SQL query failed.",
+              `Local SQL query failed (exit ${code}).`,
           ),
         );
     });
@@ -142,7 +145,9 @@ async function main() {
     status: "pending",
   });
   assert(crossInsert.error, "Cross-user claim insert was accepted.");
-  await localSql(`delete from public.providers where id = '${providerId}';`);
+  await localSql(
+    `delete from public.providers where id in ('${providerId}', '${inactiveProviderId}');`,
+  );
   console.log("Provider claims RLS integration passed.");
 }
 

@@ -4,7 +4,10 @@ import { getRequestMessages } from "@/lib/i18n/server";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import { hasCurrentPlatformRole } from "@/modules/authorization/server/has-current-platform-role";
 import { getSafeInternalRedirectPath } from "@/modules/auth/redirects";
-import { getAdminProviderById } from "@/modules/admin/providers/server";
+import {
+  getAdminProviderById,
+  getAdminProviderMemberships,
+} from "@/modules/admin/providers/server";
 import {
   ProviderForm,
   ProviderStatusButton,
@@ -24,6 +27,7 @@ export default async function AdminProviderPage({
   const id = (await params).id;
   const provider = await getAdminProviderById(id);
   if (!provider) notFound();
+  const memberships = await getAdminProviderMemberships(id);
   return (
     <AppShell authenticated isAdmin locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
@@ -32,6 +36,35 @@ export default async function AdminProviderPage({
           <ProviderStatusButton provider={provider} messages={messages} />
         </header>
         <ProviderForm provider={provider} messages={messages} />
+        <section
+          className="border-border bg-surface rounded-2xl border p-5"
+          aria-labelledby="provider-memberships-title"
+        >
+          <h2 id="provider-memberships-title" className="text-xl font-semibold">
+            {messages.adminProviderMemberships}
+          </h2>
+          {memberships.error ? (
+            <p className="text-danger" role="alert">
+              {messages.adminOperationFailed}
+            </p>
+          ) : memberships.memberships.length === 0 ? (
+            <p className="text-muted">{messages.adminNoMemberships}</p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {memberships.memberships.map((membership) => (
+                <li
+                  className="border-border rounded-md border p-3 text-sm"
+                  key={`${membership.provider_id}-${membership.profile_id}`}
+                >
+                  <span className="font-semibold">
+                    {membership.display_name ?? membership.profile_id}
+                  </span>{" "}
+                  · {membership.role} · {membership.status}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </section>
     </AppShell>
   );

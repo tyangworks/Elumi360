@@ -116,6 +116,7 @@ export function OperationsPanel({
               <li
                 className="border-border rounded-xl border p-4"
                 key={claim.id}
+                data-provider-id={claim.provider_id}
               >
                 <p className="font-medium">
                   {claim.provider?.name ?? messages.adminUnknownProvider}

@@ -74,6 +74,22 @@ export async function getAdminProviderById(
   }
 }
 
+export async function getAdminProviderMemberships(id: unknown) {
+  const parsedId = parseAdminOperationId(id);
+  if (!parsedId) return { memberships: [], error: true };
+  try {
+    await requireCurrentPlatformRole("admin");
+    const client = await createSupabaseServerClient();
+    const { data, error } = await client.rpc(
+      "admin_list_provider_memberships",
+      { p_provider_id: parsedId },
+    );
+    return { memberships: error ? [] : (data ?? []), error: Boolean(error) };
+  } catch {
+    return { memberships: [], error: true };
+  }
+}
+
 export async function createAdminProvider(payload: unknown) {
   return mutateAdminProvider("create", payload);
 }

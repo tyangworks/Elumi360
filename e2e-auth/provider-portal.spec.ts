@@ -1,0 +1,21 @@
+import { expect, test } from "@playwright/test";
+
+test("Provider can create an inactive draft from the localized portal", async ({
+  page,
+}) => {
+  const email = `elumi-provider-e2e+${Date.now()}@example.com`;
+  const password = "LocalProviderPassphrase 123!";
+  await page.goto("/provider/sign-up");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/provider$/);
+  await page.getByRole("link", { name: "Create a Provider" }).click();
+  await page.getByLabel("Public slug").fill(`e2e-provider-${Date.now()}`);
+  await page.getByLabel("Provider name").fill("E2E Provider Draft");
+  await page.getByRole("button", { name: "Save Provider profile" }).click();
+  await expect(page).toHaveURL(/\/provider$/);
+  await expect(page.getByText("E2E Provider Draft")).toBeVisible();
+  await expect(page.getByText("Inactive")).toBeVisible();
+});

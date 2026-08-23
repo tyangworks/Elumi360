@@ -73,7 +73,7 @@ async function runLocalSql(sql) {
         new Error(
           Buffer.concat(stderr).toString("utf8").trim() ||
             Buffer.concat(stdout).toString("utf8").trim() ||
-            "Local SQL query failed.",
+            `Local SQL query failed (exit ${code}).`,
         ),
       );
     });
@@ -182,7 +182,9 @@ async function main() {
   await runLocalSql(
     `do $$ begin begin insert into public.provider_memberships (provider_id, profile_id, role) values ('${providerId}', '00000000-0000-0000-0000-000000000001', 'staff'); raise exception 'invalid profile accepted'; exception when foreign_key_violation then null; end; end $$;`,
   );
-  await runLocalSql(`delete from public.providers where id = '${providerId}';`);
+  await runLocalSql(
+    `delete from public.providers where id in ('${providerId}', '${secondProviderId}');`,
+  );
   const ownerAfterProviderDelete = await owner
     .from("provider_memberships")
     .select("provider_id")

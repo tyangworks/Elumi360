@@ -1,0 +1,50 @@
+import { expect, test } from "@playwright/test";
+
+test("Provider management rejects malformed profile input and remains usable on mobile Chinese UI", async ({
+  page,
+}) => {
+  const email = `elumi-provider-management+${Date.now()}@example.com`;
+  const password = "LocalProviderManagementPassphrase 123!";
+  await page.goto("/provider/sign-up");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/provider$/);
+  await page.getByRole("link", { name: "Create a Provider" }).click();
+  await page.getByLabel("Public slug").fill(`management-${Date.now()}`);
+  await page.getByLabel("Provider name").fill("Management Provider");
+  await page
+    .locator("form")
+    .filter({ has: page.getByLabel("Social links JSON") })
+    .getByRole("button", { name: "Save Provider profile" })
+    .click();
+  await expect(page).toHaveURL(/\/provider$/);
+  await page.getByRole("link", { name: "Edit Provider profile" }).click();
+  await page.getByLabel("Social links JSON").fill("not-json");
+  await page
+    .locator("form")
+    .filter({ has: page.getByLabel("Social links JSON") })
+    .getByRole("button", { name: "Save Provider profile" })
+    .click();
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "Check the Provider profile fields." }),
+  ).toContainText("Check the Provider profile fields.");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByLabel("Language").selectOption("zh");
+  await expect(
+    page.getByRole("heading", { name: "编辑服务机构资料" }),
+  ).toBeVisible();
+});
+
+test("claim route preserves Provider context through safe sign-in redirect", async ({
+  page,
+}) => {
+  const provider = "123e4567-e89b-12d3-a456-426614174000";
+  await page.goto(`/claim?provider=${provider}`);
+  await expect(page).toHaveURL(
+    new RegExp(`/sign-in\\?next=.*provider.*${provider}`),
+  );
+});

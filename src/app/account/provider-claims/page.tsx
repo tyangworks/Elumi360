@@ -16,8 +16,14 @@ export default async function ProviderClaimsPage({
 }) {
   const claims = await getVerifiedAuthClaims();
   if (!claims) {
+    const provider = parseProviderClaimProviderId(
+      (await searchParams).provider,
+    );
+    const next = provider
+      ? `/account/provider-claims?provider=${encodeURIComponent(provider)}`
+      : "/account/provider-claims";
     redirect(
-      `/sign-in?next=${encodeURIComponent(getSafeInternalRedirectPath("/account/provider-claims", "/account"))}`,
+      `/sign-in?next=${encodeURIComponent(getSafeInternalRedirectPath(next, "/account"))}`,
     );
   }
   const { messages } = await getRequestMessages();

@@ -1,0 +1,39 @@
+import Link from "next/link";
+import { AppShell } from "@/components/shared/app-shell";
+import { getRequestMessages } from "@/lib/i18n/server";
+
+export default async function ForProvidersPage() {
+  const { locale, messages } = await getRequestMessages();
+  return (
+    <AppShell locale={locale} messages={messages}>
+      <section
+        className="mx-auto w-full max-w-3xl space-y-6"
+        aria-labelledby="for-providers-title"
+      >
+        <p className="text-accent text-xs font-bold uppercase">
+          {messages.forProviders}
+        </p>
+        <h1 id="for-providers-title" className="text-4xl font-bold">
+          {messages.providerPortal}
+        </h1>
+        <p className="text-muted text-lg">
+          {messages.providerPortalDescription}
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            className="bg-accent rounded-md px-4 py-3 font-semibold text-white"
+            href="/provider/sign-up"
+          >
+            {messages.providerPortalStartFree}
+          </Link>
+          <Link
+            className="border-border rounded-md border px-4 py-3 font-semibold"
+            href="/provider/sign-in"
+          >
+            {messages.signIn}
+          </Link>
+        </div>
+      </section>
+    </AppShell>
+  );
+}

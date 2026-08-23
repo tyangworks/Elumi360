@@ -1,0 +1,321 @@
+"use client";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import type { ManagedProvider } from "./portal";
+import {
+  createManagedProvider,
+  updateManagedProvider,
+  updateManagedProviderTaxonomy,
+} from "./portal-actions";
+import type { ProviderTaxonomyOptions } from "./portal-server";
+import type { Messages } from "@/lib/i18n/messages";
+
+function resultMessage(status: string, messages: Messages) {
+  if (status === "conflict") return messages.providerPortalConflict;
+  if (status === "invalid") return messages.providerInvalidProfile;
+  return messages.providerPortalSaveError;
+}
+
+export function ProviderPortalForm({
+  provider,
+  messages,
+}: {
+  provider?: ManagedProvider;
+  messages: Messages;
+}) {
+  const router = useRouter();
+  const [status, setStatus] = useState<string>("");
+  const [pending, startTransition] = useTransition();
+  const value = (key: keyof ManagedProvider) =>
+    provider?.[key] == null ? "" : String(provider[key]);
+  return (
+    <form
+      className="border-border bg-surface grid gap-4 rounded-2xl border p-5 sm:grid-cols-2"
+      action={(formData) => {
+        startTransition(async () => {
+          const result = provider
+            ? await updateManagedProvider(
+                provider.id,
+                provider.updated_at,
+                formData,
+              )
+            : await createManagedProvider(formData);
+          setStatus(result.status);
+          if (result.status === "success") router.push("/provider");
+        });
+      }}
+    >
+      <label className="grid gap-1 text-sm">
+        {messages.providerPortalSlug}
+        <input
+          required
+          name="slug"
+          defaultValue={value("slug")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerPortalName}
+        <input
+          required
+          name="name"
+          defaultValue={value("name")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerPortalNameZh}
+        <input
+          name="name_zh"
+          defaultValue={value("name_zh")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerPortalCategory}
+        <input
+          name="category"
+          defaultValue={value("category")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm sm:col-span-2">
+        {messages.providerPortalDescription}
+        <textarea
+          name="description"
+          defaultValue={value("description")}
+          className="border-border min-h-24 rounded-md border px-3 py-2"
+        />
+      </label>
+      <label className="grid gap-1 text-sm sm:col-span-2">
+        {messages.providerPortalDescriptionZh}
+        <textarea
+          name="description_zh"
+          defaultValue={value("description_zh")}
+          className="border-border min-h-24 rounded-md border px-3 py-2"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerLocality}
+        <input
+          name="locality"
+          defaultValue={value("locality")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerRegion}
+        <input
+          name="region"
+          defaultValue={value("region")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerServiceAreaLabel}
+        <input
+          name="service_area"
+          defaultValue={value("service_area")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm sm:col-span-2">
+        {messages.providerPublicAddress}
+        <input
+          name="public_address"
+          defaultValue={value("public_address")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerWebsite}
+        <input
+          type="url"
+          name="website_url"
+          defaultValue={value("website_url")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerEmail}
+        <input
+          type="email"
+          name="public_email"
+          defaultValue={value("public_email")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerPhone}
+        <input
+          name="public_phone"
+          defaultValue={value("public_phone")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm sm:col-span-2">
+        {messages.providerActivitiesLabel}
+        <input
+          name="activity_types"
+          defaultValue={
+            Array.isArray(provider?.activity_types)
+              ? provider.activity_types.join(", ")
+              : ""
+          }
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerMinAge}
+        <input
+          type="number"
+          min="0"
+          max="125"
+          name="audience_age_min"
+          defaultValue={value("audience_age_min")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerMaxAge}
+        <input
+          type="number"
+          min="0"
+          max="125"
+          name="audience_age_max"
+          defaultValue={value("audience_age_max")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm sm:col-span-2">
+        {messages.providerSocialLinks}
+        <input
+          name="social_links"
+          defaultValue={
+            provider?.social_links ? JSON.stringify(provider.social_links) : ""
+          }
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerLogo}
+        <input
+          type="url"
+          name="logo_url"
+          defaultValue={value("logo_url")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerCover}
+        <input
+          type="url"
+          name="cover_image_url"
+          defaultValue={value("cover_image_url")}
+          className="border-border min-h-10 rounded-md border px-3"
+        />
+      </label>
+      <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+        <button
+          className="bg-accent min-h-10 rounded-md px-4 font-semibold text-white"
+          type="submit"
+          disabled={pending}
+        >
+          {pending ? messages.providerSaving : messages.providerPortalSave}
+        </button>
+        {status && status !== "success" ? (
+          <p role="alert" className="text-danger">
+            {status === "conflict"
+              ? messages.providerPortalConflict
+              : resultMessage(status, messages)}
+          </p>
+        ) : null}
+      </div>
+    </form>
+  );
+}
+
+export function ProviderTaxonomyForm({
+  providerId,
+  taxonomy,
+  messages,
+}: {
+  providerId: string;
+  taxonomy: {
+    options: ProviderTaxonomyOptions;
+    assigned: {
+      providerTypeIds: readonly string[];
+      categoryIds: readonly string[];
+    };
+  };
+  messages: Messages;
+}) {
+  const [status, setStatus] = useState("");
+  const [pending, startTransition] = useTransition();
+  const router = useRouter();
+  return (
+    <form
+      className="border-border bg-surface grid gap-4 rounded-2xl border p-5"
+      action={(formData) => {
+        startTransition(async () => {
+          const result = await updateManagedProviderTaxonomy(formData);
+          setStatus(result.status);
+          if (result.status === "success") router.refresh();
+        });
+      }}
+    >
+      <input type="hidden" name="provider_id" value={providerId} />
+      <h2 className="text-xl font-semibold">
+        {messages.providerType} &amp; {messages.providerActivityCategory}
+      </h2>
+      <label className="grid gap-1 text-sm">
+        {messages.providerType}
+        <select
+          multiple
+          name="provider_type_ids"
+          defaultValue={[...taxonomy.assigned.providerTypeIds]}
+          className="border-border min-h-24 rounded-md border px-3 py-2"
+        >
+          {taxonomy.options.providerTypes.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name_en} / {item.name_zh}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerActivityCategory}
+        <select
+          multiple
+          name="activity_category_ids"
+          defaultValue={[...taxonomy.assigned.categoryIds]}
+          className="border-border min-h-24 rounded-md border px-3 py-2"
+        >
+          {taxonomy.options.categories.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name_en} / {item.name_zh}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="flex items-center gap-3">
+        <button
+          disabled={pending}
+          className="bg-accent min-h-10 rounded-md px-4 font-semibold text-white"
+          type="submit"
+        >
+          {pending
+            ? messages.providerTaxonomySaving
+            : messages.providerPortalSave}
+        </button>
+        {status && status !== "success" ? (
+          <p role="alert" className="text-danger">
+            {status === "forbidden"
+              ? messages.adminAuthorizationRequired
+              : messages.providerRetry}
+          </p>
+        ) : null}
+      </div>
+    </form>
+  );
+}
