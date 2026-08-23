@@ -131,8 +131,15 @@ Developer-ready state. TASK-032 remains blocked.
 
 - TASK-029 remains CLOSED; `ceba9f3`, `task-029-complete`, and closure state
   commit `4657030` are immutable history.
-- TASK-030 is current and Developer-ready at review cycle 0/4; implementation
-  has not started. TASK-031 is not started.
+- TASK-030 is COMPLETE. Implementation commit: `dad95e5`; tag:
+  `task-030-complete`. Independent Reviewer: APPROVE after three normal
+  review cycles. Validation: REPOSITORY-VERIFIED repository gates and
+  HOST-VERIFIED local Location/RLS/audit/concurrency evidence recorded in
+  `docs/TASK-030_VALIDATION.md`. The real Location domain is distinct from
+  Provider contact address, with database-owned lifecycle, authorization,
+  audit, public projection, localized management, and truthful failure states.
+- TASK-031 is current and Developer-ready at review cycle 0/4; implementation
+  has not started.
 - Automation Governance v2 is active at `docs/AUTOMATION_GOVERNANCE.md`.
 - PRE_REVIEW_GATE, candidate fingerprints, candidate-bound evidence, and the
   approved-candidate closure lock are controller requirements.
