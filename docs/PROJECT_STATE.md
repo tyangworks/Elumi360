@@ -144,16 +144,24 @@ Developer-ready state. TASK-032 remains blocked.
   recorded in `docs/TASK-031_VALIDATION.md`. The Program foundation preserves
   Provider, Location, taxonomy, discovery, authorization, lifecycle, audit,
   bilingual, accessibility, and truthful public boundaries.
+- TASK-032 is COMPLETE. Implementation commit: `f66c80e`; tag:
+  `task-032-complete`. Independent Reviewer: APPROVE after three review
+  cycles. Validation: REPOSITORY-VERIFIED repository gates and the
+  candidate-bound TASK-032 validation record in `docs/TASK-032_VALIDATION.md`.
+  The Session foundation preserves bounded recurrence, Program ownership,
+  Provider membership authorization, active-category public visibility,
+  optimistic concurrency, audit outcomes, and the Occurrence/Inventory scope
+  boundary.
 - Automation Governance v2 is active at `docs/AUTOMATION_GOVERNANCE.md`.
 - Routine Local Environment Self-Healing is active and inherited by future
   tasks by default; bounded recovery consumes zero Independent Review cycles.
 - PRE_REVIEW_GATE, candidate fingerprints, candidate-bound evidence, and the
   approved-candidate closure lock are controller requirements.
-- TASK-032 through TASK-034 are the next planned Session → Occurrence →
-  Inventory wave with four normal review cycles each. The controller stops
-  before TASK-035.
-- TASK-032 is current and Developer-ready at review cycle 0/4; application
-  implementation has not started. TASK-033 and TASK-034 remain planned only.
+- TASK-032 through TASK-034 are the current Session → Occurrence → Inventory
+  wave with four normal review cycles each. The controller stops before
+  TASK-035.
+- TASK-033 is current and Developer-ready at review cycle 0/4; application
+  implementation has not started. TASK-034 remains planned only.
 
 ## Technical baseline
 
