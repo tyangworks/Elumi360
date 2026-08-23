@@ -166,17 +166,24 @@ Developer-ready state. TASK-032 remains blocked.
   candidate-bound TASK-034 validation record. Inventory remains limited to
   persisted capacity/count foundations; booking, registration, payment,
   attendance, and later TASK-035 functionality remain out of scope.
+- TASK-035 is COMPLETE. Implementation commit: `aec27bd`; tag:
+  `task-035-complete`. Independent Reviewer: APPROVE after two review cycles.
+  Validation: REPOSITORY-VERIFIED repository gates, homepage discovery and
+  category error-state regressions, localized Admin loading/error boundaries,
+  and candidate-bound TASK-035 evidence. The consolidated public Marketplace
+  and Admin experience preserves existing discovery, Provider, Claim,
+  taxonomy, import/export, governance, audit, Location, Program, Session,
+  Occurrence, and Inventory capabilities without adding a business domain.
 - Automation Governance v2 is active at `docs/AUTOMATION_GOVERNANCE.md`.
 - Routine Local Environment Self-Healing is active and inherited by future
   tasks by default; bounded recovery consumes zero Independent Review cycles.
 - PRE_REVIEW_GATE, candidate fingerprints, candidate-bound evidence, and the
   approved-candidate closure lock are controller requirements.
-- TASK-032 through TASK-034 are the current Session → Occurrence → Inventory
-  wave with four normal review cycles each. The controller stops before
-  TASK-035.
-- TASK-034 is COMPLETE and the authorized wave is closed. The deterministic
-  controller is STOPPED before TASK-035; TASK-035 remains blocked and not
-  started.
+- TASK-032 through TASK-035 are complete history with four normal review
+  cycles available per task. The deterministic controller is STOPPED after
+  TASK-035 before TASK-036.
+- TASK-035 is COMPLETE and the authorized wave is closed. TASK-036 remains
+  unauthorized and unstarted.
 
 ## Technical baseline
 
