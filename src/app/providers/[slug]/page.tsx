@@ -13,6 +13,7 @@ import {
   localizedProviderDescription,
   localizedProviderName,
 } from "@/modules/providers/types";
+import { getPublicLocations } from "@/modules/locations/server";
 
 const socialLabels: Record<string, string> = {
   facebook: "Facebook",
@@ -75,6 +76,7 @@ export default async function ProviderDetailPage({
   }
 
   const provider = result.provider;
+  const locations = await getPublicLocations(provider.id);
   const claims = await getVerifiedAuthClaims();
 
   return (
@@ -258,6 +260,54 @@ export default async function ProviderDetailPage({
                     ) : null}
                   </section>
                 ) : null}
+                <section
+                  className="mt-8 space-y-3"
+                  aria-labelledby="provider-locations"
+                >
+                  <h2 id="provider-locations" className="text-lg font-semibold">
+                    {messages.providerLocations}
+                  </h2>
+                  {locations.error ? (
+                    <div className="space-y-2" role="alert">
+                      <p className="text-danger text-sm">
+                        {messages.providerLocationLoadError}
+                      </p>
+                      <Link
+                        className="underline"
+                        href={`/providers/${provider.slug}`}
+                      >
+                        {messages.tryAgain}
+                      </Link>
+                    </div>
+                  ) : locations.locations.length === 0 ? (
+                    <p className="text-muted text-sm">
+                      {messages.providerLocationsEmpty}
+                    </p>
+                  ) : (
+                    <ul className="grid gap-3 sm:grid-cols-2">
+                      {locations.locations.map((location) => (
+                        <li
+                          className="border-border rounded-md border p-3 text-sm"
+                          key={location.id}
+                        >
+                          <h3 className="font-semibold">{location.name}</h3>
+                          <p className="text-muted">
+                            {[
+                              location.address_line1,
+                              location.address_line2,
+                              location.city,
+                              location.region,
+                              location.postal_code,
+                              location.country,
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
                 {provider.website_url ? (
                   <a
                     className="text-accent mt-6 inline-flex font-semibold underline"

@@ -135,6 +135,65 @@ export type Database = {
           },
         ];
       };
+      locations: {
+        Row: {
+          address_line1: string | null;
+          address_line2: string | null;
+          city: string | null;
+          country: string | null;
+          created_at: string;
+          id: string;
+          is_default: boolean;
+          name: string;
+          postal_code: string | null;
+          provider_id: string;
+          region: string | null;
+          sort_order: number;
+          status: Database["public"]["Enums"]["location_status"];
+          updated_at: string;
+        };
+        Insert: {
+          address_line1?: string | null;
+          address_line2?: string | null;
+          city?: string | null;
+          country?: string | null;
+          created_at?: string;
+          id?: string;
+          is_default?: boolean;
+          name: string;
+          postal_code?: string | null;
+          provider_id: string;
+          region?: string | null;
+          sort_order?: number;
+          status?: Database["public"]["Enums"]["location_status"];
+          updated_at?: string;
+        };
+        Update: {
+          address_line1?: string | null;
+          address_line2?: string | null;
+          city?: string | null;
+          country?: string | null;
+          created_at?: string;
+          id?: string;
+          is_default?: boolean;
+          name?: string;
+          postal_code?: string | null;
+          provider_id?: string;
+          region?: string | null;
+          sort_order?: number;
+          status?: Database["public"]["Enums"]["location_status"];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "locations_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       platform_role_assignments: {
         Row: {
           created_at: string;
@@ -745,6 +804,31 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      admin_list_locations: {
+        Args: { p_provider_id: string };
+        Returns: {
+          address_line1: string | null;
+          address_line2: string | null;
+          city: string | null;
+          country: string | null;
+          created_at: string;
+          id: string;
+          is_default: boolean;
+          name: string;
+          postal_code: string | null;
+          provider_id: string;
+          region: string | null;
+          sort_order: number;
+          status: Database["public"]["Enums"]["location_status"];
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "locations";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       admin_list_provider_memberships: {
         Args: { p_provider_id: string };
         Returns: {
@@ -830,6 +914,14 @@ export type Database = {
         Returns: string[];
       };
       admin_normalize_social_links: { Args: { p_value: Json }; Returns: Json };
+      admin_set_location_status: {
+        Args: {
+          p_expected_updated_at: string;
+          p_location_id: string;
+          p_status: Database["public"]["Enums"]["location_status"];
+        };
+        Returns: string;
+      };
       admin_set_provider_status: {
         Args: {
           p_expected_updated_at: string;
@@ -986,6 +1078,11 @@ export type Database = {
         };
         Returns: Json;
       };
+      location_is_member: { Args: { p_provider_id: string }; Returns: boolean };
+      location_validate_payload: {
+        Args: { p_payload: Json };
+        Returns: undefined;
+      };
       provider_assign_taxonomy: {
         Args: {
           p_activity_category_ids?: string[];
@@ -995,6 +1092,10 @@ export type Database = {
         Returns: undefined;
       };
       provider_create_for_owner: { Args: { p_payload: Json }; Returns: string };
+      provider_create_location: {
+        Args: { p_payload: Json; p_provider_id: string };
+        Returns: string;
+      };
       provider_get_manageable: {
         Args: { p_provider_id: string };
         Returns: {
@@ -1032,6 +1133,31 @@ export type Database = {
         };
       };
       provider_get_taxonomy: { Args: { p_provider_id: string }; Returns: Json };
+      provider_list_locations: {
+        Args: { p_provider_id: string };
+        Returns: {
+          address_line1: string | null;
+          address_line2: string | null;
+          city: string | null;
+          country: string | null;
+          created_at: string;
+          id: string;
+          is_default: boolean;
+          name: string;
+          postal_code: string | null;
+          provider_id: string;
+          region: string | null;
+          sort_order: number;
+          status: Database["public"]["Enums"]["location_status"];
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "locations";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       provider_list_manageable: {
         Args: never;
         Returns: {
@@ -1077,6 +1203,14 @@ export type Database = {
           status: Database["public"]["Enums"]["provider_membership_status"];
         }[];
       };
+      provider_set_location_status: {
+        Args: {
+          p_expected_updated_at: string;
+          p_location_id: string;
+          p_status: Database["public"]["Enums"]["location_status"];
+        };
+        Returns: string;
+      };
       provider_update_for_member: {
         Args: {
           p_expected_updated_at: string;
@@ -1085,9 +1219,42 @@ export type Database = {
         };
         Returns: string;
       };
+      provider_update_location: {
+        Args: {
+          p_expected_updated_at: string;
+          p_location_id: string;
+          p_payload: Json;
+        };
+        Returns: string;
+      };
       public_activity_category_alias_matches: {
         Args: { p_category_id: string; p_query_pattern: string };
         Returns: boolean;
+      };
+      public_list_locations: {
+        Args: { p_provider_id: string };
+        Returns: {
+          address_line1: string | null;
+          address_line2: string | null;
+          city: string | null;
+          country: string | null;
+          created_at: string;
+          id: string;
+          is_default: boolean;
+          name: string;
+          postal_code: string | null;
+          provider_id: string;
+          region: string | null;
+          sort_order: number;
+          status: Database["public"]["Enums"]["location_status"];
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "locations";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
       publish_provider_import_record: {
         Args: { p_record_id: string };
@@ -1101,6 +1268,15 @@ export type Database = {
           p_summary?: Json;
           p_target_id?: string;
           p_target_type: string;
+        };
+        Returns: string;
+      };
+      record_location_audit_event: {
+        Args: {
+          p_correlation_id?: string;
+          p_outcome?: string;
+          p_reason?: string;
+          p_target_id?: string;
         };
         Returns: string;
       };
@@ -1148,6 +1324,7 @@ export type Database = {
       };
     };
     Enums: {
+      location_status: "active" | "inactive";
       platform_role: "admin";
       provider_claim_request_status:
         "pending" | "withdrawn" | "approved" | "rejected";
@@ -1288,6 +1465,7 @@ export const Constants = {
   },
   public: {
     Enums: {
+      location_status: ["active", "inactive"],
       platform_role: ["admin"],
       provider_claim_request_status: [
         "pending",

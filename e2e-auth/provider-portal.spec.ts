@@ -19,3 +19,28 @@ test("Provider can create an inactive draft from the localized portal", async ({
   await expect(page.getByText("E2E Provider Draft")).toBeVisible();
   await expect(page.getByText("Inactive")).toBeVisible();
 });
+
+test("Provider can complete the Location workflow without knowing database IDs", async ({
+  page,
+}) => {
+  const email = `elumi-location-e2e+${Date.now()}@example.com`;
+  const password = "LocalLocationE2EPassphrase 123!";
+  await page.goto("/provider/sign-up");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("link", { name: "Create a Provider" }).click();
+  await page.getByLabel("Public slug").fill(`location-e2e-${Date.now()}`);
+  await page.getByLabel("Provider name").fill("Location E2E Provider");
+  await page.getByRole("button", { name: "Save Provider profile" }).click();
+  await page.getByRole("link", { name: "Edit Provider profile" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Manage locations" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Add location" }).click();
+  await page.getByLabel("Location name").fill("Main studio");
+  await page.getByLabel("city").fill("Toronto");
+  await page.getByRole("button", { name: "Save location" }).click();
+  await expect(page.getByText("Main studio")).toBeVisible();
+});

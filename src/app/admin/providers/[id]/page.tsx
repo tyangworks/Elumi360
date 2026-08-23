@@ -12,6 +12,8 @@ import {
   ProviderForm,
   ProviderStatusButton,
 } from "@/modules/admin/providers/components/provider-form";
+import { getAdminLocations } from "@/modules/locations/server";
+import { AdminLocationList } from "@/modules/locations/components/admin-location-list";
 export default async function AdminProviderPage({
   params,
 }: {
@@ -28,6 +30,7 @@ export default async function AdminProviderPage({
   const provider = await getAdminProviderById(id);
   if (!provider) notFound();
   const memberships = await getAdminProviderMemberships(id);
+  const locations = await getAdminLocations(id);
   return (
     <AppShell authenticated isAdmin locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
@@ -36,6 +39,12 @@ export default async function AdminProviderPage({
           <ProviderStatusButton provider={provider} messages={messages} />
         </header>
         <ProviderForm provider={provider} messages={messages} />
+        <AdminLocationList
+          providerId={id}
+          locations={locations.locations}
+          error={locations.error}
+          messages={messages}
+        />
         <section
           className="border-border bg-surface rounded-2xl border p-5"
           aria-labelledby="provider-memberships-title"

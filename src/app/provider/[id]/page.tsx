@@ -11,6 +11,8 @@ import {
   getProviderMemberships,
   getProviderTaxonomyOptions,
 } from "@/modules/providers/portal-server";
+import { getProviderLocations } from "@/modules/locations/server";
+import { LocationManager } from "@/modules/locations/components/location-manager";
 
 export default async function ProviderEditPage({
   params,
@@ -30,11 +32,18 @@ export default async function ProviderEditPage({
   const { locale, messages } = await getRequestMessages();
   const taxonomy = await getProviderTaxonomyOptions(id);
   const memberships = await getProviderMemberships(id);
+  const locations = await getProviderLocations(id);
   return (
     <AppShell authenticated locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
         <h1 className="text-4xl font-bold">{messages.providerPortalEdit}</h1>
         <ProviderPortalForm provider={data} messages={messages} />
+        <LocationManager
+          providerId={id}
+          locations={locations.locations}
+          error={locations.error}
+          messages={messages}
+        />
         {!taxonomy.error ? (
           <ProviderTaxonomyForm
             providerId={id}

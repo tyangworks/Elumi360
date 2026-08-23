@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const getPublicProviderBySlug = vi.fn();
 const getVerifiedAuthClaims = vi.fn();
+const getPublicLocations = vi.fn();
 
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 vi.mock("@/components/shared/app-shell", () => ({
@@ -19,6 +20,8 @@ vi.mock("@/lib/i18n/server", () => ({
       providerClaimAction: "Claim this provider",
       providerNotFound: "Provider not found.",
       pageLoadError: "We could not load this page.",
+      providerLocations: "Locations",
+      providerLocationsEmpty: "No public locations are listed yet.",
     },
   })),
 }));
@@ -26,12 +29,14 @@ vi.mock("@/modules/providers/server", () => ({
   getPublicProviderBySlug,
 }));
 vi.mock("@/modules/auth/server", () => ({ getVerifiedAuthClaims }));
+vi.mock("@/modules/locations/server", () => ({ getPublicLocations }));
 
 describe("Provider detail claim CTA", () => {
   afterEach(() => cleanup());
 
   beforeEach(() => {
     vi.clearAllMocks();
+    getPublicLocations.mockResolvedValue({ locations: [], error: false });
     getPublicProviderBySlug.mockResolvedValue({
       status: "found",
       provider: {
