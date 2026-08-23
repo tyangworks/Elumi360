@@ -138,8 +138,30 @@ browser clients, elevated `NEXT_PUBLIC_*` credentials, client-trusted identity,
 or unnecessary hosted Supabase mutation. Database-owned authorization and
 verified server identity remain authoritative.
 
-The authorized wave is TASK-027 through TASK-031. The controller stops before
-TASK-032, which is neither started nor inferred.
+The completed wave is TASK-027 through TASK-031. The next authorized wave is
+TASK-032 through TASK-034, and the controller stops before TASK-035. TASK-035
+is neither started nor inferred.
+
+### Worker Execution Continuity / Work-Conserving Execution
+
+Worker invocations are work-conserving while ownership remains with the
+worker, safe actionable work remains, and no hard external execution limit has
+been reached. A controller phase transition alone is not a valid reason to
+terminate an invocation. Worker A continues from PLAN into DEVELOPING,
+validation, self-healing, and PRE_REVIEW_GATE in the same invocation when
+possible; it normally exits only on ownership transfer, a genuine manual
+recovery boundary, or a hard runtime limit. Worker B continues review and
+current-task closure through CLOSING, resolving and passing the current
+implementation commit rather than reusing stale prior-task metadata. Runtime
+limits resume automatically from the persisted state on the next scheduled
+invocation.
+
+Status reports must distinguish `CONTROLLER RESULT`, `WORKER ROUTING
+DECISION`, `ENVIRONMENT BLOCKER`, and `REPOSITORY/TRUTH BLOCKER`. A worker
+must not report a routing decision such as “controller blocked” when the
+deterministic controller did not return that result. External worker prompts
+are not repository truth; canonical replacement contracts live in the
+automation workspace when scheduler definitions are not locally available.
 
 ## Automation Contract fields
 

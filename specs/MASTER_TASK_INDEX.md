@@ -315,27 +315,32 @@ specifications must define applicable Architecture, Engineering, Security,
 Data/Import, Search/Relevance, Product, Visual, User Journey, Bilingual,
 Mobile, Demo, and Acceptance Criteria, with objective reviewable gates.
 
-## TASK-027–031 Marketplace Foundation Wave
+## TASK-027–034 Marketplace Foundation Waves
 
-The next authorized autonomous range is exactly TASK-027 through TASK-031.
-Canonical specifications are `specs/phase-00/TASK-027.md` through
-`TASK-031.md`, with dependency chain `TASK-027 → TASK-028 → TASK-029 →
-TASK-030 → TASK-031`. TASK-027 taxonomy is reused by Providers and Programs;
-TASK-028 relational Provider membership authorizes Provider, Location, and
-Program management; TASK-029 is the guest-first public IA; TASK-030 is the
-first real Location; TASK-031 is the first real Program. No Family schema,
-Session, Occurrence, Inventory, registration, enrollment, payments, CRM,
-students, attendance, reviews, messaging, billing, or fake future UI is
-authorized. The controller must stop before TASK-032. TASK-032 is not planned
-or inferred. Persistent workers remain A = Developer + Fixer and B = Independent
-Reviewer + Closer; STOPPED does not delete or disable workers, and only the user
-may do so.
+TASK-027 through TASK-031 are CLOSED history with dependency chain
+`TASK-027 → TASK-028 → TASK-029 → TASK-030 → TASK-031`. TASK-027 taxonomy is
+reused by Providers and Programs; TASK-028 relational Provider membership
+authorizes Provider, Location, and Program management; TASK-029 is the
+guest-first public IA; TASK-030 is Location; TASK-031 is Program.
+
+The next authorized planning wave is exactly:
+
+`TASK-032 Session Foundation → TASK-033 Occurrence Foundation → TASK-034
+Inventory & Capacity Foundation → STOP before TASK-035`.
+
+Session is a schedulable offering/cohort of a Program, Occurrence is a dated
+event belonging to a Session, and Inventory is the concurrency-safe capacity
+layer for Occurrences. These layers must not collapse into one another. No
+Registration, Payment, Attendance, Family schema, CRM, billing, or TASK-035
+scope is authorized. Persistent workers remain A = Developer + Fixer and B =
+Independent Reviewer + Closer; STOPPED does not delete or disable workers, and
+only the user may do so.
 
 ## Pilot operating rules
 
-- TASK-027 through TASK-031 are the prepared future autonomous range. TASK-026
+- TASK-032 through TASK-034 are the prepared future autonomous range. TASK-031
   is historically closed and must not be reopened. The controller must stop
-  before TASK-032.
+  before TASK-035.
 - Each task requires its canonical specification before implementation starts.
 - Only one task may be active at a time.
 - Each task requires specification → Developer → full local validation → Independent Reviewer → fixes/re-review if required → APPROVE → closure commit/tag → `PROJECT_STATE.md` update.
@@ -350,7 +355,7 @@ may do so.
 - Only `REVIEWER APPROVE` permits closure and advancement to the next task.
 - CRITICAL/HIGH findings or authoritative-host blockers stop automation; they
   must never be fabricated as PASS.
-- The controller must not advance beyond TASK-031.
+- The controller must not advance beyond TASK-034.
 
 ## Repository reconciliation note
 

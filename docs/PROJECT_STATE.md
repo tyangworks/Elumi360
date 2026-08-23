@@ -149,8 +149,9 @@ Developer-ready state. TASK-032 remains blocked.
   tasks by default; bounded recovery consumes zero Independent Review cycles.
 - PRE_REVIEW_GATE, candidate fingerprints, candidate-bound evidence, and the
   approved-candidate closure lock are controller requirements.
-- TASK-030 and TASK-031 retain a maximum of four normal review cycles. The
-  controller stops before TASK-032.
+- TASK-032 through TASK-034 are the next planned Session → Occurrence →
+  Inventory wave with four normal review cycles each. The controller stops
+  before TASK-035.
 
 ## Technical baseline
 
@@ -352,6 +353,7 @@ TASK-019 Authentication, Claim & Admin Experience (FULL-FUNNEL DEMO); and
 TASK-020 Public Alpha Release Candidate (PUBLIC ALPHA RELEASE CANDIDATE).
 TASK-021 is complete and closed. TASK-022 through TASK-026 are complete and
 closed. The historical TASK-021 implementation, specification, completion
-commit, and tag remain authoritative and must not be reopened. The next
-authorized planning wave is TASK-027 through TASK-031 and stops before
-TASK-032.
+commit, and tag remain authoritative and must not be reopened. TASK-027
+through TASK-031 are closed history. The next authorized planning wave is
+TASK-032 Session → TASK-033 Occurrence → TASK-034 Inventory & Capacity and
+stops before TASK-035.
