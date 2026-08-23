@@ -812,6 +812,95 @@ export type Database = {
         };
         Relationships: [];
       };
+      session_locations: {
+        Row: {
+          created_at: string;
+          location_id: string;
+          session_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          location_id: string;
+          session_id: string;
+        };
+        Update: {
+          created_at?: string;
+          location_id?: string;
+          session_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "session_locations_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "session_locations_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      sessions: {
+        Row: {
+          created_at: string;
+          ends_on: string | null;
+          id: string;
+          program_id: string;
+          recurrence: Json;
+          slug: string;
+          starts_on: string | null;
+          status: Database["public"]["Enums"]["session_status"];
+          term_en: string | null;
+          term_zh: string | null;
+          title_en: string;
+          title_zh: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          ends_on?: string | null;
+          id?: string;
+          program_id: string;
+          recurrence?: Json;
+          slug: string;
+          starts_on?: string | null;
+          status?: Database["public"]["Enums"]["session_status"];
+          term_en?: string | null;
+          term_zh?: string | null;
+          title_en: string;
+          title_zh: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          ends_on?: string | null;
+          id?: string;
+          program_id?: string;
+          recurrence?: Json;
+          slug?: string;
+          starts_on?: string | null;
+          status?: Database["public"]["Enums"]["session_status"];
+          term_en?: string | null;
+          term_zh?: string | null;
+          title_en?: string;
+          title_zh?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "sessions_program_id_fkey";
+            columns: ["program_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       taxonomy_aliases: {
         Row: {
           activity_category_id: string | null;
@@ -1029,6 +1118,30 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      admin_list_sessions: {
+        Args: { p_provider_id: string };
+        Returns: {
+          created_at: string;
+          ends_on: string | null;
+          id: string;
+          program_id: string;
+          recurrence: Json;
+          slug: string;
+          starts_on: string | null;
+          status: Database["public"]["Enums"]["session_status"];
+          term_en: string | null;
+          term_zh: string | null;
+          title_en: string;
+          title_zh: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "sessions";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       admin_merge_activity_category: {
         Args: {
           p_expected_updated_at: string;
@@ -1241,6 +1354,10 @@ export type Database = {
         Args: { p_payload: Json; p_provider_id: string };
         Returns: string;
       };
+      provider_create_session: {
+        Args: { p_payload: Json; p_program_id: string };
+        Returns: string;
+      };
       provider_get_manageable: {
         Args: { p_provider_id: string };
         Returns: {
@@ -1376,6 +1493,30 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      provider_list_sessions: {
+        Args: { p_provider_id: string };
+        Returns: {
+          created_at: string;
+          ends_on: string | null;
+          id: string;
+          program_id: string;
+          recurrence: Json;
+          slug: string;
+          starts_on: string | null;
+          status: Database["public"]["Enums"]["session_status"];
+          term_en: string | null;
+          term_zh: string | null;
+          title_en: string;
+          title_zh: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "sessions";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       provider_set_location_status: {
         Args: {
           p_expected_updated_at: string;
@@ -1389,6 +1530,14 @@ export type Database = {
           p_expected_updated_at: string;
           p_program_id: string;
           p_status: Database["public"]["Enums"]["program_status"];
+        };
+        Returns: undefined;
+      };
+      provider_set_session_status: {
+        Args: {
+          p_expected_updated_at: string;
+          p_session_id: string;
+          p_status: Database["public"]["Enums"]["session_status"];
         };
         Returns: undefined;
       };
@@ -1413,6 +1562,14 @@ export type Database = {
           p_expected_updated_at: string;
           p_payload: Json;
           p_program_id: string;
+        };
+        Returns: undefined;
+      };
+      provider_update_session: {
+        Args: {
+          p_expected_updated_at: string;
+          p_payload: Json;
+          p_session_id: string;
         };
         Returns: undefined;
       };
@@ -1497,6 +1654,30 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      public_list_sessions: {
+        Args: { p_provider_id: string };
+        Returns: {
+          created_at: string;
+          ends_on: string | null;
+          id: string;
+          program_id: string;
+          recurrence: Json;
+          slug: string;
+          starts_on: string | null;
+          status: Database["public"]["Enums"]["session_status"];
+          term_en: string | null;
+          term_zh: string | null;
+          title_en: string;
+          title_zh: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "sessions";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       publish_provider_import_record: {
         Args: { p_record_id: string };
         Returns: string;
@@ -1525,6 +1706,16 @@ export type Database = {
         Args: {
           p_correlation_id?: string;
           p_outcome?: string;
+          p_reason?: string;
+          p_target_id?: string;
+        };
+        Returns: string;
+      };
+      record_session_audit_event: {
+        Args: {
+          p_correlation_id?: string;
+          p_outcome?: string;
+          p_provider_id: string;
           p_reason?: string;
           p_target_id?: string;
         };
@@ -1572,6 +1763,14 @@ export type Database = {
           website_url: string;
         }[];
       };
+      session_recurrence_is_valid: {
+        Args: { p_recurrence: Json };
+        Returns: boolean;
+      };
+      session_validate_payload: {
+        Args: { p_payload: Json };
+        Returns: undefined;
+      };
     };
     Enums: {
       location_status: "active" | "inactive";
@@ -1585,6 +1784,7 @@ export type Database = {
       provider_membership_role: "owner" | "staff";
       provider_membership_status: "active" | "inactive";
       provider_status: "active" | "inactive";
+      session_status: "draft" | "active" | "published" | "archived";
       taxonomy_status: "active" | "deprecated";
     };
     CompositeTypes: {
@@ -1735,6 +1935,7 @@ export const Constants = {
       provider_membership_role: ["owner", "staff"],
       provider_membership_status: ["active", "inactive"],
       provider_status: ["active", "inactive"],
+      session_status: ["draft", "active", "published", "archived"],
       taxonomy_status: ["active", "deprecated"],
     },
   },

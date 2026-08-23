@@ -15,6 +15,7 @@ import {
 import { getAdminLocations } from "@/modules/locations/server";
 import { AdminLocationList } from "@/modules/locations/components/admin-location-list";
 import { getAdminPrograms } from "@/modules/programs/server";
+import { getAdminSessions } from "@/modules/sessions/server";
 export default async function AdminProviderPage({
   params,
 }: {
@@ -33,6 +34,7 @@ export default async function AdminProviderPage({
   const memberships = await getAdminProviderMemberships(id);
   const locations = await getAdminLocations(id);
   const programs = await getAdminPrograms(id);
+  const sessions = await getAdminSessions(id);
   return (
     <AppShell authenticated isAdmin locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
@@ -73,6 +75,37 @@ export default async function AdminProviderPage({
                     {locale === "zh" ? program.title_zh : program.title_en}
                   </span>{" "}
                   · {program.status}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section
+          className="border-border bg-surface rounded-2xl border p-5"
+          aria-labelledby="admin-sessions-title"
+        >
+          <h2 id="admin-sessions-title" className="text-xl font-semibold">
+            {locale === "zh" ? "场次检查" : "Session inspection"}
+          </h2>
+          {sessions.error ? (
+            <p className="text-danger mt-3" role="alert">
+              {messages.adminOperationFailed}
+            </p>
+          ) : sessions.sessions.length === 0 ? (
+            <p className="text-muted mt-3">
+              {locale === "zh" ? "暂无场次。" : "No sessions."}
+            </p>
+          ) : (
+            <ul className="mt-3 grid gap-2">
+              {sessions.sessions.map((session) => (
+                <li
+                  className="border-border rounded-md border p-3 text-sm"
+                  key={session.id}
+                >
+                  <span className="font-semibold">
+                    {locale === "zh" ? session.title_zh : session.title_en}
+                  </span>{" "}
+                  · {session.status}
                 </li>
               ))}
             </ul>

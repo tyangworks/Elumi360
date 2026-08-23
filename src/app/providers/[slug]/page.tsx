@@ -15,6 +15,7 @@ import {
 } from "@/modules/providers/types";
 import { getPublicLocations } from "@/modules/locations/server";
 import { getPublicPrograms } from "@/modules/programs/server";
+import { getPublicSessions } from "@/modules/sessions/server";
 
 const socialLabels: Record<string, string> = {
   facebook: "Facebook",
@@ -79,6 +80,7 @@ export default async function ProviderDetailPage({
   const provider = result.provider;
   const locations = await getPublicLocations(provider.id);
   const programs = await getPublicPrograms(provider.id);
+  const sessions = await getPublicSessions(provider.id);
   const claims = await getVerifiedAuthClaims();
 
   return (
@@ -305,6 +307,54 @@ export default async function ProviderDetailPage({
                               .filter(Boolean)
                               .join(", ")}
                           </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+                <section
+                  className="mt-8 space-y-3"
+                  aria-labelledby="provider-sessions"
+                >
+                  <h2 id="provider-sessions" className="text-lg font-semibold">
+                    {locale === "zh" ? "场次" : "Sessions"}
+                  </h2>
+                  <p className="text-muted text-sm">
+                    {locale === "zh"
+                      ? "这里仅显示真实发布的项目场次，不代表具体日期、名额、预订或付款。"
+                      : "Only real published sessions appear here; this does not claim dates, capacity, booking, or payment."}
+                  </p>
+                  {sessions.error ? (
+                    <p className="text-danger text-sm" role="alert">
+                      {messages.pageLoadError}
+                    </p>
+                  ) : sessions.sessions.length === 0 ? (
+                    <p className="text-muted text-sm">
+                      {locale === "zh"
+                        ? "暂无已发布场次。"
+                        : "No published sessions yet."}
+                    </p>
+                  ) : (
+                    <ul className="grid gap-3 sm:grid-cols-2">
+                      {sessions.sessions.map((session) => (
+                        <li
+                          key={session.id}
+                          className="border-border rounded-md border p-4"
+                        >
+                          <h3 className="font-semibold">
+                            {locale === "zh"
+                              ? session.title_zh
+                              : session.title_en}
+                          </h3>
+                          {(
+                            locale === "zh" ? session.term_zh : session.term_en
+                          ) ? (
+                            <p className="text-muted mt-2 text-sm">
+                              {locale === "zh"
+                                ? session.term_zh
+                                : session.term_en}
+                            </p>
+                          ) : null}
                         </li>
                       ))}
                     </ul>

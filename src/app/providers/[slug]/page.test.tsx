@@ -5,6 +5,7 @@ const getPublicProviderBySlug = vi.fn();
 const getVerifiedAuthClaims = vi.fn();
 const getPublicLocations = vi.fn();
 const getPublicPrograms = vi.fn();
+const getPublicSessions = vi.fn();
 
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 vi.mock("@/components/shared/app-shell", () => ({
@@ -23,6 +24,7 @@ vi.mock("@/lib/i18n/server", () => ({
       pageLoadError: "We could not load this page.",
       providerLocations: "Locations",
       providerLocationsEmpty: "No public locations are listed yet.",
+      providerLocationLoadError: "We could not load locations.",
     },
   })),
 }));
@@ -32,6 +34,7 @@ vi.mock("@/modules/providers/server", () => ({
 vi.mock("@/modules/auth/server", () => ({ getVerifiedAuthClaims }));
 vi.mock("@/modules/locations/server", () => ({ getPublicLocations }));
 vi.mock("@/modules/programs/server", () => ({ getPublicPrograms }));
+vi.mock("@/modules/sessions/server", () => ({ getPublicSessions }));
 
 describe("Provider detail claim CTA", () => {
   afterEach(() => cleanup());
@@ -40,6 +43,7 @@ describe("Provider detail claim CTA", () => {
     vi.clearAllMocks();
     getPublicLocations.mockResolvedValue({ locations: [], error: false });
     getPublicPrograms.mockResolvedValue({ programs: [], error: false });
+    getPublicSessions.mockResolvedValue({ sessions: [], error: false });
     getPublicProviderBySlug.mockResolvedValue({
       status: "found",
       provider: {

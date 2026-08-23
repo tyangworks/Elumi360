@@ -15,6 +15,8 @@ import { getProviderLocations } from "@/modules/locations/server";
 import { LocationManager } from "@/modules/locations/components/location-manager";
 import { ProgramManager } from "@/modules/programs/components/program-manager";
 import { getProviderPrograms } from "@/modules/programs/server";
+import { SessionManager } from "@/modules/sessions/components/session-manager";
+import { getProviderSessions } from "@/modules/sessions/server";
 
 export default async function ProviderEditPage({
   params,
@@ -36,6 +38,7 @@ export default async function ProviderEditPage({
   const memberships = await getProviderMemberships(id);
   const locations = await getProviderLocations(id);
   const programs = await getProviderPrograms(id);
+  const sessions = await getProviderSessions(id);
   return (
     <AppShell authenticated locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
@@ -53,6 +56,15 @@ export default async function ProviderEditPage({
           locations={locations.locations}
           categories={taxonomy.options.categories}
           error={programs.error || taxonomy.error}
+          locale={locale}
+          messages={messages}
+        />
+        <SessionManager
+          providerId={id}
+          programs={programs.programs}
+          locations={locations.locations}
+          sessions={sessions.sessions}
+          error={sessions.error}
           locale={locale}
           messages={messages}
         />
