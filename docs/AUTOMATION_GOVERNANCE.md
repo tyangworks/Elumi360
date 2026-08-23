@@ -173,6 +173,15 @@ is the only worker basis for reporting an authorized wave as complete.
 
 ## Automation Contract fields
 
+### Task Baseline Rollover
+
+Each task receives a fresh baseline at activation from the final repository
+HEAD after the previous task's complete closure. Baseline, candidate, evidence,
+approval, implementation, and recovery metadata are task-scoped and must never
+leak across task boundaries. Closure advances the controller with active
+task-scoped metadata cleared; the next task's baseline is prepared from the
+resulting repository HEAD after any legitimate closure-state documentation.
+
 Each active TASK contract declares governance version, review budget,
 authoritative host required, DB reset, DB lint, generated DB types, RLS/security
 validation, browser E2E, mobile, EN/ZH, required PRE_REVIEW_GATE, Reviewer

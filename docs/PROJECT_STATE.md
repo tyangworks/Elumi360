@@ -152,6 +152,13 @@ Developer-ready state. TASK-032 remains blocked.
   Provider membership authorization, active-category public visibility,
   optimistic concurrency, audit outcomes, and the Occurrence/Inventory scope
   boundary.
+- TASK-033 is COMPLETE. Implementation commit: `0eda423`; tag:
+  `task-033-complete`. Independent Reviewer approval was preserved through one
+  authorized task-scoped manual recovery verification after the normal 4/4
+  review budget was exhausted. The Occurrence foundation preserves explicit
+  timezone/DST validation across manual and generated paths, bounded and
+  idempotent expansion, Provider/Admin authorization, RLS, audit outcomes,
+  public projection boundaries, and the Session/Occurrence scope boundary.
 - Automation Governance v2 is active at `docs/AUTOMATION_GOVERNANCE.md`.
 - Routine Local Environment Self-Healing is active and inherited by future
   tasks by default; bounded recovery consumes zero Independent Review cycles.
@@ -160,8 +167,8 @@ Developer-ready state. TASK-032 remains blocked.
 - TASK-032 through TASK-034 are the current Session → Occurrence → Inventory
   wave with four normal review cycles each. The controller stops before
   TASK-035.
-- TASK-033 is current and Developer-ready at review cycle 0/4; application
-  implementation has not started. TASK-034 remains planned only.
+- TASK-034 is current and Developer-ready at review cycle 0/4; application
+  implementation has not started. TASK-035 remains blocked.
 
 ## Technical baseline
 
