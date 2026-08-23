@@ -7,7 +7,7 @@ import { useState } from "react";
 import type { Messages } from "@/lib/i18n/messages";
 
 const publicLinks = [
-  { href: "/", key: "home" as const },
+  { href: "/discover", key: "discoverActivities" as const },
   { href: "/providers", key: "providers" as const },
   { href: "/categories", key: "browseByCategory" as const },
 ];
@@ -28,10 +28,7 @@ export function PrimaryNavigation({
     { href: "/for-providers", key: "forProviders" as const },
     ...(authenticated
       ? [{ href: "/account", key: "account" as const }]
-      : [
-          { href: "/sign-in", key: "signIn" as const },
-          { href: "/sign-up", key: "createAccount" as const },
-        ]),
+      : [{ href: "/sign-in", key: "signIn" as const }]),
     ...(authenticated && isAdmin
       ? [
           { href: "/admin", key: "adminProviders" as const },

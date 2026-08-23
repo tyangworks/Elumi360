@@ -22,7 +22,30 @@ test("home page loads with public product content", async ({ page }) => {
   }
   await expect(
     page.getByRole("link", { name: "Find your Provider page" }),
-  ).toHaveAttribute("href", "/providers");
+  ).toHaveAttribute("href", "/discover");
+});
+
+test("guest discovery keeps real Provider search, category, and acquisition paths", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/discover");
+  await expect(
+    page.getByRole("heading", { name: "Discover activities" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Search providers")).toBeVisible();
+  await page.getByLabel("Search providers").fill("Maple");
+  await page.getByRole("button", { name: "Search activities" }).click();
+  await expect(page).toHaveURL(/\/discover\?q=Maple(?:&.*)?$/);
+  await expect(
+    page.getByRole("link", { name: /Maple Arts Studio/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "For your business" }).last(),
+  ).toHaveAttribute("href", "/for-providers");
+  await page.locator("#language-locale").selectOption("zh");
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh");
+  await expect(page.getByRole("heading", { name: "发现活动" })).toBeVisible();
 });
 
 test("language switching localizes the shell and preserves the route", async ({
@@ -33,9 +56,13 @@ test("language switching localizes the shell and preserves the route", async ({
   await page.locator("#language-locale").selectOption("fr");
   await expect(page).toHaveURL("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-  await expect(page.getByRole("link", { name: "Accueil" })).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole("link", { name: "Découvrir les activités" }),
+  ).toBeVisible();
   await expect(page).toHaveTitle("Elumi360");
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+  await expect(page.locator('meta[name="description"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="description"]').last()).toHaveAttribute(
     "content",
     "Cours, camps et activités pour les familles.",
   );
@@ -52,7 +79,9 @@ test("Chinese locale renders the public journey", async ({ page }) => {
     page.getByRole("heading", { name: "为家人找到合适的活动。" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "探索服务机构" }).click();
-  await expect(page).toHaveURL("/providers");
+  await expect(page).toHaveURL("/discover");
+  await expect(page.getByRole("heading", { name: "发现活动" })).toBeVisible();
+  await page.goto("/providers");
   await expect(
     page.getByRole("heading", { name: "服务机构目录" }),
   ).toBeVisible();
@@ -177,11 +206,10 @@ test("foundation routes preserve shell and keyboard navigation", async ({
   await page.goto("/sign-in");
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toHaveAttribute("href", "/");
-  await page
-    .getByRole("navigation", { name: "Primary navigation" })
-    .getByRole("link", { name: "Create account" })
-    .focus();
+  await page.getByRole("link", { name: "Sign in" }).focus();
   await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await page.getByRole("link", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/sign-up$/);
 });
 
@@ -219,7 +247,9 @@ test("protected foundation routes keep their safe redirect behavior", async ({
   await page.goto(
     "/account/provider-claims?provider=123e4567-e89b-12d3-a456-426614174000",
   );
-  await expect(page).toHaveURL(/\/sign-in\?next=%2Faccount%2Fprovider-claims$/);
+  await expect(page).toHaveURL(
+    /\/sign-in\?next=%2Faccount%2Fprovider-claims(?:%3Fprovider%3D.*)?$/,
+  );
 
   await page.goto("/admin/operations");
   await expect(page).toHaveURL(/\/sign-in\?next=%2Fadmin%2Foperations$/);

@@ -4,10 +4,7 @@ import { appConfig } from "@/config/app";
 import { getRequestMessages } from "@/lib/i18n/server";
 import "./globals.css";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { messages } = await getRequestMessages();
-  return { title: appConfig.APP_NAME, description: messages.tagline };
-}
+export const metadata: Metadata = { title: appConfig.APP_NAME };
 
 export default async function RootLayout({
   children,

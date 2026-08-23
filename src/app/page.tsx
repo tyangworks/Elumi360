@@ -1,6 +1,13 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { appConfig } from "@/config/app";
 import { AppShell } from "@/components/shared/app-shell";
 import { getRequestMessages } from "@/lib/i18n/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { messages } = await getRequestMessages();
+  return { title: appConfig.APP_NAME, description: messages.tagline };
+}
 
 export default async function HomePage() {
   const { locale, messages } = await getRequestMessages();
@@ -28,7 +35,7 @@ export default async function HomePage() {
               {messages.homeDescription}
             </p>
             <form
-              action="/providers"
+              action="/discover"
               method="get"
               className="border-border bg-surface mt-8 flex max-w-2xl flex-wrap gap-2 rounded-xl border p-2 shadow-lg shadow-[#17312f0d] sm:flex-nowrap sm:items-center sm:pl-4"
             >
@@ -54,7 +61,7 @@ export default async function HomePage() {
             </form>
             <p className="text-muted mt-3 text-xs">
               {messages.homeBrowseHint} ·{" "}
-              <Link className="text-accent underline" href="/providers">
+              <Link className="text-accent underline" href="/discover">
                 {messages.homeExploreAction}
               </Link>
             </p>
@@ -68,7 +75,7 @@ export default async function HomePage() {
             </p>
             <Link
               className="text-accent mt-4 inline-flex font-bold underline"
-              href="/providers"
+              href="/discover"
             >
               {messages.homeClaimAction} →
             </Link>

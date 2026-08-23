@@ -26,6 +26,12 @@ vi.mock("@/lib/i18n/server", () => ({
       homeDescription: "Discover active local providers.",
       homeExploreAction: "Explore providers",
       homeClaimDescription: "Are you a provider?",
+      homeBrowseHint: "Try a search",
+      homeFutureConcept: "Provider information today",
+      providerFutureConcept: "Real Provider data.",
+      discoverActivities: "Discover activities",
+      discoverFooterFamilies: "For Families",
+      forProviders: "For your business",
       providerClaimAction: "Claim this provider",
       authIssue: "Authentication issue",
       returnToSignIn: "Return to sign in",
@@ -65,6 +71,6 @@ describe("home page", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Explore providers" }),
-    ).toHaveAttribute("href", "/providers");
+    ).toHaveAttribute("href", "/discover");
   });
 });

@@ -1,9 +1,18 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 
 import { AppShell } from "@/components/shared/app-shell";
 import { EmptyState, ErrorState } from "@/components/shared/status";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getPublicActivityCategories } from "@/modules/taxonomy/server";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { messages } = await getRequestMessages();
+  return {
+    title: `${messages.browseByCategory} | Elumi360`,
+    description: messages.browseByCategoryDescription,
+  };
+}
 
 export default async function CategoriesPage() {
   const { locale, messages } = await getRequestMessages();

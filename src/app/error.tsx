@@ -14,9 +14,10 @@ export default function Error({
         <LocaleText
           en="We could not load this page."
           fr="Nous n’avons pas pu charger cette page."
+          zh="无法加载此页面。"
         />
       }
-      retryLabel={<LocaleText en="Try again" fr="Réessayer" />}
+      retryLabel={<LocaleText en="Try again" fr="Réessayer" zh="重试" />}
       onRetry={reset}
     />
   );

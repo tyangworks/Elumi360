@@ -130,8 +130,3 @@ select {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
-
-html[lang="fr"] .locale-en,
-html:not([lang="fr"]) .locale-fr {
-  display: none;
-}

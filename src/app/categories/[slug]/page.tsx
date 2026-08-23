@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { AppShell } from "@/components/shared/app-shell";
@@ -8,6 +9,23 @@ import {
   getPublicActivityCategoryBySlug,
   getPublicProvidersForActivityCategory,
 } from "@/modules/taxonomy/server";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { locale, messages } = await getRequestMessages();
+  const result = await getPublicActivityCategoryBySlug((await params).slug);
+  if (!result.record) {
+    return { title: `${messages.categoryError} | Elumi360` };
+  }
+  const name = locale === "zh" ? result.record.name_zh : result.record.name_en;
+  return {
+    title: `${name} | ${messages.browseByCategory} | Elumi360`,
+    description: `${messages.browseByCategoryDescription} ${name}.`,
+  };
+}
 
 export default async function CategoryPage({
   params,

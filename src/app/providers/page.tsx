@@ -17,7 +17,10 @@ import {
 
 export async function generateMetadata(): Promise<Metadata> {
   const { messages } = await getRequestMessages();
-  return { title: `${messages.providerDirectory} | Elumi360` };
+  return {
+    title: `${messages.providerDirectory} | Elumi360`,
+    description: messages.providerDirectoryDescription,
+  };
 }
 
 function pageHref(

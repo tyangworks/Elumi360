@@ -23,8 +23,8 @@ describe("AppShell", () => {
     );
     expect(screen.getByRole("contentinfo")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Create account" }),
-    ).toHaveAttribute("href", "/sign-up");
+      screen.queryByRole("link", { name: "Create account" }),
+    ).not.toBeInTheDocument();
   });
 
   it("changes navigation for authenticated areas", () => {
@@ -50,7 +50,9 @@ describe("AppShell", () => {
       </AppShell>,
     );
 
-    expect(screen.getByRole("link", { name: "Accueil" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Découvrir les activités" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("combobox")).toHaveValue("fr");
   });
 });
