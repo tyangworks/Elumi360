@@ -138,8 +138,12 @@ Developer-ready state. TASK-032 remains blocked.
   `docs/TASK-030_VALIDATION.md`. The real Location domain is distinct from
   Provider contact address, with database-owned lifecycle, authorization,
   audit, public projection, localized management, and truthful failure states.
-- TASK-031 is current and Developer-ready at review cycle 0/4; implementation
-  has not started.
+- TASK-031 is COMPLETE. Implementation commit: `6d0ab8a`; tag:
+  `task-031-complete`. Independent Reviewer: APPROVE. Validation:
+  REPOSITORY-VERIFIED repository gates and HOST-VERIFIED Program/RLS evidence
+  recorded in `docs/TASK-031_VALIDATION.md`. The Program foundation preserves
+  Provider, Location, taxonomy, discovery, authorization, lifecycle, audit,
+  bilingual, accessibility, and truthful public boundaries.
 - Automation Governance v2 is active at `docs/AUTOMATION_GOVERNANCE.md`.
 - Routine Local Environment Self-Healing is active and inherited by future
   tasks by default; bounded recovery consumes zero Independent Review cycles.
