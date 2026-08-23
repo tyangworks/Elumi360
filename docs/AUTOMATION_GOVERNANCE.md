@@ -163,6 +163,14 @@ deterministic controller did not return that result. External worker prompts
 are not repository truth; canonical replacement contracts live in the
 automation workspace when scheduler definitions are not locally available.
 
+Persistent Worker contracts are task-number agnostic. They must not duplicate
+an authorized range or stop boundary from any historical or future wave. The
+deterministic controller is the sole executable authority for the active wave
+range and stop boundary, interpreted with the current TASK specification and
+this governance document. Workers may start work only when the current
+controller authorizes the current task and phase; a STOPPED controller result
+is the only worker basis for reporting an authorized wave as complete.
+
 ## Automation Contract fields
 
 Each active TASK contract declares governance version, review budget,
