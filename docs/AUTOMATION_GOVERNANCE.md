@@ -86,6 +86,41 @@ attempt limit, source and success/failure targets, and candidate when relevant.
 It becomes inactive when its owning task closes and cannot affect the next
 task. Historical TASK-024 through TASK-029 records remain immutable.
 
+### Routine Local Environment Self-Healing
+
+Routine Local Environment Self-Healing is enabled by default for every future
+Elumi360 task and autonomous wave unless a later approved Automation Governance
+version explicitly supersedes it. It covers low-risk, reversible,
+project-local development and test-runtime friction: a healthy compatible
+server that can be reused; a stale Elumi360-owned development/E2E server; an
+orphaned Elumi360-owned Node/test process; a missing or temporarily
+unresponsive local server; transient startup or command failures; temporary
+project-local runtime artifacts; and temporary reduced-Supabase test-runtime
+unavailability. Port 3100 is only one example.
+
+The required pattern is `DIAGNOSE → SAFE SELF-HEAL → RETRY → CONTINUE`, with
+bounded attempts and zero Independent Review cycles consumed. A healthy
+compatible server is reused. A clearly stale Elumi360-owned server or
+orphaned project-owned test process may be safely reclaimed and restarted with
+the canonical repository command. Unrelated or unknown processes are never
+automatically terminated, and Node processes must never be broadly killed.
+
+Self-healing may use bounded health checks and safe restarts of the current
+task's authorized local test runtime. Actions remain local, project-scoped,
+low-risk, reversible, and diagnosable: never disable tests, weaken
+validation/security, change firewall/network/Podman/WSL configuration, delete
+user files or data, mutate hosted Supabase, expose secrets, or reset a
+database unless the current task contract authorizes that reset. Unrelated
+worktree changes must not be removed.
+
+After bounded attempts are exhausted, or when ownership, safety,
+authorization, data-loss, security, hosted-infrastructure, elevated-access,
+system-configuration, or persistent-defect boundaries exist, use the normal
+`MANUAL_RECOVERY_REQUIRED` path. Routine inconvenience alone is not enough.
+The controller records the generic issue class, recoverability, attempt count,
+and maximum attempts inside the Developer/validation lifecycle; review
+accounting remains unchanged.
+
 Existing Elumi360 security rules remain binding: no secrets, service-role
 browser clients, elevated `NEXT_PUBLIC_*` credentials, client-trusted identity,
 or unnecessary hosted Supabase mutation. Database-owned authorization and
@@ -100,3 +135,6 @@ Each active TASK contract declares governance version, review budget,
 authoritative host required, DB reset, DB lint, generated DB types, RLS/security
 validation, browser E2E, mobile, EN/ZH, required PRE_REVIEW_GATE, Reviewer
 approval required for closure, and the wave stop boundary.
+Routine Local Environment Self-Healing is inherited by default. A task may
+restrict a specific recovery action only with a concrete approved safety
+reason; the full policy is not copied into individual TASK specifications.

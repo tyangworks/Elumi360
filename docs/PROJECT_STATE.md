@@ -141,6 +141,8 @@ Developer-ready state. TASK-032 remains blocked.
 - TASK-031 is current and Developer-ready at review cycle 0/4; implementation
   has not started.
 - Automation Governance v2 is active at `docs/AUTOMATION_GOVERNANCE.md`.
+- Routine Local Environment Self-Healing is active and inherited by future
+  tasks by default; bounded recovery consumes zero Independent Review cycles.
 - PRE_REVIEW_GATE, candidate fingerprints, candidate-bound evidence, and the
   approved-candidate closure lock are controller requirements.
 - TASK-030 and TASK-031 retain a maximum of four normal review cycles. The

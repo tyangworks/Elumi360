@@ -7,3 +7,8 @@ STOPPED/manual recovery, or exceptional review authorization, read
 Automation behavior must be reconstructed from repository and deterministic
 controller truth, not from remembered chat behavior alone. Do not duplicate the
 governance contract here.
+
+Before recommending `MANUAL_RECOVERY_REQUIRED` for routine local development,
+browser/E2E, server, process, or local-runtime friction, apply
+[`AUTOMATION_GOVERNANCE.md`](AUTOMATION_GOVERNANCE.md) → Routine Local
+Environment Self-Healing.
