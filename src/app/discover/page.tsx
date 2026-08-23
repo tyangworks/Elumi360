@@ -6,7 +6,10 @@ import { EmptyState, ErrorState } from "@/components/shared/status";
 import { Input } from "@/components/ui/input";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getPublicActivityCategories } from "@/modules/taxonomy/server";
-import { getDiscoveryResults } from "@/modules/discovery/server";
+import {
+  getDiscoveryPrograms,
+  getDiscoveryResults,
+} from "@/modules/discovery/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { messages } = await getRequestMessages();
@@ -45,12 +48,18 @@ export default async function DiscoverPage({
 }) {
   const { locale, messages } = await getRequestMessages();
   const params = await searchParams;
-  const [discovery, categories] = await Promise.all([
+  const [discovery, programs, categories] = await Promise.all([
     getDiscoveryResults(
       queryValue(params.q),
       queryValue(params.page),
       queryValue(params.category),
       queryValue(params.locality),
+    ),
+    getDiscoveryPrograms(
+      queryValue(params.q),
+      queryValue(params.category),
+      queryValue(params.locality),
+      queryValue(params.page),
     ),
     getPublicActivityCategories(),
   ]);
@@ -152,6 +161,54 @@ export default async function DiscoverPage({
           <p className="text-muted mt-3 text-sm">
             {messages.discoverLocalDiscoveryDescription}
           </p>
+        </section>
+
+        <section
+          aria-labelledby="discover-programs-title"
+          className="space-y-5"
+        >
+          <h2 id="discover-programs-title" className="text-2xl font-semibold">
+            {locale === "zh" ? "项目" : "Programs"}
+          </h2>
+          {programs.error ? (
+            <ErrorState
+              title={messages.providerDirectoryError}
+              messages={messages}
+            />
+          ) : programs.programs.length === 0 ? (
+            <p className="text-muted">
+              {locale === "zh"
+                ? "暂无匹配的已发布项目。"
+                : "No matching published programs yet."}
+            </p>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {programs.programs.map((program) => (
+                <Link
+                  key={program.id}
+                  href={program.href}
+                  className="border-border bg-surface rounded-2xl border p-5"
+                >
+                  <p className="text-accent text-sm">
+                    {locale === "zh" ? program.categoryZh : program.categoryEn}
+                  </p>
+                  <h3 className="mt-2 text-xl font-medium">
+                    {locale === "zh" ? program.titleZh : program.titleEn}
+                  </h3>
+                  {program.locality ? (
+                    <p className="text-muted mt-2 text-sm">
+                      {program.locality}
+                    </p>
+                  ) : null}
+                  <p className="text-muted mt-3 text-sm">
+                    {locale === "zh"
+                      ? (program.descriptionZh ?? program.descriptionEn)
+                      : program.descriptionEn}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
         <section

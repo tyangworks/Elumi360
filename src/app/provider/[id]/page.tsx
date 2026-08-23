@@ -13,6 +13,8 @@ import {
 } from "@/modules/providers/portal-server";
 import { getProviderLocations } from "@/modules/locations/server";
 import { LocationManager } from "@/modules/locations/components/location-manager";
+import { ProgramManager } from "@/modules/programs/components/program-manager";
+import { getProviderPrograms } from "@/modules/programs/server";
 
 export default async function ProviderEditPage({
   params,
@@ -33,6 +35,7 @@ export default async function ProviderEditPage({
   const taxonomy = await getProviderTaxonomyOptions(id);
   const memberships = await getProviderMemberships(id);
   const locations = await getProviderLocations(id);
+  const programs = await getProviderPrograms(id);
   return (
     <AppShell authenticated locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
@@ -42,6 +45,15 @@ export default async function ProviderEditPage({
           providerId={id}
           locations={locations.locations}
           error={locations.error}
+          messages={messages}
+        />
+        <ProgramManager
+          providerId={id}
+          programs={programs.programs}
+          locations={locations.locations}
+          categories={taxonomy.options.categories}
+          error={programs.error || taxonomy.error}
+          locale={locale}
           messages={messages}
         />
         {!taxonomy.error ? (

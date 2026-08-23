@@ -44,3 +44,32 @@ test("Provider can complete the Location workflow without knowing database IDs",
   await page.getByRole("button", { name: "Save location" }).click();
   await expect(page.getByText("Main studio")).toBeVisible();
 });
+
+test("Provider can create and publish a Program without database IDs", async ({
+  page,
+}) => {
+  const email = `elumi-program-e2e+${Date.now()}@example.com`;
+  const password = "LocalProgramE2EPassphrase 123!";
+  await page.goto("/provider/sign-up");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("link", { name: "Create a Provider" }).click();
+  await page.getByLabel("Public slug").fill(`program-e2e-${Date.now()}`);
+  await page.getByLabel("Provider name").fill("Program E2E Provider");
+  await page.getByRole("button", { name: "Save Provider profile" }).click();
+  await page.getByRole("link", { name: "Edit Provider profile" }).click();
+  await page
+    .getByRole("heading", { name: "Programs" })
+    .scrollIntoViewIfNeeded();
+  await page.getByRole("button", { name: "Create program" }).click();
+  await page
+    .locator('select[name="activity_category_id"]')
+    .selectOption({ index: 1 });
+  await page.getByLabel("Slug", { exact: true }).fill("intro-program");
+  await page.getByLabel("English title", { exact: true }).fill("Intro Program");
+  await page.getByLabel("Chinese title", { exact: true }).fill("入门项目");
+  await page.getByRole("button", { name: "Save location" }).last().click();
+  await expect(page.getByText("Intro Program")).toBeVisible();
+});

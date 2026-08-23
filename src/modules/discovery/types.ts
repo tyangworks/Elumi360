@@ -4,6 +4,17 @@ import type {
 } from "@/modules/providers/types";
 
 export type DiscoverySource = "providers";
+export type ProgramDiscoveryCard = Readonly<{
+  id: string;
+  href: string;
+  titleEn: string;
+  titleZh: string;
+  descriptionEn: string | null;
+  descriptionZh: string | null;
+  categoryEn: string;
+  categoryZh: string;
+  locality: string | null;
+}>;
 
 export type DiscoveryCard = Readonly<{
   id: string;

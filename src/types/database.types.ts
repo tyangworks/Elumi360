@@ -241,6 +241,114 @@ export type Database = {
         };
         Relationships: [];
       };
+      program_locations: {
+        Row: {
+          created_at: string;
+          location_id: string;
+          program_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          location_id: string;
+          program_id: string;
+        };
+        Update: {
+          created_at?: string;
+          location_id?: string;
+          program_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "program_locations_location_id_fkey";
+            columns: ["location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "program_locations_program_id_fkey";
+            columns: ["program_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      programs: {
+        Row: {
+          activity_category_id: string;
+          age_max: number | null;
+          age_min: number | null;
+          created_at: string;
+          description_en: string | null;
+          description_zh: string | null;
+          id: string;
+          media: Json;
+          provider_id: string;
+          short_description_en: string | null;
+          short_description_zh: string | null;
+          skill_level: string | null;
+          slug: string;
+          status: Database["public"]["Enums"]["program_status"];
+          title_en: string;
+          title_zh: string;
+          updated_at: string;
+        };
+        Insert: {
+          activity_category_id: string;
+          age_max?: number | null;
+          age_min?: number | null;
+          created_at?: string;
+          description_en?: string | null;
+          description_zh?: string | null;
+          id?: string;
+          media?: Json;
+          provider_id: string;
+          short_description_en?: string | null;
+          short_description_zh?: string | null;
+          skill_level?: string | null;
+          slug: string;
+          status?: Database["public"]["Enums"]["program_status"];
+          title_en: string;
+          title_zh: string;
+          updated_at?: string;
+        };
+        Update: {
+          activity_category_id?: string;
+          age_max?: number | null;
+          age_min?: number | null;
+          created_at?: string;
+          description_en?: string | null;
+          description_zh?: string | null;
+          id?: string;
+          media?: Json;
+          provider_id?: string;
+          short_description_en?: string | null;
+          short_description_zh?: string | null;
+          skill_level?: string | null;
+          slug?: string;
+          status?: Database["public"]["Enums"]["program_status"];
+          title_en?: string;
+          title_zh?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "programs_activity_category_id_fkey";
+            columns: ["activity_category_id"];
+            isOneToOne: false;
+            referencedRelation: "activity_categories";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "programs_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       provider_activity_categories: {
         Row: {
           activity_category_id: string;
@@ -829,6 +937,34 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      admin_list_programs: {
+        Args: { p_provider_id: string };
+        Returns: {
+          activity_category_id: string;
+          age_max: number | null;
+          age_min: number | null;
+          created_at: string;
+          description_en: string | null;
+          description_zh: string | null;
+          id: string;
+          media: Json;
+          provider_id: string;
+          short_description_en: string | null;
+          short_description_zh: string | null;
+          skill_level: string | null;
+          slug: string;
+          status: Database["public"]["Enums"]["program_status"];
+          title_en: string;
+          title_zh: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "programs";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       admin_list_provider_memberships: {
         Args: { p_provider_id: string };
         Returns: {
@@ -1083,6 +1219,11 @@ export type Database = {
         Args: { p_payload: Json };
         Returns: undefined;
       };
+      program_media_is_valid: { Args: { p_media: Json }; Returns: boolean };
+      program_validate_payload: {
+        Args: { p_payload: Json };
+        Returns: undefined;
+      };
       provider_assign_taxonomy: {
         Args: {
           p_activity_category_ids?: string[];
@@ -1093,6 +1234,10 @@ export type Database = {
       };
       provider_create_for_owner: { Args: { p_payload: Json }; Returns: string };
       provider_create_location: {
+        Args: { p_payload: Json; p_provider_id: string };
+        Returns: string;
+      };
+      provider_create_program: {
         Args: { p_payload: Json; p_provider_id: string };
         Returns: string;
       };
@@ -1203,6 +1348,34 @@ export type Database = {
           status: Database["public"]["Enums"]["provider_membership_status"];
         }[];
       };
+      provider_list_programs: {
+        Args: { p_provider_id: string };
+        Returns: {
+          activity_category_id: string;
+          age_max: number | null;
+          age_min: number | null;
+          created_at: string;
+          description_en: string | null;
+          description_zh: string | null;
+          id: string;
+          media: Json;
+          provider_id: string;
+          short_description_en: string | null;
+          short_description_zh: string | null;
+          skill_level: string | null;
+          slug: string;
+          status: Database["public"]["Enums"]["program_status"];
+          title_en: string;
+          title_zh: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "programs";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       provider_set_location_status: {
         Args: {
           p_expected_updated_at: string;
@@ -1210,6 +1383,14 @@ export type Database = {
           p_status: Database["public"]["Enums"]["location_status"];
         };
         Returns: string;
+      };
+      provider_set_program_status: {
+        Args: {
+          p_expected_updated_at: string;
+          p_program_id: string;
+          p_status: Database["public"]["Enums"]["program_status"];
+        };
+        Returns: undefined;
       };
       provider_update_for_member: {
         Args: {
@@ -1227,9 +1408,41 @@ export type Database = {
         };
         Returns: string;
       };
+      provider_update_program: {
+        Args: {
+          p_expected_updated_at: string;
+          p_payload: Json;
+          p_program_id: string;
+        };
+        Returns: undefined;
+      };
       public_activity_category_alias_matches: {
         Args: { p_category_id: string; p_query_pattern: string };
         Returns: boolean;
+      };
+      public_list_discoverable_programs: {
+        Args: {
+          p_category?: string;
+          p_locality?: string;
+          p_page?: number;
+          p_query?: string;
+        };
+        Returns: {
+          activity_category_id: string;
+          category_name_en: string;
+          category_name_zh: string;
+          id: string;
+          locality: string;
+          media: Json;
+          provider_id: string;
+          provider_name_en: string;
+          provider_name_zh: string;
+          provider_slug: string;
+          short_description_en: string;
+          short_description_zh: string;
+          title_en: string;
+          title_zh: string;
+        }[];
       };
       public_list_locations: {
         Args: { p_provider_id: string };
@@ -1256,6 +1469,34 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      public_list_programs: {
+        Args: { p_provider_id: string };
+        Returns: {
+          activity_category_id: string;
+          age_max: number | null;
+          age_min: number | null;
+          created_at: string;
+          description_en: string | null;
+          description_zh: string | null;
+          id: string;
+          media: Json;
+          provider_id: string;
+          short_description_en: string | null;
+          short_description_zh: string | null;
+          skill_level: string | null;
+          slug: string;
+          status: Database["public"]["Enums"]["program_status"];
+          title_en: string;
+          title_zh: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "programs";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       publish_provider_import_record: {
         Args: { p_record_id: string };
         Returns: string;
@@ -1272,6 +1513,15 @@ export type Database = {
         Returns: string;
       };
       record_location_audit_event: {
+        Args: {
+          p_correlation_id?: string;
+          p_outcome?: string;
+          p_reason?: string;
+          p_target_id?: string;
+        };
+        Returns: string;
+      };
+      record_program_audit_event: {
         Args: {
           p_correlation_id?: string;
           p_outcome?: string;
@@ -1326,6 +1576,7 @@ export type Database = {
     Enums: {
       location_status: "active" | "inactive";
       platform_role: "admin";
+      program_status: "draft" | "active" | "published";
       provider_claim_request_status:
         "pending" | "withdrawn" | "approved" | "rejected";
       provider_import_batch_status: "review" | "completed";
@@ -1467,6 +1718,7 @@ export const Constants = {
     Enums: {
       location_status: ["active", "inactive"],
       platform_role: ["admin"],
+      program_status: ["draft", "active", "published"],
       provider_claim_request_status: [
         "pending",
         "withdrawn",

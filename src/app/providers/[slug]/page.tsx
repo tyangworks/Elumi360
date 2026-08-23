@@ -14,6 +14,7 @@ import {
   localizedProviderName,
 } from "@/modules/providers/types";
 import { getPublicLocations } from "@/modules/locations/server";
+import { getPublicPrograms } from "@/modules/programs/server";
 
 const socialLabels: Record<string, string> = {
   facebook: "Facebook",
@@ -77,6 +78,7 @@ export default async function ProviderDetailPage({
 
   const provider = result.provider;
   const locations = await getPublicLocations(provider.id);
+  const programs = await getPublicPrograms(provider.id);
   const claims = await getVerifiedAuthClaims();
 
   return (
@@ -318,6 +320,75 @@ export default async function ProviderDetailPage({
                     {messages.providerWebsite} ↗
                   </a>
                 ) : null}
+                <section
+                  className="mt-8 space-y-3"
+                  aria-labelledby="provider-programs"
+                >
+                  <h2 id="provider-programs" className="text-lg font-semibold">
+                    {locale === "zh" ? "项目" : "Programs"}
+                  </h2>
+                  {programs.error ? (
+                    <p className="text-danger text-sm" role="alert">
+                      {messages.pageLoadError}
+                    </p>
+                  ) : programs.programs.length === 0 ? (
+                    <p className="text-muted text-sm">
+                      {locale === "zh"
+                        ? "暂无已发布项目。"
+                        : "No published programs yet."}
+                    </p>
+                  ) : (
+                    <ul className="grid gap-3 sm:grid-cols-2">
+                      {programs.programs.map((program) => (
+                        <li
+                          key={program.id}
+                          className="border-border rounded-md border p-4"
+                        >
+                          <h3 className="font-semibold">
+                            {locale === "zh"
+                              ? program.title_zh
+                              : program.title_en}
+                          </h3>
+                          {(
+                            locale === "zh"
+                              ? program.short_description_zh
+                              : program.short_description_en
+                          ) ? (
+                            <p className="text-muted mt-2 text-sm">
+                              {locale === "zh"
+                                ? program.short_description_zh
+                                : program.short_description_en}
+                            </p>
+                          ) : null}
+                          {Array.isArray(program.media)
+                            ? program.media.map((item) =>
+                                typeof item === "object" &&
+                                item !== null &&
+                                "url" in item &&
+                                typeof item.url === "string" ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    key={item.url}
+                                    src={item.url}
+                                    alt={
+                                      locale === "zh"
+                                        ? typeof item.alt_zh === "string"
+                                          ? item.alt_zh
+                                          : program.title_zh
+                                        : typeof item.alt_en === "string"
+                                          ? item.alt_en
+                                          : program.title_en
+                                    }
+                                    className="mt-3 max-h-48 w-full rounded-md object-cover"
+                                  />
+                                ) : null,
+                              )
+                            : null}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
                 {publicSocialLinks(provider.social_links).length ? (
                   <nav
                     className="mt-6 flex flex-wrap gap-3 text-sm"

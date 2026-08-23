@@ -14,6 +14,7 @@ import {
 } from "@/modules/admin/providers/components/provider-form";
 import { getAdminLocations } from "@/modules/locations/server";
 import { AdminLocationList } from "@/modules/locations/components/admin-location-list";
+import { getAdminPrograms } from "@/modules/programs/server";
 export default async function AdminProviderPage({
   params,
 }: {
@@ -31,6 +32,7 @@ export default async function AdminProviderPage({
   if (!provider) notFound();
   const memberships = await getAdminProviderMemberships(id);
   const locations = await getAdminLocations(id);
+  const programs = await getAdminPrograms(id);
   return (
     <AppShell authenticated isAdmin locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
@@ -45,6 +47,37 @@ export default async function AdminProviderPage({
           error={locations.error}
           messages={messages}
         />
+        <section
+          className="border-border bg-surface rounded-2xl border p-5"
+          aria-labelledby="admin-programs-title"
+        >
+          <h2 id="admin-programs-title" className="text-xl font-semibold">
+            {locale === "zh" ? "项目检查" : "Program inspection"}
+          </h2>
+          {programs.error ? (
+            <p className="text-danger mt-3" role="alert">
+              {messages.adminOperationFailed}
+            </p>
+          ) : programs.programs.length === 0 ? (
+            <p className="text-muted mt-3">
+              {locale === "zh" ? "暂无项目。" : "No programs."}
+            </p>
+          ) : (
+            <ul className="mt-3 grid gap-2">
+              {programs.programs.map((program) => (
+                <li
+                  className="border-border rounded-md border p-3 text-sm"
+                  key={program.id}
+                >
+                  <span className="font-semibold">
+                    {locale === "zh" ? program.title_zh : program.title_en}
+                  </span>{" "}
+                  · {program.status}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
         <section
           className="border-border bg-surface rounded-2xl border p-5"
           aria-labelledby="provider-memberships-title"
