@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 
 import { AppShell } from "@/components/shared/app-shell";
-import { ErrorState } from "@/components/shared/status";
+import { EmptyState, ErrorState } from "@/components/shared/status";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getSafeInternalRedirectPath } from "@/modules/auth/redirects";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
@@ -45,131 +45,194 @@ export default async function AdminPage({
               {messages.adminWorkspace}
             </p>
             <h1 id="admin-title" className="mt-2 text-4xl font-medium">
-              {messages.adminProviders}
+              {messages.adminWorkspace}
             </h1>
           </div>
-          <Link
-            className="bg-accent rounded-md px-4 py-2 font-semibold text-white"
-            href="/admin/providers/new"
-          >
-            {messages.adminProviderNew}
-          </Link>
-          <Link
-            className="underline"
-            href={`/api/admin/providers/export?q=${encodeURIComponent(params.q ?? "")}&status=${encodeURIComponent(params.status ?? "")}`}
-          >
-            {messages.adminProviderExport}
-          </Link>
         </header>
-        <form
-          className="border-border bg-surface grid gap-3 rounded-xl border p-4 sm:grid-cols-[1fr_auto_auto]"
-          method="get"
+        <nav
+          aria-label="Admin areas"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
-          <input
-            aria-label={messages.adminProviderSearch}
-            name="q"
-            defaultValue={params.q}
-            placeholder={messages.adminProviderSearch}
-            className="border-border min-h-10 rounded-md border px-3"
-          />
-          <select
-            aria-label={messages.adminProviderStatus}
-            name="status"
-            defaultValue={params.status ?? ""}
-            className="border-border min-h-10 rounded-md border px-3"
-          >
-            <option value="">{messages.adminProviderStatus}</option>
-            <option value="active">{messages.adminStatusActive}</option>
-            <option value="inactive">{messages.adminStatusInactive}</option>
-          </select>
-          <select
-            aria-label={messages.adminProviderSort}
-            name="sort"
-            defaultValue={params.sort ?? "updated_desc"}
-            className="border-border min-h-10 rounded-md border px-3"
-          >
-            <option value="updated_desc">
-              {messages.adminProviderSortUpdated}
-            </option>
-            <option value="name_asc">
-              {messages.adminProviderSortNameAsc}
-            </option>
-            <option value="name_desc">
-              {messages.adminProviderSortNameDesc}
-            </option>
-          </select>
-          <button
-            className="bg-accent rounded-md px-4 font-semibold text-white"
-            type="submit"
-          >
-            {messages.providerApplyFilters}
-          </button>
-        </form>
-        {result.error ? (
-          <ErrorState
-            title={messages.adminOperationsError}
-            messages={messages}
-          />
-        ) : (
-          <div className="grid gap-4">
-            {result.providers.map((provider) => (
-              <article
-                key={provider.id}
-                className="border-border bg-surface flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5"
+          {[
+            {
+              href: "/admin",
+              label: messages.adminProviders,
+              description: messages.adminProviderSearch,
+            },
+            {
+              href: "/admin/operations",
+              label: messages.adminOperations,
+              description: messages.adminOperationsDescription,
+            },
+            {
+              href: "/admin/taxonomy",
+              label: messages.adminTaxonomy,
+              description: messages.adminTaxonomyDescription,
+            },
+            {
+              href: "/admin/imports",
+              label: messages.adminImportWorkbench,
+              description: messages.adminImportDescription,
+            },
+            {
+              href: "/admin/audit",
+              label: messages.adminAuditTitle,
+              description: messages.adminAuditDescription,
+            },
+          ].map((area) => (
+            <Link
+              key={area.href}
+              href={area.href}
+              className="border-border bg-surface hover:border-accent rounded-xl border p-4"
+            >
+              <strong className="block">{area.label}</strong>
+              <span className="text-muted mt-1 block text-sm">
+                {area.description}
+              </span>
+            </Link>
+          ))}
+        </nav>
+        <section
+          aria-labelledby="admin-marketplace-title"
+          className="space-y-4"
+        >
+          <header className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2
+                id="admin-marketplace-title"
+                className="text-2xl font-semibold"
               >
-                <div>
-                  <h2 className="text-lg font-semibold">{provider.name}</h2>
-                  <p className="text-muted text-sm">
-                    /{provider.slug} · {provider.category ?? messages.providers}{" "}
-                    ·{" "}
-                    {provider.status === "active"
-                      ? messages.adminStatusActive
-                      : messages.adminStatusInactive}
-                  </p>
-                </div>
-                <div className="flex gap-3">
-                  <Link
-                    className="border-border rounded-md border px-3 py-2 text-sm"
-                    href={`/admin/providers/${provider.id}`}
-                  >
-                    {messages.adminProviderEdit}
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-        {!result.error && (result.page > 1 || result.hasNextPage) ? (
-          <nav
-            className="flex justify-between"
-            aria-label="Provider pagination"
-          >
-            {result.page > 1 ? (
+                {messages.adminProviders}
+              </h2>
+              <p className="text-muted mt-1 text-sm">
+                {messages.adminProviderSearch}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
               <Link
-                className="underline"
-                href={`/admin?q=${encodeURIComponent(params.q ?? "")}&status=${encodeURIComponent(params.status ?? "")}&sort=${encodeURIComponent(params.sort ?? "updated_desc")}&page=${result.page - 1}`}
+                className="bg-accent rounded-md px-4 py-2 font-semibold text-white"
+                href="/admin/providers/new"
               >
-                {messages.providerPrevious}
+                {messages.adminProviderNew}
               </Link>
-            ) : (
-              <span />
-            )}
-            {result.hasNextPage ? (
               <Link
-                className="underline"
-                href={`/admin?q=${encodeURIComponent(params.q ?? "")}&status=${encodeURIComponent(params.status ?? "")}&sort=${encodeURIComponent(params.sort ?? "updated_desc")}&page=${result.page + 1}`}
+                className="border-border rounded-md border px-4 py-2 text-sm"
+                href={`/api/admin/providers/export?q=${encodeURIComponent(params.q ?? "")}&status=${encodeURIComponent(params.status ?? "")}`}
               >
-                {messages.providerNext}
+                {messages.adminProviderExport}
               </Link>
-            ) : null}
-          </nav>
-        ) : null}
-        <Link className="underline" href="/admin/operations">
-          {messages.adminOperations}
-        </Link>
-        <Link className="underline" href="/admin/audit">
-          {messages.adminAuditTitle}
-        </Link>
+            </div>
+          </header>
+          <form
+            className="border-border bg-surface grid gap-3 rounded-xl border p-4 sm:grid-cols-[1fr_auto_auto]"
+            method="get"
+          >
+            <input
+              aria-label={messages.adminProviderSearch}
+              name="q"
+              defaultValue={params.q}
+              placeholder={messages.adminProviderSearch}
+              className="border-border min-h-10 rounded-md border px-3"
+            />
+            <select
+              aria-label={messages.adminProviderStatus}
+              name="status"
+              defaultValue={params.status ?? ""}
+              className="border-border min-h-10 rounded-md border px-3"
+            >
+              <option value="">{messages.adminProviderStatus}</option>
+              <option value="active">{messages.adminStatusActive}</option>
+              <option value="inactive">{messages.adminStatusInactive}</option>
+            </select>
+            <select
+              aria-label={messages.adminProviderSort}
+              name="sort"
+              defaultValue={params.sort ?? "updated_desc"}
+              className="border-border min-h-10 rounded-md border px-3"
+            >
+              <option value="updated_desc">
+                {messages.adminProviderSortUpdated}
+              </option>
+              <option value="name_asc">
+                {messages.adminProviderSortNameAsc}
+              </option>
+              <option value="name_desc">
+                {messages.adminProviderSortNameDesc}
+              </option>
+            </select>
+            <button
+              className="bg-accent rounded-md px-4 font-semibold text-white"
+              type="submit"
+            >
+              {messages.providerApplyFilters}
+            </button>
+          </form>
+          {result.error ? (
+            <ErrorState
+              title={messages.adminOperationsError}
+              messages={messages}
+            />
+          ) : (
+            <div className="grid gap-4">
+              {!result.providers.length ? (
+                <EmptyState
+                  title={messages.providerDirectoryEmpty}
+                  description={messages.adminProviderSearch}
+                />
+              ) : null}
+              {result.providers.map((provider) => (
+                <article
+                  key={provider.id}
+                  className="border-border bg-surface flex flex-wrap items-center justify-between gap-4 rounded-xl border p-5"
+                >
+                  <div>
+                    <h2 className="text-lg font-semibold">{provider.name}</h2>
+                    <p className="text-muted text-sm">
+                      /{provider.slug} ·{" "}
+                      {provider.category ?? messages.providers} ·{" "}
+                      {provider.status === "active"
+                        ? messages.adminStatusActive
+                        : messages.adminStatusInactive}
+                    </p>
+                  </div>
+                  <div className="flex gap-3">
+                    <Link
+                      className="border-border rounded-md border px-3 py-2 text-sm"
+                      href={`/admin/providers/${provider.id}`}
+                    >
+                      {messages.adminProviderEdit}
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+          {!result.error && (result.page > 1 || result.hasNextPage) ? (
+            <nav
+              className="flex justify-between"
+              aria-label="Provider pagination"
+            >
+              {result.page > 1 ? (
+                <Link
+                  className="underline"
+                  href={`/admin?q=${encodeURIComponent(params.q ?? "")}&status=${encodeURIComponent(params.status ?? "")}&sort=${encodeURIComponent(params.sort ?? "updated_desc")}&page=${result.page - 1}`}
+                >
+                  {messages.providerPrevious}
+                </Link>
+              ) : (
+                <span />
+              )}
+              {result.hasNextPage ? (
+                <Link
+                  className="underline"
+                  href={`/admin?q=${encodeURIComponent(params.q ?? "")}&status=${encodeURIComponent(params.status ?? "")}&sort=${encodeURIComponent(params.sort ?? "updated_desc")}&page=${result.page + 1}`}
+                >
+                  {messages.providerNext}
+                </Link>
+              ) : null}
+            </nav>
+          ) : null}
+        </section>
       </section>
     </AppShell>
   );

@@ -22,7 +22,7 @@ export default async function AdminOperationsPage() {
   const result = await getAdminOperations();
 
   return (
-    <AppShell authenticated locale={locale} messages={messages}>
+    <AppShell authenticated isAdmin locale={locale} messages={messages}>
       <section
         className="mx-auto w-full max-w-5xl space-y-8"
         aria-labelledby="admin-operations-title"

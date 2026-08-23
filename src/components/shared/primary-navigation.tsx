@@ -22,7 +22,7 @@ export function PrimaryNavigation({
   messages: Messages;
 }) {
   const pathname = usePathname() ?? "/";
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
   const links = [
     ...publicLinks,
     { href: "/for-providers", key: "forProviders" as const },
@@ -30,12 +30,7 @@ export function PrimaryNavigation({
       ? [{ href: "/account", key: "account" as const }]
       : [{ href: "/sign-in", key: "signIn" as const }]),
     ...(authenticated && isAdmin
-      ? [
-          { href: "/admin", key: "adminProviders" as const },
-          { href: "/admin/taxonomy", key: "adminTaxonomy" as const },
-          { href: "/admin/imports", key: "adminImportWorkbench" as const },
-          { href: "/admin/audit", key: "adminAuditTitle" as const },
-        ]
+      ? [{ href: "/admin", key: "adminWorkspace" as const }]
       : []),
   ];
 
@@ -71,6 +66,7 @@ export function PrimaryNavigation({
               }`}
               href={href}
               key={href}
+              onClick={() => setIsOpen(false)}
             >
               {messages[key]}
             </Link>

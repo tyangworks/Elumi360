@@ -21,7 +21,7 @@ test("home page loads with public product content", async ({ page }) => {
     ).toBeLessThanOrEqual(viewport);
   }
   await expect(
-    page.getByRole("link", { name: "Find your Provider page" }),
+    page.getByRole("link", { name: "Explore providers" }).first(),
   ).toHaveAttribute("href", "/discover");
 });
 
@@ -78,7 +78,7 @@ test("Chinese locale renders the public journey", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "为家人找到合适的活动。" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "探索服务机构" }).click();
+  await page.getByRole("link", { name: "探索服务机构" }).first().click();
   await expect(page).toHaveURL("/discover");
   await expect(page.getByRole("heading", { name: "发现活动" })).toBeVisible();
   await page.goto("/providers");
@@ -98,7 +98,7 @@ test("TASK-022 Chinese profile search and public profile fields remain discovera
 }) => {
   await page.goto("/");
   await page.locator("#language-locale").selectOption("zh");
-  await page.getByRole("link", { name: "探索服务机构" }).click();
+  await page.getByRole("link", { name: "探索服务机构" }).first().click();
   await page.goto("/providers?q=%E6%9E%AB%E5%8F%B6&category=&locality=");
   await expect(
     page.getByRole("link", { name: /枫叶艺术工作室/ }),
@@ -121,6 +121,13 @@ test("directory search, detail navigation, and mobile navigation remain usable",
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(
+    page.getByRole("link", { name: "Providers", exact: true }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Providers", exact: true }).click();
+  await expect(page).toHaveURL("/providers");
   await page.goto("/providers");
   await expect(page.getByLabel("Category")).toBeVisible();
   await expect(page.getByLabel("Location")).toBeVisible();
@@ -138,7 +145,8 @@ test("directory search, detail navigation, and mobile navigation remain usable",
     "href",
     "/sign-in?next=%2Fproviders%2Falpha-claims-provider",
   );
-  await page.getByRole("link", { name: "Providers" }).click();
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await page.getByRole("link", { name: "Providers", exact: true }).click();
   await expect(page).toHaveURL("/providers");
 });
 

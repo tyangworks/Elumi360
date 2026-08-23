@@ -8,6 +8,7 @@ const getPublicPrograms = vi.fn();
 const getPublicSessions = vi.fn();
 const getPublicOccurrences = vi.fn();
 const getPublicOccurrenceInventory = vi.fn();
+const hasCurrentProviderMembership = vi.fn();
 
 vi.mock("next/navigation", () => ({ notFound: vi.fn() }));
 vi.mock("@/components/shared/app-shell", () => ({
@@ -40,6 +41,9 @@ vi.mock("@/modules/programs/server", () => ({ getPublicPrograms }));
 vi.mock("@/modules/sessions/server", () => ({ getPublicSessions }));
 vi.mock("@/modules/occurrences/server", () => ({ getPublicOccurrences }));
 vi.mock("@/modules/inventory/server", () => ({ getPublicOccurrenceInventory }));
+vi.mock("@/modules/providers/server/membership", () => ({
+  hasCurrentProviderMembership,
+}));
 
 describe("Provider detail claim CTA", () => {
   afterEach(() => cleanup());
@@ -54,6 +58,7 @@ describe("Provider detail claim CTA", () => {
       inventory: [],
       error: false,
     });
+    hasCurrentProviderMembership.mockResolvedValue(false);
     getPublicProviderBySlug.mockResolvedValue({
       status: "found",
       provider: {
@@ -91,5 +96,19 @@ describe("Provider detail claim CTA", () => {
       "href",
       "/account/provider-claims?provider=123e4567-e89b-12d3-a456-426614174000",
     );
+  });
+
+  it("does not show a claim CTA to the current Provider member", async () => {
+    getVerifiedAuthClaims.mockResolvedValue({ sub: "profile-1" });
+    hasCurrentProviderMembership.mockResolvedValue(true);
+    const { default: ProviderDetailPage } = await import("./page");
+    render(
+      await ProviderDetailPage({
+        params: Promise.resolve({ slug: "north-star" }),
+      }),
+    );
+    expect(
+      screen.queryByRole("link", { name: "Claim this provider" }),
+    ).not.toBeInTheDocument();
   });
 });

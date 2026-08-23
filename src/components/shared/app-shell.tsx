@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/i18n/locales";
 
 import { LanguageSwitcher } from "./language-switcher";
 import { PrimaryNavigation } from "./primary-navigation";
+import { AdminNavigation } from "./admin-navigation";
 
 function Header({
   authenticated,
@@ -84,6 +85,7 @@ export function AppShell({
         messages={messages}
       />
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-10 sm:px-6 sm:py-14">
+        {isAdmin ? <AdminNavigation messages={messages} /> : null}
         {children}
       </main>
       <Footer messages={messages} />

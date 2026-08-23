@@ -18,6 +18,7 @@ import { getPublicPrograms } from "@/modules/programs/server";
 import { getPublicSessions } from "@/modules/sessions/server";
 import { getPublicOccurrences } from "@/modules/occurrences/server";
 import { getPublicOccurrenceInventory } from "@/modules/inventory/server";
+import { hasCurrentProviderMembership } from "@/modules/providers/server/membership";
 
 const socialLabels: Record<string, string> = {
   facebook: "Facebook",
@@ -86,6 +87,14 @@ export default async function ProviderDetailPage({
   const occurrences = await getPublicOccurrences(provider.id);
   const publicInventory = await getPublicOccurrenceInventory(provider.id);
   const claims = await getVerifiedAuthClaims();
+  let currentViewerIsProviderMember = false;
+  try {
+    currentViewerIsProviderMember = await hasCurrentProviderMembership(
+      provider.id,
+    );
+  } catch {
+    currentViewerIsProviderMember = false;
+  }
 
   return (
     <AppShell locale={locale} messages={messages}>
@@ -557,41 +566,45 @@ export default async function ProviderDetailPage({
                     ).format(new Date(provider.updated_at))}
                   </p>
                 ) : null}
-                <div className="bg-surface-muted mt-8 rounded-xl border-l-4 border-[#e5b34f] p-4">
-                  <h2 className="text-base font-semibold">
-                    {messages.claimReviewedTitle}
-                  </h2>
-                  <p className="text-muted mt-2 text-sm leading-6">
-                    {messages.claimReviewedDescription}
-                  </p>
-                  <ol className="text-muted mt-4 grid gap-2 text-xs sm:grid-cols-3">
-                    <li>
-                      <strong className="text-accent mr-1">01</strong>
-                      {messages.claimStepFind}
-                    </li>
-                    <li>
-                      <strong className="text-accent mr-1">02</strong>
-                      {messages.claimStepSignIn}
-                    </li>
-                    <li>
-                      <strong className="text-accent mr-1">03</strong>
-                      {messages.claimStepReview}
-                    </li>
-                  </ol>
+                {!currentViewerIsProviderMember ? (
+                  <div className="bg-surface-muted mt-8 rounded-xl border-l-4 border-[#e5b34f] p-4">
+                    <h2 className="text-base font-semibold">
+                      {messages.claimReviewedTitle}
+                    </h2>
+                    <p className="text-muted mt-2 text-sm leading-6">
+                      {messages.claimReviewedDescription}
+                    </p>
+                    <ol className="text-muted mt-4 grid gap-2 text-xs sm:grid-cols-3">
+                      <li>
+                        <strong className="text-accent mr-1">01</strong>
+                        {messages.claimStepFind}
+                      </li>
+                      <li>
+                        <strong className="text-accent mr-1">02</strong>
+                        {messages.claimStepSignIn}
+                      </li>
+                      <li>
+                        <strong className="text-accent mr-1">03</strong>
+                        {messages.claimStepReview}
+                      </li>
+                    </ol>
+                  </div>
+                ) : null}
+              </div>
+              {!currentViewerIsProviderMember ? (
+                <div className="lg:min-w-48">
+                  <Link
+                    className="bg-accent hover:bg-accent-strong inline-flex min-h-11 w-full items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white"
+                    href={
+                      claims
+                        ? `/account/provider-claims?provider=${provider.id}`
+                        : signInPath(undefined, `/providers/${provider.slug}`)
+                    }
+                  >
+                    {messages.providerClaimAction}
+                  </Link>
                 </div>
-              </div>
-              <div className="lg:min-w-48">
-                <Link
-                  className="bg-accent hover:bg-accent-strong inline-flex min-h-11 w-full items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white"
-                  href={
-                    claims
-                      ? `/account/provider-claims?provider=${provider.id}`
-                      : signInPath(undefined, `/providers/${provider.slug}`)
-                  }
-                >
-                  {messages.providerClaimAction}
-                </Link>
-              </div>
+              ) : null}
             </div>
           </div>
         </div>

@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import HomePage from "@/app/page";
+import { getDiscoveryResults } from "@/modules/discovery/server";
+import { getPublicActivityCategories } from "@/modules/taxonomy/server";
 
 vi.mock("@/lib/i18n/server", () => ({
   getRequestMessages: vi.fn(async () => ({
@@ -33,6 +35,9 @@ vi.mock("@/lib/i18n/server", () => ({
       discoverFooterFamilies: "For Families",
       forProviders: "For your business",
       providerClaimAction: "Claim this provider",
+      providerDirectoryError: "We could not load the provider directory.",
+      categoryError: "We could not load categories.",
+      categoryEmpty: "No active categories are available yet.",
       authIssue: "Authentication issue",
       returnToSignIn: "Return to sign in",
       checkEmail: "Check your email",
@@ -60,6 +65,24 @@ vi.mock("@/lib/i18n/server", () => ({
   })),
 }));
 
+vi.mock("@/modules/discovery/server", () => ({
+  getDiscoveryResults: vi.fn(async () => ({
+    cards: [],
+    filters: { categories: [], localities: [] },
+    page: 1,
+    hasNextPage: false,
+    error: false,
+  })),
+  getDiscoveryPrograms: vi.fn(async () => ({ programs: [], error: false })),
+}));
+
+vi.mock("@/modules/taxonomy/server", () => ({
+  getPublicActivityCategories: vi.fn(async () => ({
+    records: [],
+    error: false,
+  })),
+}));
+
 describe("home page", () => {
   it("renders the public product entry point", async () => {
     render(await HomePage());
@@ -72,5 +95,30 @@ describe("home page", () => {
     expect(
       screen.getByRole("link", { name: "Explore providers" }),
     ).toHaveAttribute("href", "/discover");
+  });
+
+  it("keeps discovery and category failures distinct from empty states", async () => {
+    vi.mocked(getDiscoveryResults).mockResolvedValueOnce({
+      cards: [],
+      filters: { categories: [], localities: [] },
+      page: 1,
+      hasNextPage: false,
+      error: true,
+    });
+    vi.mocked(getPublicActivityCategories).mockResolvedValueOnce({
+      records: [],
+      error: true,
+    });
+
+    render(await HomePage());
+
+    expect(
+      screen.getByText("We could not load categories."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("We could not load the provider directory.", {
+        selector: '[role="alert"]',
+      }),
+    ).toBeInTheDocument();
   });
 });
