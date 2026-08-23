@@ -109,5 +109,14 @@ test("Provider can create a bounded Session under a Program without database IDs
     .selectOption("weekly");
   await page.locator('input[name="recurrence_max_occurrences"]').fill("12");
   await page.getByRole("button", { name: "Save session" }).click();
-  await expect(page.getByText("Spring Session")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Spring Session" }),
+  ).toBeVisible();
+  await page.locator('input[name="starts_at"]').last().fill("2026-01-10T09:00");
+  await page.locator('input[name="ends_at"]').last().fill("2026-01-10T10:00");
+  await page.locator('input[name="timezone"]').last().fill("America/Toronto");
+  await page.getByRole("button", { name: "Add occurrence" }).click();
+  await expect(
+    page.getByRole("region", { name: "Occurrences" }).getByRole("status"),
+  ).toContainText("saved");
 });

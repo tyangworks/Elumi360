@@ -194,6 +194,66 @@ export type Database = {
           },
         ];
       };
+      occurrences: {
+        Row: {
+          cancellation_reason: string | null;
+          created_at: string;
+          ends_at: string;
+          generation_key: string | null;
+          id: string;
+          location_id: string | null;
+          provenance: Database["public"]["Enums"]["occurrence_provenance"];
+          session_id: string;
+          starts_at: string;
+          status: Database["public"]["Enums"]["occurrence_status"];
+          timezone: string;
+          updated_at: string;
+        };
+        Insert: {
+          cancellation_reason?: string | null;
+          created_at?: string;
+          ends_at: string;
+          generation_key?: string | null;
+          id?: string;
+          location_id?: string | null;
+          provenance?: Database["public"]["Enums"]["occurrence_provenance"];
+          session_id: string;
+          starts_at: string;
+          status?: Database["public"]["Enums"]["occurrence_status"];
+          timezone: string;
+          updated_at?: string;
+        };
+        Update: {
+          cancellation_reason?: string | null;
+          created_at?: string;
+          ends_at?: string;
+          generation_key?: string | null;
+          id?: string;
+          location_id?: string | null;
+          provenance?: Database["public"]["Enums"]["occurrence_provenance"];
+          session_id?: string;
+          starts_at?: string;
+          status?: Database["public"]["Enums"]["occurrence_status"];
+          timezone?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "occurrences_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "occurrences_session_location_fk";
+            columns: ["session_id", "location_id"];
+            isOneToOne: false;
+            referencedRelation: "session_locations";
+            referencedColumns: ["session_id", "location_id"];
+          },
+        ];
+      };
       platform_role_assignments: {
         Row: {
           created_at: string;
@@ -1026,6 +1086,29 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      admin_list_occurrences: {
+        Args: { p_provider_id: string };
+        Returns: {
+          cancellation_reason: string | null;
+          created_at: string;
+          ends_at: string;
+          generation_key: string | null;
+          id: string;
+          location_id: string | null;
+          provenance: Database["public"]["Enums"]["occurrence_provenance"];
+          session_id: string;
+          starts_at: string;
+          status: Database["public"]["Enums"]["occurrence_status"];
+          timezone: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "occurrences";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       admin_list_programs: {
         Args: { p_provider_id: string };
         Returns: {
@@ -1332,6 +1415,10 @@ export type Database = {
         Args: { p_payload: Json };
         Returns: undefined;
       };
+      occurrence_validate_payload: {
+        Args: { p_payload: Json };
+        Returns: undefined;
+      };
       program_media_is_valid: { Args: { p_media: Json }; Returns: boolean };
       program_validate_payload: {
         Args: { p_payload: Json };
@@ -1350,6 +1437,10 @@ export type Database = {
         Args: { p_payload: Json; p_provider_id: string };
         Returns: string;
       };
+      provider_create_occurrence: {
+        Args: { p_payload: Json; p_session_id: string };
+        Returns: string;
+      };
       provider_create_program: {
         Args: { p_payload: Json; p_provider_id: string };
         Returns: string;
@@ -1357,6 +1448,19 @@ export type Database = {
       provider_create_session: {
         Args: { p_payload: Json; p_program_id: string };
         Returns: string;
+      };
+      provider_expand_session_occurrences: {
+        Args: {
+          p_end_time: string;
+          p_from: string;
+          p_limit?: number;
+          p_location_id?: string;
+          p_session_id: string;
+          p_start_time: string;
+          p_timezone: string;
+          p_to: string;
+        };
+        Returns: number;
       };
       provider_get_manageable: {
         Args: { p_provider_id: string };
@@ -1465,6 +1569,29 @@ export type Database = {
           status: Database["public"]["Enums"]["provider_membership_status"];
         }[];
       };
+      provider_list_occurrences: {
+        Args: { p_session_id: string };
+        Returns: {
+          cancellation_reason: string | null;
+          created_at: string;
+          ends_at: string;
+          generation_key: string | null;
+          id: string;
+          location_id: string | null;
+          provenance: Database["public"]["Enums"]["occurrence_provenance"];
+          session_id: string;
+          starts_at: string;
+          status: Database["public"]["Enums"]["occurrence_status"];
+          timezone: string;
+          updated_at: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "occurrences";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
       provider_list_programs: {
         Args: { p_provider_id: string };
         Returns: {
@@ -1525,6 +1652,15 @@ export type Database = {
         };
         Returns: string;
       };
+      provider_set_occurrence_status: {
+        Args: {
+          p_expected_updated_at: string;
+          p_occurrence_id: string;
+          p_reason: string;
+          p_status: Database["public"]["Enums"]["occurrence_status"];
+        };
+        Returns: undefined;
+      };
       provider_set_program_status: {
         Args: {
           p_expected_updated_at: string;
@@ -1556,6 +1692,14 @@ export type Database = {
           p_payload: Json;
         };
         Returns: string;
+      };
+      provider_update_occurrence: {
+        Args: {
+          p_expected_updated_at: string;
+          p_occurrence_id: string;
+          p_payload: Json;
+        };
+        Returns: undefined;
       };
       provider_update_program: {
         Args: {
@@ -1625,6 +1769,18 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      public_list_occurrences: {
+        Args: { p_provider_id: string };
+        Returns: {
+          ends_at: string;
+          id: string;
+          location_id: string;
+          session_id: string;
+          starts_at: string;
+          status: Database["public"]["Enums"]["occurrence_status"];
+          timezone: string;
+        }[];
       };
       public_list_programs: {
         Args: { p_provider_id: string };
@@ -1702,6 +1858,16 @@ export type Database = {
         };
         Returns: string;
       };
+      record_occurrence_audit_event: {
+        Args: {
+          p_correlation_id?: string;
+          p_outcome: string;
+          p_provider_id: string;
+          p_reason?: string;
+          p_target_id: string;
+        };
+        Returns: string;
+      };
       record_program_audit_event: {
         Args: {
           p_correlation_id?: string;
@@ -1774,6 +1940,8 @@ export type Database = {
     };
     Enums: {
       location_status: "active" | "inactive";
+      occurrence_provenance: "manual" | "generated" | "exceptional";
+      occurrence_status: "scheduled" | "cancelled" | "completed";
       platform_role: "admin";
       program_status: "draft" | "active" | "published";
       provider_claim_request_status:
@@ -1917,6 +2085,8 @@ export const Constants = {
   public: {
     Enums: {
       location_status: ["active", "inactive"],
+      occurrence_provenance: ["manual", "generated", "exceptional"],
+      occurrence_status: ["scheduled", "cancelled", "completed"],
       platform_role: ["admin"],
       program_status: ["draft", "active", "published"],
       provider_claim_request_status: [

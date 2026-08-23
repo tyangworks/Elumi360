@@ -17,6 +17,8 @@ import { ProgramManager } from "@/modules/programs/components/program-manager";
 import { getProviderPrograms } from "@/modules/programs/server";
 import { SessionManager } from "@/modules/sessions/components/session-manager";
 import { getProviderSessions } from "@/modules/sessions/server";
+import { OccurrenceManager } from "@/modules/occurrences/components/occurrence-manager";
+import { getProviderOccurrences } from "@/modules/occurrences/server";
 
 export default async function ProviderEditPage({
   params,
@@ -39,6 +41,10 @@ export default async function ProviderEditPage({
   const locations = await getProviderLocations(id);
   const programs = await getProviderPrograms(id);
   const sessions = await getProviderSessions(id);
+  const occurrenceResults = await Promise.all(
+    sessions.sessions.map((session) => getProviderOccurrences(session.id)),
+  );
+  const occurrences = occurrenceResults.flatMap((result) => result.occurrences);
   return (
     <AppShell authenticated locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
@@ -67,6 +73,17 @@ export default async function ProviderEditPage({
           error={sessions.error}
           locale={locale}
           messages={messages}
+        />
+        <OccurrenceManager
+          providerId={id}
+          sessions={sessions.sessions}
+          occurrences={occurrences}
+          locations={locations.locations}
+          locale={locale}
+          messages={messages}
+          error={
+            sessions.error || occurrenceResults.some((result) => result.error)
+          }
         />
         {!taxonomy.error ? (
           <ProviderTaxonomyForm

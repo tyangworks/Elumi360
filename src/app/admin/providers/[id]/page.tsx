@@ -16,6 +16,7 @@ import { getAdminLocations } from "@/modules/locations/server";
 import { AdminLocationList } from "@/modules/locations/components/admin-location-list";
 import { getAdminPrograms } from "@/modules/programs/server";
 import { getAdminSessions } from "@/modules/sessions/server";
+import { getAdminOccurrences } from "@/modules/occurrences/server";
 export default async function AdminProviderPage({
   params,
 }: {
@@ -35,6 +36,7 @@ export default async function AdminProviderPage({
   const locations = await getAdminLocations(id);
   const programs = await getAdminPrograms(id);
   const sessions = await getAdminSessions(id);
+  const occurrences = await getAdminOccurrences(id);
   return (
     <AppShell authenticated isAdmin locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
@@ -75,6 +77,36 @@ export default async function AdminProviderPage({
                     {locale === "zh" ? program.title_zh : program.title_en}
                   </span>{" "}
                   · {program.status}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section
+          className="border-border bg-surface rounded-2xl border p-5"
+          aria-labelledby="admin-occurrences-title"
+        >
+          <h2 id="admin-occurrences-title" className="text-xl font-semibold">
+            {locale === "zh" ? "活动日期检查" : "Occurrence inspection"}
+          </h2>
+          {occurrences.error ? (
+            <p className="text-danger mt-3" role="alert">
+              {messages.adminOperationFailed}
+            </p>
+          ) : occurrences.occurrences.length === 0 ? (
+            <p className="text-muted mt-3">
+              {locale === "zh" ? "暂无活动日期。" : "No occurrences."}
+            </p>
+          ) : (
+            <ul className="mt-3 grid gap-2">
+              {occurrences.occurrences.map((occurrence) => (
+                <li
+                  className="border-border rounded-md border p-3 text-sm"
+                  key={occurrence.id}
+                >
+                  {new Date(occurrence.starts_at).toLocaleString(locale)} ·{" "}
+                  {occurrence.timezone} · {occurrence.status} ·{" "}
+                  {occurrence.provenance}
                 </li>
               ))}
             </ul>

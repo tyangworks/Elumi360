@@ -41,6 +41,7 @@
     "test:locations:concurrency": "node scripts/test-locations-concurrency.mjs",
     "test:programs:rls": "node scripts/test-programs-rls.mjs",
     "test:sessions:rls": "node scripts/test-sessions-rls.mjs",
+    "test:occurrences:rls": "node scripts/test-occurrences-rls.mjs",
     "test:e2e:profiles": "playwright test --config=playwright.profiles.config.ts"
   },
   "dependencies": {

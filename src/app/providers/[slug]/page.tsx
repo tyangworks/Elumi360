@@ -16,6 +16,7 @@ import {
 import { getPublicLocations } from "@/modules/locations/server";
 import { getPublicPrograms } from "@/modules/programs/server";
 import { getPublicSessions } from "@/modules/sessions/server";
+import { getPublicOccurrences } from "@/modules/occurrences/server";
 
 const socialLabels: Record<string, string> = {
   facebook: "Facebook",
@@ -81,6 +82,7 @@ export default async function ProviderDetailPage({
   const locations = await getPublicLocations(provider.id);
   const programs = await getPublicPrograms(provider.id);
   const sessions = await getPublicSessions(provider.id);
+  const occurrences = await getPublicOccurrences(provider.id);
   const claims = await getVerifiedAuthClaims();
 
   return (
@@ -306,6 +308,51 @@ export default async function ProviderDetailPage({
                             ]
                               .filter(Boolean)
                               .join(", ")}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+                <section
+                  className="mt-8 space-y-3"
+                  aria-labelledby="provider-occurrences"
+                >
+                  <h2
+                    id="provider-occurrences"
+                    className="text-lg font-semibold"
+                  >
+                    {locale === "zh" ? "活动日期" : "Occurrences"}
+                  </h2>
+                  <p className="text-muted text-sm">
+                    {locale === "zh"
+                      ? "仅显示真实发布且未取消的活动日期；不代表名额、预订、出席或付款。"
+                      : "Only real published, non-cancelled dated events appear; this does not claim capacity, booking, attendance, or payment."}
+                  </p>
+                  {occurrences.error ? (
+                    <p className="text-danger text-sm" role="alert">
+                      {messages.pageLoadError}
+                    </p>
+                  ) : occurrences.occurrences.length === 0 ? (
+                    <p className="text-muted text-sm">
+                      {locale === "zh"
+                        ? "暂无已发布活动日期。"
+                        : "No published occurrences yet."}
+                    </p>
+                  ) : (
+                    <ul className="grid gap-3 sm:grid-cols-2">
+                      {occurrences.occurrences.map((occurrence) => (
+                        <li
+                          key={occurrence.id}
+                          className="border-border rounded-md border p-4"
+                        >
+                          <p className="font-semibold">
+                            {new Date(occurrence.starts_at).toLocaleString(
+                              locale,
+                            )}
+                          </p>
+                          <p className="text-muted mt-2 text-sm">
+                            {occurrence.timezone}
                           </p>
                         </li>
                       ))}
