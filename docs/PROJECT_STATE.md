@@ -28,6 +28,7 @@ Repository root: `C:\Elumi360`
 - TASK-025 Provider Governance, Audit & Operational Safety — `6802f56`, `task-025-complete`
 - TASK-026 Public Alpha Product & Operations Hardening — `f0e75a8`, `task-026-complete`
 - TASK-027 Marketplace Taxonomy & Classification — `7a51690`, `task-027-complete`
+- TASK-029 Public Marketplace IA — `ceba9f3`, `task-029-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -113,6 +114,18 @@ taxonomy assignment. Verified Auth identity, active-only public reads, claim
 history, Admin approval, optimistic concurrency, localized pending/error
 states, and private membership/claim boundaries remain authoritative. The next
 authorized task is TASK-029. The controller must stop before TASK-032.
+
+TASK-029 is COMPLETE. Implementation commit: `ceba9f3`; tag:
+`task-029-complete`. Independent Reviewer: APPROVE through the authorized
+mechanical-verification/controller-repair path; no Review Cycle 5 was created.
+Validation: REPOSITORY-VERIFIED format gate, deterministic pre-review gate,
+worktree safety, and controller mechanical-verification regression cases A-F.
+The public Marketplace IA now provides truthful Provider/category discovery
+surfaces with typed discovery boundaries, localized loading/error states, and
+responsive accessible navigation without introducing Location, Program,
+Session, or other later-domain functionality. The controller cleared the
+TASK-029 mechanical state and advanced to TASK-030 in its initial
+Developer-ready state. TASK-032 remains blocked.
 
 ## Technical baseline
 
