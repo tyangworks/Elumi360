@@ -5,11 +5,11 @@ import { requireCurrentPlatformRole } from "@/modules/authorization/server/requi
 
 import {
   parseTaxonomyAlias,
-  parseTaxonomyCode,
   parseTaxonomyId,
   parseTaxonomyLabel,
   parseTaxonomySlug,
   parseTaxonomySortOrder,
+  generateTaxonomyIdentifiers,
   type ActivityCategory,
   type LegacyTaxonomyReview,
   type ProviderType,
@@ -180,15 +180,11 @@ export async function getAdminTaxonomy() {
 
 export async function createActivityCategory(payload: unknown) {
   const input = payload as Record<string, unknown>;
-  const code = parseTaxonomyCode(input.code);
-  const slug = parseTaxonomySlug(input.slug);
   const nameEn = parseTaxonomyLabel(input.name_en);
   const nameZh = parseTaxonomyLabel(input.name_zh);
   const parentId = input.parent_id ? parseTaxonomyId(input.parent_id) : null;
   const sortOrder = parseTaxonomySortOrder(input.sort_order ?? 0);
   if (
-    !code ||
-    !slug ||
     !nameEn ||
     !nameZh ||
     (input.parent_id && !parentId) ||
@@ -198,19 +194,37 @@ export async function createActivityCategory(payload: unknown) {
   try {
     await requireCurrentPlatformRole("admin");
     const client = await createSupabaseServerClient();
-    const { data, error } = await client
-      .from("activity_categories")
-      .insert({
-        code,
-        slug,
-        name_en: nameEn,
-        name_zh: nameZh,
-        parent_id: parentId,
-        sort_order: sortOrder,
-      })
-      .select("id")
-      .single();
-    if (error || !data) return "error" as const;
+    const base = generateTaxonomyIdentifiers(nameEn, nameZh, "category");
+    let data: { id: string } | null = null;
+    for (let attempt = 0; attempt < 12 && !data; attempt += 1) {
+      const suffix = attempt === 0 ? "" : "-" + (attempt + 1);
+      const slug = base.slugBase.slice(0, 120 - suffix.length) + suffix;
+      const code =
+        base.codeBase.slice(0, 80 - suffix.length).replace(/-$/u, "") +
+        suffix.replace(/-/gu, "_");
+      const existing = await client
+        .from("activity_categories")
+        .select("id")
+        .or("code.eq." + code + ",slug.eq." + slug)
+        .limit(1);
+      if (existing.error) return "error" as const;
+      if (existing.data?.length) continue;
+      const inserted = await client
+        .from("activity_categories")
+        .insert({
+          code,
+          slug,
+          name_en: nameEn,
+          name_zh: nameZh,
+          parent_id: parentId,
+          sort_order: sortOrder,
+        })
+        .select("id")
+        .single();
+      if (!inserted.error && inserted.data) data = inserted.data;
+      else if (inserted.error?.code !== "23505") return "error" as const;
+    }
+    if (!data) return "conflict" as const;
     const matchResult = await client.rpc(
       "admin_apply_activity_category_match",
       {
@@ -226,20 +240,36 @@ export async function createActivityCategory(payload: unknown) {
 
 export async function createProviderType(payload: unknown) {
   const input = payload as Record<string, unknown>;
-  const code = parseTaxonomyCode(input.code);
-  const slug = parseTaxonomySlug(input.slug);
   const nameEn = parseTaxonomyLabel(input.name_en);
   const nameZh = parseTaxonomyLabel(input.name_zh);
-  if (!code || !slug || !nameEn || !nameZh) return "invalid" as const;
+  if (!nameEn || !nameZh) return "invalid" as const;
   try {
     await requireCurrentPlatformRole("admin");
     const client = await createSupabaseServerClient();
-    const { data, error } = await client
-      .from("provider_types")
-      .insert({ code, slug, name_en: nameEn, name_zh: nameZh })
-      .select("id")
-      .single();
-    if (error || !data) return "error" as const;
+    const base = generateTaxonomyIdentifiers(nameEn, nameZh, "type");
+    let data: { id: string } | null = null;
+    for (let attempt = 0; attempt < 12 && !data; attempt += 1) {
+      const suffix = attempt === 0 ? "" : "-" + (attempt + 1);
+      const slug = base.slugBase.slice(0, 120 - suffix.length) + suffix;
+      const code =
+        base.codeBase.slice(0, 80 - suffix.length).replace(/-$/u, "") +
+        suffix.replace(/-/gu, "_");
+      const existing = await client
+        .from("provider_types")
+        .select("id")
+        .or("code.eq." + code + ",slug.eq." + slug)
+        .limit(1);
+      if (existing.error) return "error" as const;
+      if (existing.data?.length) continue;
+      const inserted = await client
+        .from("provider_types")
+        .insert({ code, slug, name_en: nameEn, name_zh: nameZh })
+        .select("id")
+        .single();
+      if (!inserted.error && inserted.data) data = inserted.data;
+      else if (inserted.error?.code !== "23505") return "error" as const;
+    }
+    if (!data) return "conflict" as const;
     const matchResult = await client.rpc("admin_apply_provider_type_match", {
       p_provider_type_id: data.id,
     });
@@ -284,6 +314,49 @@ export async function createTaxonomyAlias(payload: unknown) {
   }
 }
 
+export async function renameTaxonomyItem(
+  kind: "category" | "type",
+  idValue: unknown,
+  nameEnValue: unknown,
+  nameZhValue: unknown,
+  expectedUpdatedAtValue: unknown,
+) {
+  const id = parseTaxonomyId(idValue);
+  const nameEn = parseTaxonomyLabel(nameEnValue);
+  const nameZh = parseTaxonomyLabel(nameZhValue);
+  const expectedUpdatedAt =
+    typeof expectedUpdatedAtValue === "string" && expectedUpdatedAtValue.trim()
+      ? expectedUpdatedAtValue
+      : null;
+  if (!id || !nameEn || !nameZh || !expectedUpdatedAt)
+    return "invalid" as const;
+  try {
+    await requireCurrentPlatformRole("admin");
+    const client = await createSupabaseServerClient();
+    const result =
+      kind === "category"
+        ? await client.rpc("admin_rename_activity_category", {
+            p_category_id: id,
+            p_name_en: nameEn,
+            p_name_zh: nameZh,
+            p_expected_updated_at: expectedUpdatedAt,
+          })
+        : await client.rpc("admin_rename_provider_type", {
+            p_provider_type_id: id,
+            p_name_en: nameEn,
+            p_name_zh: nameZh,
+            p_expected_updated_at: expectedUpdatedAt,
+          });
+    if (result.error)
+      return result.error.code === "40001"
+        ? ("conflict" as const)
+        : ("error" as const);
+    return "success" as const;
+  } catch {
+    return "forbidden" as const;
+  }
+}
+
 export async function deprecateTaxonomyItem(
   kind: "category" | "type",
   idValue: unknown,
@@ -315,7 +388,9 @@ export async function deprecateTaxonomyItem(
     if (result.error)
       return result.error.code === "PGRST116" || result.error.code === "40001"
         ? ("conflict" as const)
-        : ("error" as const);
+        : result.error.code === "23514"
+          ? ("blocked" as const)
+          : ("error" as const);
     return "success" as const;
   } catch {
     return "forbidden" as const;

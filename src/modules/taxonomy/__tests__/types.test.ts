@@ -9,6 +9,7 @@ import {
   parseTaxonomySortOrder,
   isExactTaxonomyMatch,
   normalizeTaxonomyMatchValue,
+  generateTaxonomyIdentifiers,
 } from "../types";
 
 describe("taxonomy input boundaries", () => {
@@ -43,5 +44,21 @@ describe("taxonomy input boundaries", () => {
     expect(
       isExactTaxonomyMatch("child care plus", canonical, ["daycare"]),
     ).toBe(false);
+  });
+
+  it("generates stable ASCII identifiers without trusting ordinary client input", () => {
+    expect(
+      generateTaxonomyIdentifiers("Café & Arts", "艺术", "category"),
+    ).toEqual({
+      codeBase: "cafe_arts",
+      slugBase: "cafe-arts",
+    });
+    const unicodeOnly = generateTaxonomyIdentifiers(
+      "儿童照护",
+      "儿童照护",
+      "type",
+    );
+    expect(unicodeOnly.codeBase).toMatch(/^type_taxonomy_[a-z0-9]+$/u);
+    expect(unicodeOnly.slugBase).toMatch(/^type-taxonomy-[a-z0-9]+$/u);
   });
 });

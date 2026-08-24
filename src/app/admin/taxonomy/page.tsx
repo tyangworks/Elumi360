@@ -10,8 +10,9 @@ import { hasCurrentPlatformRole } from "@/modules/authorization/server/has-curre
 import { getAdminTaxonomy } from "@/modules/taxonomy/server";
 import {
   TaxonomyAssignmentForm,
-  TaxonomyCreateForm,
+  TaxonomyCreatePanel,
   TaxonomyLifecycleForm,
+  TaxonomyRenameForm,
 } from "./components";
 
 export default async function AdminTaxonomyPage() {
@@ -47,70 +48,6 @@ export default async function AdminTaxonomyPage() {
           <ErrorState title={messages.adminTaxonomyError} messages={messages} />
         ) : (
           <>
-            <div className="grid gap-6 lg:grid-cols-3">
-              <TaxonomyCreateForm
-                kind="category"
-                title={messages.adminTaxonomyCreateCategory}
-                messages={messages}
-                includeParent
-                parentOptions={result.categories
-                  .filter((item) => item.status === "active")
-                  .map((item) => ({
-                    id: item.id,
-                    name: locale === "zh" ? item.name_zh : item.name_en,
-                    slug: item.slug,
-                  }))}
-              />
-              <TaxonomyCreateForm
-                kind="type"
-                title={messages.adminTaxonomyCreateType}
-                messages={messages}
-              />
-              <TaxonomyCreateForm
-                kind="alias"
-                title={messages.adminTaxonomyCreateAlias}
-                messages={messages}
-                categoryOptions={result.categories
-                  .filter((item) => item.status === "active")
-                  .map((item) => ({
-                    id: item.id,
-                    name: locale === "zh" ? item.name_zh : item.name_en,
-                    slug: item.slug,
-                  }))}
-                typeOptions={result.types
-                  .filter((item) => item.status === "active")
-                  .map((item) => ({
-                    id: item.id,
-                    name: locale === "zh" ? item.name_zh : item.name_en,
-                    code: item.code,
-                  }))}
-              />
-              <TaxonomyAssignmentForm
-                messages={messages}
-                providers={result.providers.map((provider) => ({
-                  id: provider.id,
-                  slug: provider.slug,
-                  name:
-                    locale === "zh" && provider.name_zh
-                      ? provider.name_zh
-                      : provider.name,
-                }))}
-                providerTypes={result.types
-                  .filter((item) => item.status === "active")
-                  .map((item) => ({
-                    id: item.id,
-                    code: item.code,
-                    name: locale === "zh" ? item.name_zh : item.name_en,
-                  }))}
-                categories={result.categories
-                  .filter((item) => item.status === "active")
-                  .map((item) => ({
-                    id: item.id,
-                    slug: item.slug,
-                    name: locale === "zh" ? item.name_zh : item.name_en,
-                  }))}
-              />
-            </div>
             <TaxonomyList
               title={messages.adminTaxonomyCategories}
               empty={messages.adminTaxonomyEmpty}
@@ -120,9 +57,18 @@ export default async function AdminTaxonomyPage() {
                 code: item.code,
                 slug: item.slug,
                 name: locale === "zh" ? item.name_zh : item.name_en,
+                name_en: item.name_en,
+                name_zh: item.name_zh,
                 status: item.status,
                 reference_count: item.reference_count,
+                alias_count: result.aliases.filter(
+                  (alias) => alias.activity_category_id === item.id,
+                ).length,
                 parent_id: item.parent_id,
+                parent_name:
+                  result.categories.find(
+                    (parent) => parent.id === item.parent_id,
+                  )?.[locale === "zh" ? "name_zh" : "name_en"] ?? null,
                 successors: result.categories
                   .filter(
                     (successor) =>
@@ -147,9 +93,15 @@ export default async function AdminTaxonomyPage() {
                 code: item.code,
                 slug: item.slug,
                 name: locale === "zh" ? item.name_zh : item.name_en,
+                name_en: item.name_en,
+                name_zh: item.name_zh,
                 status: item.status,
                 reference_count: item.reference_count,
+                alias_count: result.aliases.filter(
+                  (alias) => alias.provider_type_id === item.id,
+                ).length,
                 parent_id: null,
+                parent_name: null,
                 successors: result.types
                   .filter(
                     (successor) =>
@@ -164,6 +116,55 @@ export default async function AdminTaxonomyPage() {
                 kind: "type" as const,
               }))}
               messages={messages}
+            />
+            <TaxonomyCreatePanel
+              messages={messages}
+              parentOptions={result.categories
+                .filter((item) => item.status === "active")
+                .map((item) => ({
+                  id: item.id,
+                  name: locale === "zh" ? item.name_zh : item.name_en,
+                  slug: item.slug,
+                }))}
+              categoryOptions={result.categories
+                .filter((item) => item.status === "active")
+                .map((item) => ({
+                  id: item.id,
+                  name: locale === "zh" ? item.name_zh : item.name_en,
+                  slug: item.slug,
+                }))}
+              typeOptions={result.types
+                .filter((item) => item.status === "active")
+                .map((item) => ({
+                  id: item.id,
+                  name: locale === "zh" ? item.name_zh : item.name_en,
+                  code: item.code,
+                }))}
+            />
+            <TaxonomyAssignmentForm
+              messages={messages}
+              providers={result.providers.map((provider) => ({
+                id: provider.id,
+                slug: provider.slug,
+                name:
+                  locale === "zh" && provider.name_zh
+                    ? provider.name_zh
+                    : provider.name,
+              }))}
+              providerTypes={result.types
+                .filter((item) => item.status === "active")
+                .map((item) => ({
+                  id: item.id,
+                  code: item.code,
+                  name: locale === "zh" ? item.name_zh : item.name_en,
+                }))}
+              categories={result.categories
+                .filter((item) => item.status === "active")
+                .map((item) => ({
+                  id: item.id,
+                  slug: item.slug,
+                  name: locale === "zh" ? item.name_zh : item.name_en,
+                }))}
             />
             <section
               className="border-border bg-surface rounded-xl border p-5"
@@ -236,9 +237,13 @@ function TaxonomyList({
     code: string;
     slug: string;
     name: string;
+    name_en: string;
+    name_zh: string;
     status: string;
     reference_count: number;
+    alias_count: number;
     parent_id: string | null;
+    parent_name: string | null;
     successors: readonly { id: string; name: string; slugOrCode: string }[];
     kind: "category" | "type";
   }[];
@@ -264,13 +269,10 @@ function TaxonomyList({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="font-semibold">{item.name}</h3>
-                  <p className="text-muted text-sm">
-                    <code>{item.code}</code> · /{item.slug}
-                  </p>
                   <p className="text-muted text-xs">
                     {messages.adminTaxonomyReferences}: {item.reference_count}
-                    {item.parent_id
-                      ? ` · ${messages.adminTaxonomyParentView}: ${item.parent_id}`
+                    {item.parent_name
+                      ? ` · ${messages.adminTaxonomyParentView}: ${item.parent_name}`
                       : ""}
                   </p>
                 </div>
@@ -280,6 +282,55 @@ function TaxonomyList({
                     : messages.adminStatusActive}
                 </span>
               </div>
+              <details className="mt-3 text-sm">
+                <summary className="cursor-pointer underline">
+                  {messages.adminTaxonomyDetails}
+                </summary>
+                <dl className="text-muted mt-2 space-y-1 text-xs">
+                  <div>
+                    <dt className="inline font-semibold">
+                      {messages.adminTaxonomyCode}:
+                    </dt>{" "}
+                    <dd className="inline">{item.code}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-semibold">
+                      {messages.adminTaxonomySlug}:
+                    </dt>{" "}
+                    <dd className="inline">/{item.slug}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-semibold">
+                      {messages.adminTaxonomyNameEn}:
+                    </dt>{" "}
+                    <dd className="inline">{item.name_en}</dd>
+                  </div>
+                  <div>
+                    <dt className="inline font-semibold">
+                      {messages.adminTaxonomyNameZh}:
+                    </dt>{" "}
+                    <dd className="inline">{item.name_zh}</dd>
+                  </div>
+                  <div>
+                    {messages.adminTaxonomyAliasCount}: {item.alias_count}
+                  </div>
+                  {item.parent_name ? (
+                    <div>
+                      {messages.adminTaxonomyParentView}: {item.parent_name}
+                    </div>
+                  ) : null}
+                </dl>
+                {item.status === "active" ? (
+                  <TaxonomyRenameForm
+                    kind={item.kind}
+                    id={item.id}
+                    nameEn={item.name_en}
+                    nameZh={item.name_zh}
+                    updatedAt={item.updated_at}
+                    messages={messages}
+                  />
+                ) : null}
+              </details>
               {item.status === "active" ? (
                 <TaxonomyLifecycleForm
                   kind={item.kind}

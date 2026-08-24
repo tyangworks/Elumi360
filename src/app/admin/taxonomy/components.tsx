@@ -9,6 +9,7 @@ import {
   createProviderTypeAction,
   deprecateTaxonomyAction,
   assignProviderTaxonomyAction,
+  renameTaxonomyAction,
 } from "@/modules/taxonomy/actions";
 
 type Messages = Record<string, string>;
@@ -93,7 +94,7 @@ export function TaxonomyCreateForm({
               <option value="">{messages.adminTaxonomyTarget}</option>
               {categoryOptions.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name} · {item.slug}
+                  {item.name}
                 </option>
               ))}
             </select>
@@ -108,7 +109,7 @@ export function TaxonomyCreateForm({
               <option value="">{messages.adminTaxonomyTarget}</option>
               {typeOptions.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name} · {item.code}
+                  {item.name}
                 </option>
               ))}
             </select>
@@ -119,26 +120,6 @@ export function TaxonomyCreateForm({
         </>
       ) : (
         <>
-          <label className="grid gap-1 text-sm">
-            {messages.adminTaxonomyCode}
-            <input
-              required
-              name="code"
-              maxLength={80}
-              pattern="[a-z0-9]+(?:_[a-z0-9]+)*"
-              className="border-border min-h-10 rounded-md border px-3"
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            {messages.adminTaxonomySlug}
-            <input
-              required
-              name="slug"
-              maxLength={120}
-              pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-              className="border-border min-h-10 rounded-md border px-3"
-            />
-          </label>
           <label className="grid gap-1 text-sm">
             {messages.adminTaxonomyNameEn}
             <input
@@ -169,7 +150,7 @@ export function TaxonomyCreateForm({
                   <option value="">{messages.adminTaxonomyTarget}</option>
                   {parentOptions.map((item) => (
                     <option key={item.id} value={item.id}>
-                      {item.name} · {item.slug}
+                      {item.name}
                     </option>
                   ))}
                 </select>
@@ -193,6 +174,142 @@ export function TaxonomyCreateForm({
         type="submit"
       >
         {pending ? messages.adminTaxonomyPending : title}
+      </button>
+      <Feedback result={result} messages={messages} />
+    </form>
+  );
+}
+
+export function TaxonomyCreatePanel({
+  messages,
+  parentOptions,
+  categoryOptions,
+  typeOptions,
+}: {
+  messages: Messages;
+  parentOptions: readonly { id: string; name: string; slug: string }[];
+  categoryOptions: readonly { id: string; name: string; slug: string }[];
+  typeOptions: readonly { id: string; name: string; code: string }[];
+}) {
+  const [kind, setKind] = useState<"category" | "type" | "alias">("category");
+  const title =
+    kind === "category"
+      ? messages.adminTaxonomyCreateCategory
+      : kind === "type"
+        ? messages.adminTaxonomyCreateType
+        : messages.adminTaxonomyCreateAlias;
+  return (
+    <section
+      className="border-border bg-surface rounded-xl border p-5"
+      aria-labelledby="taxonomy-create-title"
+    >
+      <h2 id="taxonomy-create-title" className="text-xl font-semibold">
+        {messages.adminTaxonomyCreateTitle}
+      </h2>
+      <p className="text-muted mt-1 text-sm">
+        {messages.adminTaxonomyCreateDescription}
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2" role="tablist">
+        {(
+          [
+            ["category", messages.adminTaxonomyCreateCategory],
+            ["type", messages.adminTaxonomyCreateType],
+            ["alias", messages.adminTaxonomyCreateAlias],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            role="tab"
+            aria-selected={kind === value}
+            className={
+              kind === value
+                ? "bg-accent rounded-md px-3 py-2 text-sm text-white"
+                : "border-border rounded-md border px-3 py-2 text-sm"
+            }
+            onClick={() => setKind(value)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="mt-4">
+        <TaxonomyCreateForm
+          key={kind}
+          kind={kind}
+          title={title}
+          messages={messages}
+          includeParent={kind === "category"}
+          parentOptions={parentOptions}
+          categoryOptions={categoryOptions}
+          typeOptions={typeOptions}
+        />
+      </div>
+    </section>
+  );
+}
+
+export function TaxonomyRenameForm({
+  kind,
+  id,
+  nameEn,
+  nameZh,
+  updatedAt,
+  messages,
+}: {
+  kind: "category" | "type";
+  id: string;
+  nameEn: string;
+  nameZh: string;
+  updatedAt: string;
+  messages: Messages;
+}) {
+  const [result, setResult] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const router = useRouter();
+  return (
+    <form
+      className="mt-3 grid gap-2 border-t pt-3 sm:grid-cols-2"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        setPending(true);
+        const next = await renameTaxonomyAction(
+          new FormData(event.currentTarget),
+        );
+        setResult(next);
+        setPending(false);
+        if (next === "success") router.refresh();
+      }}
+    >
+      <input type="hidden" name="kind" value={kind} />
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="expected_updated_at" value={updatedAt} />
+      <label className="grid gap-1 text-xs">
+        {messages.adminTaxonomyNameEn}
+        <input
+          required
+          name="name_en"
+          defaultValue={nameEn}
+          maxLength={200}
+          className="border-border min-h-9 rounded-md border px-2"
+        />
+      </label>
+      <label className="grid gap-1 text-xs">
+        {messages.adminTaxonomyNameZh}
+        <input
+          required
+          name="name_zh"
+          defaultValue={nameZh}
+          maxLength={200}
+          className="border-border min-h-9 rounded-md border px-2"
+        />
+      </label>
+      <button
+        disabled={pending}
+        type="submit"
+        className="border-border rounded-md border px-3 py-2 text-sm sm:col-span-2"
+      >
+        {pending ? messages.adminTaxonomyPending : messages.adminTaxonomyRename}
       </button>
       <Feedback result={result} messages={messages} />
     </form>
@@ -241,7 +358,7 @@ export function TaxonomyLifecycleForm({
         <option value="">{messages.adminTaxonomyTarget}</option>
         {successors.map((item) => (
           <option key={item.id} value={item.id}>
-            {item.name} · {item.slugOrCode}
+            {item.name}
           </option>
         ))}
       </select>
@@ -321,7 +438,7 @@ export function TaxonomyAssignmentForm({
         >
           {providerTypes.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.name} · {item.code}
+              {item.name}
             </option>
           ))}
         </select>
@@ -335,7 +452,7 @@ export function TaxonomyAssignmentForm({
         >
           {categories.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.name} · {item.slug}
+              {item.name}
             </option>
           ))}
         </select>

@@ -59,6 +59,41 @@ export function parseTaxonomyAlias(value: unknown): string | null {
   return boundedText(value, 200);
 }
 
+function stableLabelHash(value: string): string {
+  let hash = 2166136261;
+  for (const character of value) {
+    hash ^= character.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36).padStart(7, "0");
+}
+
+function identifierWords(value: string): string {
+  return value
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, " ")
+    .trim()
+    .replace(/\s+/gu, "-");
+}
+
+export function generateTaxonomyIdentifiers(
+  nameEn: string,
+  nameZh: string,
+  kind: "category" | "type",
+): Readonly<{ codeBase: string; slugBase: string }> {
+  const english = identifierWords(nameEn);
+  const seed = nameEn.trim() + "|" + nameZh.trim();
+  const slugBase = (
+    english || kind + "-taxonomy-" + stableLabelHash(seed)
+  ).slice(0, 100);
+  return {
+    slugBase,
+    codeBase: slugBase.replace(/-/gu, "_").slice(0, 70),
+  };
+}
+
 export function normalizeTaxonomyMatchValue(value: unknown): string | null {
   return typeof value === "string" && value.trim()
     ? value.trim().toLowerCase()

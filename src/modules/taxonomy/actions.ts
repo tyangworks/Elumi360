@@ -7,6 +7,7 @@ import {
   createTaxonomyAlias,
   deprecateTaxonomyItem,
   assignProviderTaxonomy,
+  renameTaxonomyItem,
 } from "./server";
 
 export async function createCategoryAction(formData: FormData) {
@@ -38,6 +39,18 @@ export async function deprecateTaxonomyAction(formData: FormData) {
     formData.get("kind") === "type" ? "type" : "category",
     formData.get("id"),
     formData.get("successor_id"),
+    formData.get("expected_updated_at"),
+  );
+  if (result === "success") revalidatePath("/admin/taxonomy");
+  return result;
+}
+
+export async function renameTaxonomyAction(formData: FormData) {
+  const result = await renameTaxonomyItem(
+    formData.get("kind") === "type" ? "type" : "category",
+    formData.get("id"),
+    formData.get("name_en"),
+    formData.get("name_zh"),
     formData.get("expected_updated_at"),
   );
   if (result === "success") revalidatePath("/admin/taxonomy");

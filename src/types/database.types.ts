@@ -1310,6 +1310,24 @@ export type Database = {
         Returns: string[];
       };
       admin_normalize_social_links: { Args: { p_value: Json }; Returns: Json };
+      admin_rename_activity_category: {
+        Args: {
+          p_category_id: string;
+          p_expected_updated_at: string;
+          p_name_en: string;
+          p_name_zh: string;
+        };
+        Returns: undefined;
+      };
+      admin_rename_provider_type: {
+        Args: {
+          p_expected_updated_at: string;
+          p_name_en: string;
+          p_name_zh: string;
+          p_provider_type_id: string;
+        };
+        Returns: undefined;
+      };
       admin_set_location_status: {
         Args: {
           p_expected_updated_at: string;
