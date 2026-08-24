@@ -32,6 +32,7 @@ Repository root: `C:\Elumi360`
 - TASK-035 Public Experience & Admin Navigation — `aec27bd`, `task-035-complete`
 - TASK-036 Admin Console Shell & Operations UX — `350bc40`, `task-036-complete`
 - TASK-037 Provider Data Completeness & Canonical Intake Contract — `f41fcc6`, `task-037-complete`
+- TASK-038 Provider Import Workbench & Automated Mapping — `2bbe37a`, `task-038-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -76,6 +77,16 @@ approved validation document. Provider intake now preserves exported Location
 IDs through the ownership-checking upsert, supports deterministic server-side
 source identities, and remains within the Provider/Location contract scope.
 Next task: TASK-038 Provider Import Workbench & Automated Mapping.
+TASK-038 is COMPLETE. Implementation commit: `2bbe37a`; tag:
+`task-038-complete`. Independent Reviewer: APPROVE after three full review
+cycles. Validation: REPOSITORY-VERIFIED targeted mapping/CSV/action tests and
+candidate-bound repository evidence; HOST-VERIFIED authenticated admin upload,
+mapping, preview, commit, denial, mobile/language, and browser regression
+evidence recorded in the TASK-038 validation document. The operator-facing
+CSV workbench now provides bounded upload/drop, high-confidence mapping with
+explicit decisions, filterable data quality, trusted commit/audit, provenance
+history, and Provider routing without later-domain scope. Next task: TASK-039
+Taxonomy Governance UX & Identifier Automation.
 Independent Reviewer: APPROVE, including the authorized manual hotfix review.
 Validation: REPOSITORY-VERIFIED targeted import/workbench tests and TypeScript
 typecheck; HOST-VERIFIED developer evidence for migration reset, database lint,
