@@ -37,6 +37,7 @@ Repository root: `C:\Elumi360`
 - TASK-040 Provider Portal Shell & Account Entry — `3d687c9`, `task-040-complete`
 - TASK-041 Provider Onboarding, Create & Claim Activation — `7a4e445`, `task-041-complete`
 - TASK-042 Provider Profile & Location Management — `d034dc2`, `task-042-complete`
+- TASK-043 Program & Session Management — `4ef56d3`, `task-043-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -469,3 +470,12 @@ controller recovery excluded only generated root-level E2E server logs from
 candidate identity; the approved TASK-042 product candidate was unchanged.
 The current task is TASK-043 in PLAN / Developer-ready state. The authorized
 wave remains bounded and stops before TASK-045.
+
+TASK-043 is COMPLETE. Implementation commit: `4ef56d3`; tag:
+`task-043-complete`. Independent Reviewer: APPROVE. Validation:
+REPOSITORY-VERIFIED repository gates and candidate-bound evidence;
+HOST-VERIFIED Program/Session authorization, business-input validation,
+recurrence and timezone/DST regression coverage, public projection, RLS,
+mobile, and EN/ZH coverage. The current task is TASK-044 in PLAN /
+Developer-ready state. The authorized wave remains bounded and stops before
+TASK-045.
