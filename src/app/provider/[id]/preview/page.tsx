@@ -37,7 +37,6 @@ export default async function ProviderDraftPreview({
         {data.description ? (
           <p className="leading-7">{data.description}</p>
         ) : null}
-        {data.public_address ? <p>{data.public_address}</p> : null}
         {data.public_email ? <p>{data.public_email}</p> : null}
         {data.website_url ? (
           <a className="underline" href={data.website_url}>

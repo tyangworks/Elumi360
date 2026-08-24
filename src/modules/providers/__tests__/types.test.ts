@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parseProviderDirectoryQuery, parseProviderSlug } from "../types";
+import { isValidProviderPortalPayload, providerPortalPayload } from "../portal";
 
 describe("provider slug", () => {
   it("normalizes valid slugs", () => {
@@ -38,5 +39,25 @@ describe("provider directory query", () => {
       page: 1,
     });
     expect(parseProviderDirectoryQuery("", "1001").page).toBe(1);
+  });
+});
+
+describe("provider management payloads", () => {
+  it("requires a slug for creation but permits profile edits without one", () => {
+    const profile = { name: "North Star" };
+    expect(isValidProviderPortalPayload(profile)).toBe(false);
+    expect(isValidProviderPortalPayload(profile, { requireSlug: false })).toBe(
+      true,
+    );
+  });
+
+  it("does not send the system-managed slug during an edit", () => {
+    const data = new FormData();
+    data.set("slug", "attempted-change");
+    data.set("name", "North Star");
+    const payload = providerPortalPayload(data, { includeSlug: false });
+    expect(payload?.name).toBe("North Star");
+    expect(payload).not.toHaveProperty("slug");
+    expect(payload).not.toHaveProperty("public_address");
   });
 });

@@ -20,7 +20,7 @@ export async function updateManagedProvider(
   expected: string,
   formData: FormData,
 ) {
-  const payload = providerPortalPayload(formData);
+  const payload = providerPortalPayload(formData, { includeSlug: false });
   if (!payload) return { status: "invalid" as const };
   const result = await updateProviderForMember(id, payload, expected);
   if (result.status === "success") {

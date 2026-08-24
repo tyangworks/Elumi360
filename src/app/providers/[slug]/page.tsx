@@ -235,9 +235,7 @@ export default async function ProviderDetailPage({
                     ) : null}
                   </section>
                 ) : null}
-                {provider.public_address ||
-                provider.public_phone ||
-                provider.public_email ? (
+                {provider.public_phone || provider.public_email ? (
                   <section
                     className="mt-8 space-y-3"
                     aria-labelledby="provider-contact"
@@ -245,14 +243,6 @@ export default async function ProviderDetailPage({
                     <h2 id="provider-contact" className="text-lg font-semibold">
                       {messages.providerContact}
                     </h2>
-                    {provider.public_address ? (
-                      <p className="text-muted text-sm">
-                        <strong className="text-foreground">
-                          {messages.providerAddress}:{" "}
-                        </strong>
-                        {provider.public_address}
-                      </p>
-                    ) : null}
                     {provider.public_phone ? (
                       <p className="text-sm">
                         <strong>{messages.providerPhone}: </strong>

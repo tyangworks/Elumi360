@@ -48,11 +48,16 @@ export function ProviderPortalForm({
       <label className="grid gap-1 text-sm">
         {messages.providerPortalSlug}
         <input
-          required
-          name="slug"
+          required={!provider}
+          {...(provider ? { readOnly: true } : { name: "slug" })}
           defaultValue={value("slug")}
-          className="border-border min-h-10 rounded-md border px-3"
+          className="border-border bg-surface-muted min-h-10 rounded-md border px-3"
         />
+        {provider ? (
+          <span className="text-muted text-xs">
+            {messages.providerPortalSlugManaged}
+          </span>
+        ) : null}
       </label>
       <label className="grid gap-1 text-sm">
         {messages.providerPortalName}
@@ -116,14 +121,6 @@ export function ProviderPortalForm({
         <input
           name="service_area"
           defaultValue={value("service_area")}
-          className="border-border min-h-10 rounded-md border px-3"
-        />
-      </label>
-      <label className="grid gap-1 text-sm sm:col-span-2">
-        {messages.providerPublicAddress}
-        <input
-          name="public_address"
-          defaultValue={value("public_address")}
           className="border-border min-h-10 rounded-md border px-3"
         />
       </label>

@@ -57,7 +57,7 @@ export async function updateProviderForMember(
   expected: string,
 ) {
   try {
-    if (!isValidProviderPortalPayload(payload))
+    if (!isValidProviderPortalPayload(payload, { requireSlug: false }))
       return { status: "invalid" as const };
     if (typeof expected !== "string" || Number.isNaN(Date.parse(expected)))
       return { status: "invalid" as const };

@@ -38,6 +38,7 @@ const created = await owner.rpc("provider_create_for_owner", {
     slug: `portal-${suffix}`,
     name: "Portal Provider",
     description: "Private draft",
+    public_address: "Legacy address",
   },
 });
 assert(
@@ -78,10 +79,25 @@ assert(
 );
 const updated = await owner.rpc("provider_update_for_member", {
   p_provider_id: id,
-  p_payload: { name: "Updated Portal Provider" },
+  p_payload: {
+    name: "Updated Portal Provider",
+    slug: `attacker-${suffix}`,
+    public_address: "Attacker address",
+  },
   p_expected_updated_at: ownerRows.data.find((row) => row.id === id).updated_at,
 });
 assert(!updated.error, "Owner could not update own Provider.");
+const afterUpdate = await owner.rpc("provider_get_manageable", {
+  p_provider_id: id,
+});
+assert(
+  !afterUpdate.error && afterUpdate.data?.slug === `portal-${suffix}`,
+  "Provider member could change the system-managed slug.",
+);
+assert(
+  !afterUpdate.error && afterUpdate.data?.public_address === "Legacy address",
+  "Provider member could change the legacy address owned by Locations.",
+);
 const publicRead = await client().from("providers").select("id").eq("id", id);
 assert(
   !publicRead.error && publicRead.data?.length === 0,

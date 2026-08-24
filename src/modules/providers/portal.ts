@@ -3,15 +3,22 @@ import type { Database, Json } from "@/types/database.types";
 export type ManagedProvider = Database["public"]["Tables"]["providers"]["Row"];
 export type ProviderPortalPayload = Record<string, Json | undefined>;
 
-export function isValidProviderPortalPayload(payload: ProviderPortalPayload) {
+export function isValidProviderPortalPayload(
+  payload: ProviderPortalPayload,
+  options: { requireSlug?: boolean } = {},
+) {
+  const requireSlug = options.requireSlug ?? true;
   const slug = payload.slug;
-  const name = payload.name;
   if (
-    typeof slug !== "string" ||
-    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(slug) ||
-    slug.length > 120
+    (requireSlug && typeof slug !== "string") ||
+    (slug !== undefined &&
+      slug !== null &&
+      (typeof slug !== "string" ||
+        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(slug) ||
+        slug.length > 120))
   )
     return false;
+  const name = payload.name;
   if (typeof name !== "string" || name.length < 1 || name.length > 200)
     return false;
   const min =
@@ -71,7 +78,9 @@ export function isValidProviderPortalPayload(payload: ProviderPortalPayload) {
 
 export function providerPortalPayload(
   formData: FormData,
+  options: { includeSlug?: boolean } = {},
 ): ProviderPortalPayload | null {
+  const includeSlug = options.includeSlug ?? true;
   const text = (key: string) => {
     const value = formData.get(key);
     return typeof value === "string" && value.trim() ? value.trim() : null;
@@ -89,7 +98,6 @@ export function providerPortalPayload(
   }
   if (invalid) return null;
   const payload: ProviderPortalPayload = {
-    slug: text("slug"),
     name: text("name"),
     name_zh: text("name_zh"),
     description: text("description"),
@@ -99,7 +107,6 @@ export function providerPortalPayload(
     locality: text("locality"),
     region: text("region"),
     service_area: text("service_area"),
-    public_address: text("public_address"),
     public_phone: text("public_phone"),
     public_email: text("public_email"),
     website_url: text("website_url"),
@@ -115,6 +122,7 @@ export function providerPortalPayload(
     audience_age_max: text("audience_age_max"),
     social_links: socialLinks,
   };
+  if (includeSlug) payload.slug = text("slug");
   if (!activities) delete payload.activity_types;
   return payload;
 }

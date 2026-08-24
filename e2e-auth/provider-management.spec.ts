@@ -28,6 +28,7 @@ test("Provider management rejects malformed profile input and remains usable on 
     .click();
   await expect(page).toHaveURL(/\/provider$/);
   await page.getByRole("link", { name: "Edit Provider profile" }).click();
+  await expect(page.getByLabel("Public slug")).toHaveAttribute("readonly", "");
   await expect(
     page.getByRole("navigation", { name: "Provider management navigation" }),
   ).toBeVisible();
