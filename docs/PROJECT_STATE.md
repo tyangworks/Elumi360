@@ -29,6 +29,9 @@ Repository root: `C:\Elumi360`
 - TASK-026 Public Alpha Product & Operations Hardening — `f0e75a8`, `task-026-complete`
 - TASK-027 Marketplace Taxonomy & Classification — `7a51690`, `task-027-complete`
 - TASK-029 Public Marketplace IA — `ceba9f3`, `task-029-complete`
+- TASK-035 Public Experience & Admin Navigation — `aec27bd`, `task-035-complete`
+- TASK-036 Admin Console Shell & Operations UX — `350bc40`, `task-036-complete`
+- TASK-037 Provider Data Completeness & Canonical Intake Contract — `f41fcc6`, `task-037-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -65,6 +68,14 @@ concurrency, and preserved claims/operations workflows. Admin authorization is
 database-owned and server-derived; no private Auth, claim, membership, or raw
 import data is exposed. Next task: TASK-024.
 TASK-024 is COMPLETE. Implementation commit: `6570b16`; tag: `task-024-complete`.
+TASK-037 is COMPLETE. Implementation commit: `f41fcc6`; tag:
+`task-037-complete`. Independent Reviewer: APPROVE. Validation:
+REPOSITORY-VERIFIED targeted normalization/server regression tests and the
+candidate-bound TASK-037 evidence; HOST-VERIFIED evidence is recorded in the
+approved validation document. Provider intake now preserves exported Location
+IDs through the ownership-checking upsert, supports deterministic server-side
+source identities, and remains within the Provider/Location contract scope.
+Next task: TASK-038 Provider Import Workbench & Automated Mapping.
 Independent Reviewer: APPROVE, including the authorized manual hotfix review.
 Validation: REPOSITORY-VERIFIED targeted import/workbench tests and TypeScript
 typecheck; HOST-VERIFIED developer evidence for migration reset, database lint,
