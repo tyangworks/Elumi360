@@ -182,8 +182,10 @@ Developer-ready state. TASK-032 remains blocked.
 - TASK-032 through TASK-035 are complete history with four normal review
   cycles available per task. The deterministic controller is STOPPED after
   TASK-035 before TASK-036.
-- TASK-035 is COMPLETE and the authorized wave is closed. TASK-036 remains
-  unauthorized and unstarted.
+- TASK-035 is COMPLETE and the prior wave is closed. TASK-036 through TASK-039
+  are now the authorized ordered wave; TASK-036 is initialized from the final
+  planning HEAD and is the only active task. The controller stops before
+  TASK-040. TASK-040 and later remain unauthorized.
 
 ## Technical baseline
 
@@ -386,6 +388,8 @@ TASK-020 Public Alpha Release Candidate (PUBLIC ALPHA RELEASE CANDIDATE).
 TASK-021 is complete and closed. TASK-022 through TASK-026 are complete and
 closed. The historical TASK-021 implementation, specification, completion
 commit, and tag remain authoritative and must not be reopened. TASK-027
-through TASK-031 are closed history. The next authorized planning wave is
-TASK-032 Session → TASK-033 Occurrence → TASK-034 Inventory & Capacity and
-stops before TASK-035.
+through TASK-031 are closed history. The current authorized planning wave is
+TASK-036 Admin Console Shell & Operations UX → TASK-037 Provider Data
+Completeness & Canonical Intake Contract → TASK-038 Provider Import Workbench
+& Automated Mapping → TASK-039 Taxonomy Governance UX & Identifier Automation
+and stops before TASK-040. TASK-040 and later remain unauthorized.

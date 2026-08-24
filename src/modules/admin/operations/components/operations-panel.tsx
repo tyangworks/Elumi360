@@ -48,6 +48,7 @@ export function OperationsPanel({
       ) : null}
       <section
         aria-labelledby="admin-imports-title"
+        id="imports"
         className="border-border bg-surface space-y-4 rounded-2xl border p-5 shadow-sm sm:p-6"
       >
         <div className="flex items-end justify-between gap-3">
@@ -93,6 +94,7 @@ export function OperationsPanel({
       </section>
       <section
         aria-labelledby="admin-claims-title"
+        id="claims"
         className="border-border bg-surface space-y-4 rounded-2xl border p-5 shadow-sm sm:p-6"
       >
         <div className="flex items-end justify-between gap-3">

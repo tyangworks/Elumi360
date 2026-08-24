@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { AppShell } from "../app-shell";
@@ -54,5 +54,45 @@ describe("AppShell", () => {
       screen.getByRole("link", { name: "Découvrir les activités" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("combobox")).toHaveValue("fr");
+  });
+
+  it("uses the Admin shell instead of public navigation", () => {
+    render(
+      <AppShell authenticated isAdmin locale="en" messages={getMessages("en")}>
+        <h1>Admin content</h1>
+      </AppShell>,
+    );
+
+    expect(
+      screen.getByRole("navigation", { name: "Admin navigation" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Primary navigation" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View site" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+    const overviewLinks = screen.getAllByRole("link", {
+      name: "Operations workspace",
+    });
+    expect(overviewLinks).toHaveLength(2);
+    expect(overviewLinks[1]).toHaveAttribute("href", "/admin");
+    expect(overviewLinks[1]).toHaveAttribute("aria-current", "page");
+  });
+
+  it("keeps the Admin navigation usable as a mobile drawer", () => {
+    render(
+      <AppShell authenticated isAdmin locale="en" messages={getMessages("en")}>
+        <h1>Admin content</h1>
+      </AppShell>,
+    );
+
+    const menu = screen.getByRole("button", { name: "Open menu" });
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(menu);
+    expect(menu).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(screen.getByRole("link", { name: "Audit history" }));
+    expect(menu).toHaveAttribute("aria-expanded", "false");
   });
 });

@@ -45,53 +45,58 @@ export default async function AdminPage({
               {messages.adminWorkspace}
             </p>
             <h1 id="admin-title" className="mt-2 text-4xl font-medium">
-              {messages.adminWorkspace}
+              {messages.adminOperations}
             </h1>
+            <p className="text-muted mt-2 max-w-2xl">
+              {messages.adminOperationsDescription}
+            </p>
           </div>
         </header>
-        <nav
-          aria-label="Admin areas"
-          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {[
-            {
-              href: "/admin",
-              label: messages.adminProviders,
-              description: messages.adminProviderSearch,
-            },
-            {
-              href: "/admin/operations",
-              label: messages.adminOperations,
-              description: messages.adminOperationsDescription,
-            },
-            {
-              href: "/admin/taxonomy",
-              label: messages.adminTaxonomy,
-              description: messages.adminTaxonomyDescription,
-            },
-            {
-              href: "/admin/imports",
-              label: messages.adminImportWorkbench,
-              description: messages.adminImportDescription,
-            },
-            {
-              href: "/admin/audit",
-              label: messages.adminAuditTitle,
-              description: messages.adminAuditDescription,
-            },
-          ].map((area) => (
-            <Link
-              key={area.href}
-              href={area.href}
-              className="border-border bg-surface hover:border-accent rounded-xl border p-4"
-            >
-              <strong className="block">{area.label}</strong>
-              <span className="text-muted mt-1 block text-sm">
-                {area.description}
-              </span>
-            </Link>
-          ))}
-        </nav>
+        <section aria-labelledby="admin-attention-title" className="space-y-4">
+          <div>
+            <h2 id="admin-attention-title" className="text-2xl font-semibold">
+              {messages.adminAttentionTitle}
+            </h2>
+            <p className="text-muted mt-1 text-sm">
+              {messages.adminOperationsDescription}
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                href: "/admin/operations",
+                label: messages.adminClaims,
+                description: messages.adminClaimsEmpty,
+              },
+              {
+                href: "/admin/operations",
+                label: messages.adminImports,
+                description: messages.adminImportsEmpty,
+              },
+              {
+                href: "/admin/taxonomy",
+                label: messages.adminTaxonomy,
+                description: messages.adminTaxonomyDescription,
+              },
+              {
+                href: "/admin/audit",
+                label: messages.adminAuditTitle,
+                description: messages.adminAuditDescription,
+              },
+            ].map((area) => (
+              <Link
+                key={area.href}
+                href={area.href}
+                className="border-border bg-surface hover:border-accent rounded-xl border p-4"
+              >
+                <strong className="block">{area.label}</strong>
+                <span className="text-muted mt-1 block text-sm">
+                  {area.description}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
         <section
           aria-labelledby="admin-marketplace-title"
           className="space-y-4"

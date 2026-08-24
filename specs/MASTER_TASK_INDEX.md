@@ -315,7 +315,7 @@ specifications must define applicable Architecture, Engineering, Security,
 Data/Import, Search/Relevance, Product, Visual, User Journey, Bilingual,
 Mobile, Demo, and Acceptance Criteria, with objective reviewable gates.
 
-## TASK-027–034 Marketplace Foundation Waves
+## TASK-027–039 Marketplace and Operations Waves
 
 TASK-027 through TASK-031 are CLOSED history with dependency chain
 `TASK-027 → TASK-028 → TASK-029 → TASK-030 → TASK-031`. TASK-027 taxonomy is
@@ -323,10 +323,13 @@ reused by Providers and Programs; TASK-028 relational Provider membership
 authorizes Provider, Location, and Program management; TASK-029 is the
 guest-first public IA; TASK-030 is Location; TASK-031 is Program.
 
-The next authorized planning wave is exactly:
+The completed foundation wave ended with TASK-035. The currently authorized
+ordered wave is exactly:
 
-`TASK-032 Session Foundation → TASK-033 Occurrence Foundation → TASK-034
-Inventory & Capacity Foundation → STOP before TASK-035`.
+`TASK-036 Admin Console Shell & Operations UX → TASK-037 Provider Data
+Completeness & Canonical Intake Contract → TASK-038 Provider Import Workbench
+& Automated Mapping → TASK-039 Taxonomy Governance UX & Identifier Automation
+→ STOP before TASK-040`.
 
 Session is a schedulable offering/cohort of a Program, Occurrence is a dated
 event belonging to a Session, and Inventory is the concurrency-safe capacity
@@ -336,16 +339,26 @@ scope is authorized. Persistent workers remain A = Developer + Fixer and B =
 Independent Reviewer + Closer; STOPPED does not delete or disable workers, and
 only the user may do so.
 
+## TASK-036–039 authorized operations wave
+
+TASK-036 through TASK-039 are canonical specifications in `specs/phase-00/`
+and are authorized but not complete. They must run one at a time through the
+current deterministic controller, with a fresh baseline after each closure.
+TASK-036 owns Admin shell/operations UX; TASK-037 owns the current Provider +
+Location intake/export contract; TASK-038 owns the operator import workbench;
+TASK-039 owns taxonomy governance UX and server-generated identifiers. The
+deferred Master Data/platform configuration concept is not authorized.
+
 ## Pilot operating rules
 
-- TASK-032 through TASK-034 are the prepared future autonomous range. TASK-031
-  is historically closed and must not be reopened. The controller must stop
-  before TASK-035.
+- TASK-036 through TASK-039 are the active autonomous range. TASK-035 is
+  historically closed and must not be reopened. The controller must stop
+  before TASK-040.
 - Each task requires its canonical specification before implementation starts.
 - Only one task may be active at a time.
 - Each task requires specification → Developer → full local validation → Independent Reviewer → fixes/re-review if required → APPROVE → closure commit/tag → `PROJECT_STATE.md` update.
 - Reviewer approval is mandatory before closure.
-- Maximum three automatic fix/review cycles per task.
+- Maximum four normal Independent Reviewer cycles per task.
 - Stop and escalate only for material architecture/product conflicts, destructive or unrecoverable operations, hosted/production mutation, new credentials/paid services, unknown worktree changes, or unresolved repeated failures.
 - Normal lint, typecheck, test, RLS, E2E, and migration failures must be diagnosed and fixed automatically.
 - Full Access agents perform local Windows/Podman/Supabase validation themselves.
@@ -355,7 +368,7 @@ only the user may do so.
 - Only `REVIEWER APPROVE` permits closure and advancement to the next task.
 - CRITICAL/HIGH findings or authoritative-host blockers stop automation; they
   must never be fabricated as PASS.
-- The controller must not advance beyond TASK-034.
+- The controller must not advance beyond TASK-039.
 
 ## Repository reconciliation note
 

@@ -25,6 +25,7 @@ export default async function AdminOperationsPage() {
     <AppShell authenticated isAdmin locale={locale} messages={messages}>
       <section
         className="mx-auto w-full max-w-5xl space-y-8"
+        id="operations"
         aria-labelledby="admin-operations-title"
       >
         <header className="space-y-2">

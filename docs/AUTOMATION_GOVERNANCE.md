@@ -138,9 +138,11 @@ browser clients, elevated `NEXT_PUBLIC_*` credentials, client-trusted identity,
 or unnecessary hosted Supabase mutation. Database-owned authorization and
 verified server identity remain authoritative.
 
-The completed wave is TASK-027 through TASK-031. The next authorized wave is
-TASK-032 through TASK-034, and the controller stops before TASK-035. TASK-035
-is neither started nor inferred.
+The completed prior wave is TASK-035. The authorized wave is TASK-036 through
+TASK-039, and the controller stops before TASK-040. TASK-040 and later are
+neither started nor authorized. Persistent Worker A/B contracts remain
+task-number agnostic; the deterministic controller is the sole executable
+authority for this range.
 
 ### Worker Execution Continuity / Work-Conserving Execution
 

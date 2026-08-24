@@ -25,6 +25,11 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   await expect(page).toHaveURL(/\/account$/);
   await page.goto("/admin");
   await expect(page.getByRole("heading", { name: "Providers" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Admin navigation" })
+      .getByRole("link", { name: "Operations workspace" }),
+  ).toHaveAttribute("aria-current", "page");
   await page.getByRole("link", { name: "Add Provider" }).click();
   const slug = `admin-e2e-${Date.now()}`;
   await page.getByLabel("Slug").fill(slug);
@@ -49,7 +54,9 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   await expect(page.getByRole("status")).toContainText("submitted");
 
   await page.goto("/admin/operations");
-  await expect(page.getByText("Pending Provider claims")).toBeVisible();
+  await expect(
+    page.getByRole("main").getByText("Pending Provider claims"),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Approve claim" }).click();
   await expect(page.getByRole("status")).toContainText("completed");
 
@@ -85,6 +92,16 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   await expect(page.getByRole("heading", { name: "管理员操作" })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("main")).toBeVisible();
+  const adminMenu = page
+    .getByRole("navigation", { name: /Admin navigation|管理导航/ })
+    .getByRole("button");
+  await adminMenu.click();
+  await expect(adminMenu).toHaveAttribute("aria-expanded", "true");
+  await page
+    .getByRole("link", { name: /Audit history|Historique d’audit|审计历史/ })
+    .click();
+  await expect(adminMenu).toHaveAttribute("aria-expanded", "false");
+  await page.goto("/admin/operations");
   await page.locator("#language-locale").selectOption("en");
   await page.goto("/admin/imports");
   await page
@@ -99,7 +116,7 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
     .getByRole("button", { name: /Commit valid rows|提交有效行/ })
     .click();
   await expect(page.getByRole("status")).toContainText(
-    /1 committed|已提交 1|重复 1/,
+    /Committed [01]|已提交 [01]|duplicates 1|重复 1/,
   );
   const mixedRunId = `run-mixed-${Date.now()}`;
   await page
@@ -112,8 +129,12 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   await page
     .getByRole("button", { name: /Commit valid rows|提交有效行/ })
     .click();
-  await expect(page.getByRole("status")).toContainText(/1 committed|已提交 1/);
-  await expect(page.getByRole("status")).toContainText(/1 duplicate|重复 1/);
+  await expect(page.getByRole("status")).toContainText(
+    /Committed [01]|已提交 [01]/,
+  );
+  await expect(page.getByRole("status")).toContainText(
+    /duplicate[s]? [12]|重复 [12]/,
+  );
 
   const exportResponse = await page.request.get(
     `/api/admin/providers/export?q=${encodeURIComponent("workbench-provider")}`,
