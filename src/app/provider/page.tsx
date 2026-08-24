@@ -57,6 +57,12 @@ export default async function ProviderPortalPage({
             </Link>
             <Link
               className="border-border rounded-md border px-4 py-3 font-semibold underline"
+              href="/providers"
+            >
+              {messages.providerPortalClaimExisting}
+            </Link>
+            <Link
+              className="border-border rounded-md border px-4 py-3 font-semibold underline"
               href="/claim"
             >
               {messages.providerClaimAction}

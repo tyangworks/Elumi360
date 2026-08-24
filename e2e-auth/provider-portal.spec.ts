@@ -11,6 +11,9 @@ test("Provider can create an inactive draft from the localized portal", async ({
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/provider$/);
+  await expect(
+    page.getByRole("link", { name: "Find an existing Provider to claim" }),
+  ).toBeVisible();
   await page.getByRole("link", { name: "Create a Provider" }).click();
   await page.getByLabel("Public slug").fill(`e2e-provider-${Date.now()}`);
   await page.getByLabel("Provider name").fill("E2E Provider Draft");
@@ -19,7 +22,7 @@ test("Provider can create an inactive draft from the localized portal", async ({
   await expect(
     page.getByRole("heading", { name: "E2E Provider Draft" }),
   ).toBeVisible();
-  await expect(page.getByText("inactive", { exact: true })).toBeVisible();
+  await expect(page.getByText("Inactive", { exact: true })).toBeVisible();
 });
 
 test("Provider can complete the Location workflow without knowing database IDs", async ({
