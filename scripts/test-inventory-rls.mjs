@@ -120,8 +120,8 @@ const invalid = await owner.rpc("provider_update_inventory", {
   p_expected_updated_at: listed.data[0].updated_at,
 });
 assert(
-  invalid.error?.code === "22023",
-  "Inconsistent inventory counts accepted",
+  invalid.error?.code === "42501",
+  "System-owned inventory counters accepted from an operator payload",
 );
 const invalidAudit = await owner.rpc("record_inventory_audit_event", {
   p_provider_id: provider.data,
@@ -156,9 +156,6 @@ const [first, second] = await Promise.all([
     p_inventory_id: created.data,
     p_payload: {
       capacity: 10,
-      held_count: 2,
-      reserved_count: 2,
-      confirmed_count: 1,
     },
     p_expected_updated_at: expected,
   }),
@@ -166,9 +163,6 @@ const [first, second] = await Promise.all([
     p_inventory_id: created.data,
     p_payload: {
       capacity: 10,
-      held_count: 3,
-      reserved_count: 2,
-      confirmed_count: 1,
     },
     p_expected_updated_at: expected,
   }),

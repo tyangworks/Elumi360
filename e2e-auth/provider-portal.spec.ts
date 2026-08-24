@@ -168,13 +168,18 @@ test("Provider can create a bounded Session under a Program without database IDs
   await expect(
     page.getByRole("region", { name: "Occurrences" }).getByRole("status"),
   ).toContainText("saved");
+  const occurrences = page.getByRole("region", { name: "Occurrences" });
+  await occurrences.getByRole("button", { name: "Edit" }).click();
+  await occurrences
+    .locator('input[name="ends_at"]')
+    .last()
+    .fill("2026-01-10T10:30");
+  await occurrences.getByRole("button", { name: "Save occurrence" }).click();
+  await expect(occurrences.getByRole("status")).toContainText("saved");
   const inventory = page.getByRole("region", {
     name: "Inventory & availability",
   });
   await inventory.locator('input[name="capacity"]').fill("12");
-  await inventory.locator('input[name="held_count"]').fill("2");
-  await inventory.locator('input[name="reserved_count"]').fill("1");
-  await inventory.locator('input[name="confirmed_count"]').fill("1");
   await inventory.getByRole("button", { name: "Add Inventory" }).click();
   await expect(inventory.getByRole("status")).toContainText("saved");
 });

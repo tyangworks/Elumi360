@@ -4,9 +4,6 @@ export type InventoryRow =
   Database["public"]["Tables"]["occurrence_inventory"]["Row"];
 export type InventoryPayload = Readonly<{
   capacity: number;
-  held_count?: number;
-  reserved_count?: number;
-  confirmed_count?: number;
 }>;
 export type PublicOccurrenceInventory = {
   occurrence_id: string;
@@ -29,16 +26,16 @@ export function parseInventoryPayload(
     const parsed = Number(value.trim());
     return Number.isSafeInteger(parsed) ? parsed : null;
   };
+  if (
+    formData.has("held_count") ||
+    formData.has("reserved_count") ||
+    formData.has("confirmed_count")
+  )
+    return null;
   const capacity = integer("capacity");
-  const held = integer("held_count") ?? 0;
-  const reserved = integer("reserved_count") ?? 0;
-  const confirmed = integer("confirmed_count") ?? 0;
-  if (capacity === null || held + reserved + confirmed > capacity) return null;
+  if (capacity === null) return null;
   return {
     capacity,
-    held_count: held,
-    reserved_count: reserved,
-    confirmed_count: confirmed,
   };
 }
 

@@ -120,36 +120,12 @@ export function InventoryManager({
                     className="border-border rounded-md border p-2"
                   />
                 </label>
-                <label className="grid gap-1 text-sm">
-                  <span>{label("Held count", "暂存数量")}</span>
-                  <input
-                    min="0"
-                    type="number"
-                    name="held_count"
-                    defaultValue={item?.held_count ?? 0}
-                    className="border-border rounded-md border p-2"
-                  />
-                </label>
-                <label className="grid gap-1 text-sm">
-                  <span>{label("Reserved count", "保留数量")}</span>
-                  <input
-                    min="0"
-                    type="number"
-                    name="reserved_count"
-                    defaultValue={item?.reserved_count ?? 0}
-                    className="border-border rounded-md border p-2"
-                  />
-                </label>
-                <label className="grid gap-1 text-sm">
-                  <span>{label("Confirmed count", "已确认数量")}</span>
-                  <input
-                    min="0"
-                    type="number"
-                    name="confirmed_count"
-                    defaultValue={item?.confirmed_count ?? 0}
-                    className="border-border rounded-md border p-2"
-                  />
-                </label>
+                <p className="text-muted text-xs sm:col-span-2">
+                  {label(
+                    "Held, reserved, and confirmed counters are system-owned and cannot be edited here.",
+                    "暂存、保留和已确认数量由系统维护，不能在此编辑。",
+                  )}
+                </p>
                 <button
                   className="border-border rounded-md border px-3 py-2 text-sm underline sm:col-span-2"
                   type="submit"
