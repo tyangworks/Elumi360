@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { AppShell } from "@/components/shared/app-shell";
+import { ProviderShell } from "@/components/shared/provider-shell";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -52,10 +52,15 @@ export default async function ProviderEditPage({
   );
   const inventory = inventoryResults.flatMap((result) => result.inventory);
   return (
-    <AppShell authenticated locale={locale} messages={messages}>
-      <section className="mx-auto w-full max-w-4xl space-y-6">
+    <ProviderShell locale={locale} messages={messages} provider={data}>
+      <section className="space-y-6">
         <h1 className="text-4xl font-bold">{messages.providerPortalEdit}</h1>
-        <ProviderPortalForm provider={data} messages={messages} />
+        <section id="profile" aria-labelledby="provider-profile-title">
+          <h2 id="provider-profile-title" className="sr-only">
+            {messages.providerNavProfile}
+          </h2>
+          <ProviderPortalForm provider={data} messages={messages} />
+        </section>
         <LocationManager
           providerId={id}
           locations={locations.locations}
@@ -146,6 +151,6 @@ export default async function ProviderEditPage({
           )}
         </section>
       </section>
-    </AppShell>
+    </ProviderShell>
   );
 }

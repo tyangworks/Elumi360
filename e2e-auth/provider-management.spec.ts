@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
 
+test("anonymous Provider entry preserves its safe sign-in destination", async ({
+  page,
+}) => {
+  await page.goto("/provider");
+  await expect(page).toHaveURL(/\/provider\/sign-in\?next=.*provider/);
+});
+
 test("Provider management rejects malformed profile input and remains usable on mobile Chinese UI", async ({
   page,
 }) => {
@@ -21,6 +28,17 @@ test("Provider management rejects malformed profile input and remains usable on 
     .click();
   await expect(page).toHaveURL(/\/provider$/);
   await page.getByRole("link", { name: "Edit Provider profile" }).click();
+  await expect(
+    page.getByRole("navigation", { name: "Provider management navigation" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Admin" })).toHaveCount(0);
+  await page.getByRole("link", { name: "View Public Page" }).click();
+  await expect(page).toHaveURL(/\/provider\/[^/]+\/preview$/);
+  await page.goBack();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("link", { name: "Locations" })).toBeVisible();
+  await page.getByRole("link", { name: "Profile" }).click();
   await page.getByLabel("Social links JSON").fill("not-json");
   await page
     .locator("form")

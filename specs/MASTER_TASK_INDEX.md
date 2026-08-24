@@ -323,13 +323,16 @@ reused by Providers and Programs; TASK-028 relational Provider membership
 authorizes Provider, Location, and Program management; TASK-029 is the
 guest-first public IA; TASK-030 is Location; TASK-031 is Program.
 
-The completed foundation wave ended with TASK-035. The currently authorized
-ordered wave is exactly:
+The completed foundation wave ended with TASK-035. TASK-036 through TASK-039
+are closed history. The currently authorized ordered wave is exactly:
 
 `TASK-036 Admin Console Shell & Operations UX → TASK-037 Provider Data
 Completeness & Canonical Intake Contract → TASK-038 Provider Import Workbench
 & Automated Mapping → TASK-039 Taxonomy Governance UX & Identifier Automation
-→ STOP before TASK-040`.
+→ TASK-040 Provider Portal Shell & Account Entry → TASK-041 Provider Onboarding,
+Create & Claim Activation → TASK-042 Provider Profile & Location Management →
+TASK-043 Program & Session Management → TASK-044 Occurrence, Capacity &
+Publishing Operations → STOP before TASK-045`.
 
 Session is a schedulable offering/cohort of a Program, Occurrence is a dated
 event belonging to a Session, and Inventory is the concurrency-safe capacity
@@ -339,21 +342,22 @@ scope is authorized. Persistent workers remain A = Developer + Fixer and B =
 Independent Reviewer + Closer; STOPPED does not delete or disable workers, and
 only the user may do so.
 
-## TASK-036–039 authorized operations wave
+## TASK-036–044 authorized operations wave
 
-TASK-036 through TASK-039 are canonical specifications in `specs/phase-00/`
-and are authorized but not complete. They must run one at a time through the
-current deterministic controller, with a fresh baseline after each closure.
-TASK-036 owns Admin shell/operations UX; TASK-037 owns the current Provider +
-Location intake/export contract; TASK-038 owns the operator import workbench;
-TASK-039 owns taxonomy governance UX and server-generated identifiers. The
-deferred Master Data/platform configuration concept is not authorized.
+TASK-036 through TASK-044 are canonical specifications in `specs/phase-00/`.
+TASK-036 through TASK-039 are closed history. TASK-040 through TASK-044 are
+authorized one at a time through the current deterministic controller, with a
+fresh baseline after each closure. TASK-040 owns the Provider shell; TASK-041
+owns create/claim activation; TASK-042 owns Provider profile and Location
+management; TASK-043 owns Program and Session management; TASK-044 owns
+Occurrence, Capacity, and existing publishing operations. TASK-045 and later
+remain unauthorized.
 
 ## Pilot operating rules
 
-- TASK-036 through TASK-039 are the active autonomous range. TASK-035 is
+- TASK-040 through TASK-044 are the active autonomous range. TASK-039 is
   historically closed and must not be reopened. The controller must stop
-  before TASK-040.
+  before TASK-045.
 - Each task requires its canonical specification before implementation starts.
 - Only one task may be active at a time.
 - Each task requires specification → Developer → full local validation → Independent Reviewer → fixes/re-review if required → APPROVE → closure commit/tag → `PROJECT_STATE.md` update.

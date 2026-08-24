@@ -223,10 +223,10 @@ Developer-ready state. TASK-032 remains blocked.
 - TASK-032 through TASK-036 are complete history with four normal review
   cycles available per task. TASK-036 is the completed Admin Console Shell &
   Operations UX task.
-- TASK-036 is COMPLETE and the current authorized ordered wave is
-  TASK-037 through TASK-039. TASK-037 is initialized in Developer-ready PLAN
-  state from the final TASK-036 closure HEAD. The controller stops before
-  TASK-040. TASK-040 and later remain unauthorized.
+- TASK-036 through TASK-039 are complete history. The current authorized
+  ordered wave is TASK-040 through TASK-044. TASK-040 is initialized in
+  Developer-ready PLAN state from the final TASK-039 closure HEAD. The
+  controller stops before TASK-045. TASK-045 and later remain unauthorized.
 
 ## Technical baseline
 
@@ -433,4 +433,8 @@ through TASK-031 are closed history. The current authorized planning wave is
 TASK-036 Admin Console Shell & Operations UX → TASK-037 Provider Data
 Completeness & Canonical Intake Contract → TASK-038 Provider Import Workbench
 & Automated Mapping → TASK-039 Taxonomy Governance UX & Identifier Automation
-and stops before TASK-040. TASK-040 and later remain unauthorized.
+→ TASK-040 Provider Portal Shell & Account Entry → TASK-041 Provider Onboarding,
+Create & Claim Activation → TASK-042 Provider Profile & Location Management →
+TASK-043 Program & Session Management → TASK-044 Occurrence, Capacity &
+Publishing Operations, and stops before TASK-045. TASK-045 and later remain
+unauthorized.

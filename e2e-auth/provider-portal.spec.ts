@@ -16,8 +16,10 @@ test("Provider can create an inactive draft from the localized portal", async ({
   await page.getByLabel("Provider name").fill("E2E Provider Draft");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
   await expect(page).toHaveURL(/\/provider$/);
-  await expect(page.getByText("E2E Provider Draft")).toBeVisible();
-  await expect(page.getByText("Inactive")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "E2E Provider Draft" }),
+  ).toBeVisible();
+  await expect(page.getByText("inactive", { exact: true })).toBeVisible();
 });
 
 test("Provider can complete the Location workflow without knowing database IDs", async ({
@@ -71,7 +73,11 @@ test("Provider can create and publish a Program without database IDs", async ({
   await page.getByLabel("English title", { exact: true }).fill("Intro Program");
   await page.getByLabel("Chinese title", { exact: true }).fill("入门项目");
   await page.getByRole("button", { name: "Save location" }).last().click();
-  await expect(page.getByText("Intro Program")).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "Programs" })
+      .getByRole("heading", { name: "Intro Program" }),
+  ).toBeVisible();
 });
 
 test("Provider can create a bounded Session under a Program without database IDs", async ({
