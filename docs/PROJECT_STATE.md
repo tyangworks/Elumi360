@@ -34,6 +34,7 @@ Repository root: `C:\Elumi360`
 - TASK-037 Provider Data Completeness & Canonical Intake Contract — `f41fcc6`, `task-037-complete`
 - TASK-038 Provider Import Workbench & Automated Mapping — `2bbe37a`, `task-038-complete`
 - TASK-039 Taxonomy Governance UX & Identifier Automation — `8891869`, `task-039-complete`
+- TASK-040 Provider Portal Shell & Account Entry — `3d687c9`, `task-040-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -438,3 +439,13 @@ Create & Claim Activation → TASK-042 Provider Profile & Location Management �
 TASK-043 Program & Session Management → TASK-044 Occurrence, Capacity &
 Publishing Operations, and stops before TASK-045. TASK-045 and later remain
 unauthorized.
+
+TASK-040 is COMPLETE. Implementation commit: `3d687c9`; tag:
+`task-040-complete`. Independent Reviewer: APPROVE. Validation:
+REPOSITORY-VERIFIED repository gates and candidate-bound evidence;
+HOST-VERIFIED authenticated Provider portal routing, authorization, responsive
+navigation, bilingual UI, public preview, and Admin-boundary coverage. The
+current task is TASK-041 in PLAN / Developer-ready state. The Provider portal
+shell is available without introducing a new schema, platform role, service
+client, or later-task product scope. The authorized wave remains bounded and
+stops before TASK-045.
