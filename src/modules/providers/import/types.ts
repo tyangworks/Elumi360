@@ -58,4 +58,5 @@ export type NormalizedProviderImportRecord = Readonly<{
   normalizedLocations: readonly CanonicalProviderLocation[] | null;
   dedupeKey: string | null;
   validationErrors: readonly string[];
+  validationWarnings: readonly string[];
 }>;

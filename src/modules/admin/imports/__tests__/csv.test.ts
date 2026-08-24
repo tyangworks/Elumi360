@@ -34,6 +34,26 @@ describe("admin Provider CSV workbench", () => {
     expect(csvCell("a,b")).toBe('"a,b"');
   });
 
+  it("maps aliases and requires an explicit mapping for ambiguous columns", () => {
+    const mapped = parseProviderCsv(
+      "provider_name,website\nAlias Provider,https://example.test",
+      {
+        provider_name: "name",
+        website: "website_url",
+      },
+    );
+    expect(mapped.fatalErrors).toEqual([]);
+    expect(mapped.rows[0]?.normalized.normalizedName).toBe("Alias Provider");
+    expect(
+      parseProviderCsv("contact,name\nhello,Example").fatalErrors,
+    ).toContain("unknown_mapping");
+    expect(
+      parseProviderCsv("contact,name\nhello,Example", {
+        contact: "public_email",
+      }).fatalErrors,
+    ).toEqual([]);
+  });
+
   it("accepts the stable Provider export header contract", () => {
     const headers =
       "id,source_record_id,source_url,source_key,source_run_id,slug,name,name_zh,alternate_name,description,description_zh,category,category_zh,locality,region,service_area,public_address,public_phone,public_email,website_url,activity_types,audience_age_min,audience_age_max,social_links,logo_url,cover_image_url,status,created_at,updated_at";

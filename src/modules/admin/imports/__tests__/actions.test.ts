@@ -33,11 +33,13 @@ describe("admin Provider CSV partial commit", () => {
         outcome: "inserted",
         status: "pending",
         validationErrors: [],
+        normalized: { normalizedSlug: "valid-provider" },
       })
       .mockResolvedValueOnce({
         outcome: "existing",
         status: "pending",
         validationErrors: [],
+        normalized: { normalizedSlug: "valid-provider" },
       });
   });
 
@@ -45,8 +47,9 @@ describe("admin Provider CSV partial commit", () => {
     const { commitProviderCsv } = await import("../actions");
     const result = await commitProviderCsv(
       "source_record_id,name,slug\nvalid-1,Valid Provider,valid-provider\nvalid-1,Valid Provider,valid-provider\ninvalid-1,,",
+      {},
       "crawler",
-      "run-1",
+      "",
     );
     expect(result).toMatchObject({
       committed: 1,
@@ -76,7 +79,7 @@ describe("admin Provider CSV partial commit", () => {
         (_, index) => `row-${index},Provider ${index},provider-${index}`,
       ),
     ].join("\n");
-    const result = await commitProviderCsv(csv, "crawler", "oversized-run");
+    const result = await commitProviderCsv(csv, {}, "crawler", "");
     expect(result).toMatchObject({
       committed: 0,
       duplicate: 0,
@@ -92,9 +95,23 @@ describe("admin Provider CSV partial commit", () => {
     const { commitProviderCsv } = await import("../actions");
     const result = await commitProviderCsv(
       "source_record_id,name,slug\nvalid-1,Valid Provider,valid-provider",
+      {},
       "crawler",
-      "audit-failure-run",
+      "",
     );
     expect(result).toMatchObject({ committed: 1, auditError: true, failed: 1 });
+  });
+
+  it("rejects an invalid optional source URL before ingesting rows", async () => {
+    const { commitProviderCsv } = await import("../actions");
+    const result = await commitProviderCsv(
+      "name,slug\nValid Provider,valid-provider",
+      {},
+      "csv",
+      "not-a-url",
+    );
+    expect(result).toMatchObject({ committed: 0, skipped: 1, failed: 0 });
+    expect(result.outcomes[0]?.errors).toContain("invalid_source_url");
+    expect(ingest).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,6 @@
 import { normalizeProviderImportRecord } from "@/modules/providers/import/normalize";
 import type { ProviderImportSourceRecord } from "@/modules/providers/import/types";
+import type { ProviderCsvMapping } from "./mapping";
 
 export const IMPORT_MAX_BYTES = 1_000_000;
 export const IMPORT_MAX_ROWS = 1_000;
@@ -89,7 +90,10 @@ function formulaSafe(value: string): string {
   return /^[=+\-@]/u.test(value) ? `'${value}` : value;
 }
 
-export function parseProviderCsv(input: string): ImportPreview {
+export function parseProviderCsv(
+  input: string,
+  mapping: ProviderCsvMapping = {},
+): ImportPreview {
   if (new TextEncoder().encode(input).byteLength > IMPORT_MAX_BYTES)
     return previewFailure(["file_too_large"]);
   if (input.includes("\uFFFD")) return previewFailure(["unsupported_encoding"]);
@@ -99,12 +103,24 @@ export function parseProviderCsv(input: string): ImportPreview {
     .filter(Boolean);
   if (!lines.length) return previewFailure(["empty_file"]);
   const headerCells = parseLine(lines[0]);
-  if (
-    !headerCells ||
-    headerCells.some((item) => !IMPORT_HEADERS.includes(item as never))
-  )
+  if (!headerCells)
     return previewFailure(["unknown_mapping"], headerCells ?? []);
   const headers = headerCells.map((item) => item.trim());
+  const resolvedHeaders = headers.map((header) =>
+    Object.prototype.hasOwnProperty.call(mapping, header)
+      ? mapping[header]
+      : header,
+  );
+  const unknownHeaders = resolvedHeaders.filter(
+    (header) => header !== null && !IMPORT_HEADERS.includes(header as never),
+  );
+  if (unknownHeaders.length)
+    return previewFailure(["unknown_mapping"], headers);
+  const mappedFields = resolvedHeaders.filter(
+    (header): header is string => header !== null,
+  );
+  if (new Set(mappedFields).size !== mappedFields.length)
+    return previewFailure(["ambiguous_mapping"], headers);
   const rows: ImportPreviewRow[] = [];
   const errors: string[] = [];
   const rowErrors: { rowNumber: number; error: string }[] = [];
@@ -119,10 +135,11 @@ export function parseProviderCsv(input: string): ImportPreview {
       continue;
     }
     const raw = Object.fromEntries(
-      headers.map((header, cell) => [
-        header,
-        formulaSafe(cells[cell]?.trim() ?? ""),
-      ]),
+      resolvedHeaders.flatMap((header, cell) =>
+        header === null
+          ? []
+          : [[header, formulaSafe(cells[cell]?.trim() ?? "")]],
+      ),
     );
     const source: ProviderImportSourceRecord = {
       sourceRecordId: raw.source_record_id || undefined,

@@ -226,6 +226,7 @@ export function normalizeProviderImportRecord(
       ? deriveSlug(normalizedName)
       : null;
   const validationErrors: string[] = [];
+  const validationWarnings: string[] = [];
 
   if (contractVersion !== PROVIDER_INTAKE_CONTRACT_VERSION)
     validationErrors.push("unsupported_contract_version");
@@ -352,6 +353,12 @@ export function normalizeProviderImportRecord(
   )
     validationErrors.push("invalid_locations");
   if (
+    normalizedLocations?.some(
+      (location) => !location.address_line1 || !location.city,
+    )
+  )
+    validationWarnings.push("incomplete_location_address");
+  if (
     source.rawPayload !== undefined &&
     Object.keys(asPayload(source.rawPayload)).length === 0
   ) {
@@ -393,5 +400,6 @@ export function normalizeProviderImportRecord(
     normalizedLocations,
     dedupeKey: normalizedSlug,
     validationErrors,
+    validationWarnings,
   };
 }

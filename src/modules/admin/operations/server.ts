@@ -2,6 +2,7 @@ import "server-only";
 
 import { AppError } from "@/lib/errors";
 import { recordAdminAuditEvent } from "@/modules/admin/audit/server";
+import { getAdminAuditEvents } from "@/modules/admin/audit/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireCurrentPlatformRole } from "@/modules/authorization/server/require-current-platform-role";
 
@@ -44,11 +45,38 @@ export async function getAdminOperations(): Promise<AdminOperationsResult> {
     const providers = new Map(
       (providersResult.data ?? []).map((provider) => [provider.id, provider]),
     );
+    const auditResult = await getAdminAuditEvents("import", "import_batch");
+    type ImportAudit = NonNullable<AdminImportReview["audit"]>;
+    const auditEntries: Array<readonly [string, ImportAudit]> = [];
+    for (const event of auditResult.events) {
+      const summary = event.summary ?? {};
+      const sourceRunId =
+        typeof summary.source_run_id === "string"
+          ? summary.source_run_id
+          : null;
+      if (!sourceRunId) continue;
+      auditEntries.push([
+        sourceRunId,
+        {
+          actorProfileId: event.actor_profile_id,
+          sourceType:
+            typeof summary.source_type === "string"
+              ? summary.source_type
+              : null,
+          sourceKey:
+            typeof summary.source_key === "string" ? summary.source_key : null,
+          sourceRunId,
+          summary,
+        },
+      ]);
+    }
+    const auditsByRun = new Map<string, ImportAudit>(auditEntries);
     const imports: AdminImportReview[] = importRows.map((row) => ({
       ...row,
       provider: row.provider_id
         ? (providers.get(row.provider_id) ?? null)
         : null,
+      audit: auditsByRun.get(row.source_run_id),
     }));
     const claims: AdminClaimReview[] = claimRows.map((row) => ({
       ...row,

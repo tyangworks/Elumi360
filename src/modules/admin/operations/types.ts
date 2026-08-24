@@ -11,6 +11,13 @@ export type AdminImportReview = Readonly<
   Omit<AdminImportRpcRow, "validation_errors"> & {
     validation_errors?: AdminImportRpcRow["validation_errors"];
     provider: Pick<Provider, "id" | "slug" | "name" | "status"> | null;
+    audit?: {
+      actorProfileId: string | null;
+      sourceType: string | null;
+      sourceKey: string | null;
+      sourceRunId: string | null;
+      summary: Record<string, unknown>;
+    };
   }
 >;
 

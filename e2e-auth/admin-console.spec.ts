@@ -106,55 +106,68 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   await expect(
     page.getByRole("heading", { name: "Admin operations" }),
   ).toBeVisible();
-  await page.goto("/admin/imports");
-  await expect(page).toHaveURL(/\/admin\/imports$/);
-  await page
-    .getByLabel(/CSV preview|CSV 预览/)
-    .fill(
-      "source_record_id,source_url,name,slug\nworkbench-1,https://source.example/workbench,Workbench Provider,workbench-provider",
-    );
-  await page.getByRole("button", { name: /Preview import|预览导入/ }).click();
-  await expect(page.getByText(/1 rows/)).toBeVisible();
-  await page.getByLabel(/Source run ID|来源运行 ID/).fill(`run-${Date.now()}`);
-  await page
-    .getByRole("button", { name: /Commit valid rows|提交有效行/ })
-    .click();
-  await expect(page.getByRole("status")).toContainText(
-    /Committed [01]|已提交 [01]|duplicates 1|重复 1/,
+  const importCsv = async (
+    contents: string,
+    sourceUrl = "",
+    resolveUnknown = false,
+  ) => {
+    await page.goto("/admin/imports");
+    await expect(
+      page.getByRole("heading", { name: "Provider import workbench" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Choose CSV file|选择 CSV 文件/ }),
+    ).toBeVisible();
+    await page.locator('[data-testid="provider-import-file"]').setInputFiles({
+      name: "provider-import.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(contents),
+    });
+    await expect(
+      page.getByText("Selected file: provider-import.csv"),
+    ).toBeVisible();
+    if (sourceUrl) await page.getByLabel(/Source URL|来源 URL/).fill(sourceUrl);
+    await page
+      .getByRole("button", { name: /Continue|继续/ })
+      .first()
+      .click();
+    if (resolveUnknown) {
+      await page
+        .getByRole("row")
+        .filter({ hasText: "mystery_notes" })
+        .getByRole("combobox")
+        .selectOption("description");
+    }
+    await page.getByRole("button", { name: /Continue|继续/ }).click();
+    await expect(
+      page.getByRole("heading", {
+        name: /Preview and data quality|预览和数据质量/,
+      }),
+    ).toBeVisible();
+    await page
+      .getByRole("button", { name: /Commit valid rows|提交有效行/ })
+      .click();
+    return page.getByRole("status");
+  };
+
+  await expect(
+    await importCsv(
+      "source_record_id,name,mystery_notes,slug\nworkbench-1,Workbench Provider,Imported through mapping,workbench-provider",
+      "https://source.example/workbench",
+      true,
+    ),
+  ).toContainText(/Committed [01]|已提交 [01]/);
+  const status = await importCsv(
+    "source_record_id,name,slug\nworkbench-1,Workbench Provider,workbench-provider\nmixed-valid,Mixed Valid,mixed-valid\nmixed-invalid,,",
   );
-  const mixedRunId = `run-mixed-${Date.now()}`;
-  await page
-    .getByLabel(/CSV preview|CSV 预览/)
-    .fill(
-      "source_record_id,name,slug\nworkbench-1,Workbench Provider,workbench-provider\nmixed-valid,Mixed Valid,mixed-valid\nmixed-invalid,,",
-    );
-  await page.getByRole("button", { name: /Preview import|预览导入/ }).click();
-  await page.getByLabel(/Source run ID|来源运行 ID/).fill(mixedRunId);
-  await page
-    .getByRole("button", { name: /Commit valid rows|提交有效行/ })
-    .click();
-  await expect(page.getByRole("status")).toContainText(
-    /Committed [01]|已提交 [01]/,
-  );
-  await expect(page.getByRole("status")).toContainText(
-    /duplicate[s]? [12]|重复 [12]/,
-  );
+  await expect(status).toContainText(/duplicate[s]? [12]|重复 [12]/);
 
   const locationSlug = `location-provider-${Date.now()}`;
-  await page
-    .getByLabel(/CSV preview|CSV 预览/)
-    .fill(
+  await expect(
+    await importCsv(
       `name,slug,locations\nLocation Provider,${locationSlug},"[{""name"":""Main studio"",""city"":""Toronto""}]"`,
-    );
-  await page.getByRole("button", { name: /Preview import|预览导入/ }).click();
-  await expect(page.getByText(/1 rows|1 行/)).toBeVisible();
-  await page
-    .getByLabel(/Source run ID|来源运行 ID/)
-    .fill(`run-location-${Date.now()}`);
-  await page
-    .getByRole("button", { name: /Commit valid rows|提交有效行/ })
-    .click();
-  await expect(page.getByRole("status")).toContainText(/Committed 1|已提交 1/);
+    ),
+  ).toContainText(/Committed 1|已提交 1/);
 
   const exportResponse = await page.request.get(
     `/api/admin/providers/export?q=${encodeURIComponent("workbench-provider")}`,
