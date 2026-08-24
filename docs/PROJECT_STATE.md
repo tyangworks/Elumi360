@@ -36,6 +36,7 @@ Repository root: `C:\Elumi360`
 - TASK-039 Taxonomy Governance UX & Identifier Automation — `8891869`, `task-039-complete`
 - TASK-040 Provider Portal Shell & Account Entry — `3d687c9`, `task-040-complete`
 - TASK-041 Provider Onboarding, Create & Claim Activation — `7a4e445`, `task-041-complete`
+- TASK-042 Provider Profile & Location Management — `d034dc2`, `task-042-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -458,3 +459,13 @@ HOST-VERIFIED authenticated Provider onboarding, claim and membership
 authorization, duplicate handling, mobile, EN/ZH, and public regression
 coverage. The current task is TASK-042 in PLAN / Developer-ready state. The
 authorized wave remains bounded and stops before TASK-045.
+
+TASK-042 is COMPLETE. Implementation commit: `d034dc2`; tag:
+`task-042-complete`. Independent Reviewer: APPROVE. Validation:
+REPOSITORY-VERIFIED repository gates and candidate-bound evidence;
+HOST-VERIFIED Provider profile and Location authorization, optimistic
+conflicts, public projection, RLS, mobile, and EN/ZH coverage. The generic
+controller recovery excluded only generated root-level E2E server logs from
+candidate identity; the approved TASK-042 product candidate was unchanged.
+The current task is TASK-043 in PLAN / Developer-ready state. The authorized
+wave remains bounded and stops before TASK-045.
