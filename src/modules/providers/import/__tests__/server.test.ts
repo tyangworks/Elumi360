@@ -56,4 +56,34 @@ describe("Provider import server boundary", () => {
       }),
     ).rejects.toMatchObject({ code: "provider_import_failed" });
   });
+
+  it("generates a stable system source identity when no external ID is supplied", async () => {
+    rpc.mockResolvedValue({
+      data: {
+        record_id: "record-generated",
+        outcome: "inserted",
+        status: "pending",
+        validation_errors: [],
+      },
+      error: null,
+    });
+    const { ingestProviderImportRecord } = await import("../server");
+
+    const result = await ingestProviderImportRecord({
+      sourceKey: "first-party",
+      sourceRunId: "run-1",
+      record: { name: "First-party Provider" },
+    });
+
+    expect(result.normalized.sourceRecordId).toMatch(
+      /^generated-[0-9a-f]{16}$/u,
+    );
+    expect(rpc).toHaveBeenCalledWith(
+      "ingest_provider_import_record_result",
+      expect.objectContaining({
+        p_source_record_id: result.normalized.sourceRecordId,
+        p_validation_errors: [],
+      }),
+    );
+  });
 });

@@ -1,6 +1,9 @@
+import type { CanonicalProviderLocation } from "./contract";
+
 export type ProviderImportSourceRecord = Readonly<{
-  sourceRecordId: unknown;
+  sourceRecordId?: unknown;
   sourceUrl?: unknown;
+  contractVersion?: unknown;
   name: unknown;
   slug?: unknown;
   description?: unknown;
@@ -22,12 +25,14 @@ export type ProviderImportSourceRecord = Readonly<{
   socialLinks?: unknown;
   logoUrl?: unknown;
   coverImageUrl?: unknown;
+  locations?: unknown;
   rawPayload?: unknown;
 }>;
 
 export type NormalizedProviderImportRecord = Readonly<{
   sourceRecordId: string | null;
   sourceUrl: string | null;
+  contractVersion: string;
   rawPayload: Record<string, unknown>;
   normalizedSlug: string | null;
   normalizedName: string | null;
@@ -50,6 +55,7 @@ export type NormalizedProviderImportRecord = Readonly<{
   normalizedSocialLinks: Record<string, string> | null;
   normalizedLogoUrl: string | null;
   normalizedCoverImageUrl: string | null;
+  normalizedLocations: readonly CanonicalProviderLocation[] | null;
   dedupeKey: string | null;
   validationErrors: readonly string[];
 }>;

@@ -42,6 +42,26 @@ describe("Provider import normalization", () => {
     );
   });
 
+  it("derives a deterministic ASCII fallback for Unicode-only names", () => {
+    const first = normalizeProviderImportRecord({
+      name: "北京儿童艺术中心",
+    });
+    const second = normalizeProviderImportRecord({
+      name: "北京儿童艺术中心",
+    });
+
+    expect(first.normalizedSlug).toMatch(/^provider-[0-9a-f]{16}$/u);
+    expect(first.normalizedSlug).toBe(second.normalizedSlug);
+    expect(first.validationErrors).toEqual([]);
+  });
+
+  it("accepts a valid record without an external source ID", () => {
+    const result = normalizeProviderImportRecord({ name: "No Source ID" });
+
+    expect(result.sourceRecordId).toBeNull();
+    expect(result.validationErrors).toEqual([]);
+  });
+
   it("normalizes catalog facts and rejects an unsafe website URL", () => {
     expect(
       normalizeProviderImportRecord({
@@ -102,6 +122,83 @@ describe("Provider import normalization", () => {
         "invalid_public_phone",
         "invalid_public_email",
         "invalid_logo_url",
+      ]),
+    );
+  });
+
+  it("normalizes the versioned Location projection without trusting identity", () => {
+    const result = normalizeProviderImportRecord({
+      sourceRecordId: "source-location-1",
+      contractVersion: "provider-intake-v1",
+      name: "Maple Arts Studio",
+      locations: [
+        {
+          id: "11111111-1111-4111-8111-111111111111",
+          name: "Main studio",
+          address_line1: "10 Main Street",
+          city: "Toronto",
+          is_default: true,
+          sort_order: 0,
+          status: "active",
+        },
+      ],
+    });
+
+    expect(result.validationErrors).toEqual([]);
+    expect(result.normalizedLocations).toEqual([
+      {
+        id: "11111111-1111-4111-8111-111111111111",
+        name: "Main studio",
+        address_line1: "10 Main Street",
+        address_line2: null,
+        city: "Toronto",
+        region: null,
+        postal_code: null,
+        country: null,
+        is_default: true,
+        sort_order: 0,
+        status: "active",
+      },
+    ]);
+  });
+
+  it("preserves valid exported Location IDs as non-authoritative provenance", () => {
+    const result = normalizeProviderImportRecord({
+      sourceRecordId: "source-location-id",
+      name: "Duplicate Location Provider",
+      locations: [
+        {
+          id: "22222222-2222-4222-8222-222222222222",
+          name: "Main studio",
+          city: "Toronto",
+        },
+        {
+          id: "33333333-3333-4333-8333-333333333333",
+          name: "Main studio",
+          city: "Toronto",
+        },
+      ],
+    });
+
+    expect(result.validationErrors).toEqual([]);
+    expect(result.normalizedLocations?.map((location) => location.id)).toEqual([
+      "22222222-2222-4222-8222-222222222222",
+      "33333333-3333-4333-8333-333333333333",
+    ]);
+  });
+
+  it("rejects an unsupported contract version and malformed Location", () => {
+    const result = normalizeProviderImportRecord({
+      sourceRecordId: "source-location-2",
+      contractVersion: "provider-intake-v2",
+      name: "Invalid Location Provider",
+      locations: [{ name: "" }],
+    });
+
+    expect(result.validationErrors).toEqual(
+      expect.arrayContaining([
+        "unsupported_contract_version",
+        "invalid_locations",
       ]),
     );
   });

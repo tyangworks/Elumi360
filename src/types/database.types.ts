@@ -1066,6 +1066,10 @@ export type Database = {
         Returns: undefined;
       };
       admin_create_provider: { Args: { p_payload: Json }; Returns: string };
+      admin_find_provider_by_slug: {
+        Args: { p_slug: string };
+        Returns: string;
+      };
       admin_get_provider: {
         Args: { p_provider_id: string };
         Returns: {
@@ -1329,6 +1333,10 @@ export type Database = {
           p_provider_id: string;
         };
         Returns: string;
+      };
+      admin_upsert_provider_locations: {
+        Args: { p_locations: Json; p_provider_id: string };
+        Returns: number;
       };
       get_admin_audit_events: {
         Args: {

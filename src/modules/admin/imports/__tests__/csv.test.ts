@@ -74,6 +74,36 @@ describe("admin Provider CSV workbench", () => {
     expect(preview.rows[0]?.normalized.sourceRecordId).toBe("provider-1");
   });
 
+  it("accepts provider-intake-v1 Location JSON from an export", () => {
+    const preview = parseProviderCsv(
+      [
+        "contract_version,source_record_id,name,locations",
+        'provider-intake-v1,provider-1,Example Provider,"[{""name"":""Main studio"",""city"":""Toronto""}]"',
+      ].join("\n"),
+    );
+
+    expect(preview.errors).toEqual([]);
+    expect(preview.rows[0]?.normalized.normalizedLocations).toEqual([
+      {
+        name: "Main studio",
+        address_line1: null,
+        address_line2: null,
+        city: "Toronto",
+        region: null,
+        postal_code: null,
+        country: null,
+      },
+    ]);
+  });
+
+  it("accepts a valid CSV row without an external source ID", () => {
+    const preview = parseProviderCsv("name,slug\nFirst-party Provider,");
+
+    expect(preview.errors).toEqual([]);
+    expect(preview.rows[0]?.normalized.sourceRecordId).toBeNull();
+    expect(preview.rows[0]?.normalized.validationErrors).toEqual([]);
+  });
+
   it("accepts exactly the supported row limit and rejects the first excess row", () => {
     const header = "source_record_id,name,slug";
     const rows = Array.from(

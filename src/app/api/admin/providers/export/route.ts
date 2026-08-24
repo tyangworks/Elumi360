@@ -3,8 +3,14 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireCurrentPlatformRole } from "@/modules/authorization/server/require-current-platform-role";
 import { recordAdminAuditEvent } from "@/modules/admin/audit/server";
 import { csvCell } from "@/modules/admin/imports/csv";
+import {
+  PROVIDER_INTAKE_CONTRACT_VERSION,
+  serializeProviderLocations,
+} from "@/modules/providers/import/contract";
+import type { CanonicalProviderLocation } from "@/modules/providers/import/contract";
 
 const columns = [
+  "contract_version",
   "id",
   "source_record_id",
   "source_url",
@@ -31,6 +37,7 @@ const columns = [
   "social_links",
   "logo_url",
   "cover_image_url",
+  "locations",
   "status",
   "created_at",
   "updated_at",
@@ -40,11 +47,21 @@ const providerColumns = columns.filter(
     column,
   ): column is Exclude<
     (typeof columns)[number],
-    "source_url" | "source_record_id" | "source_key" | "source_run_id"
+    | "contract_version"
+    | "locations"
+    | "source_url"
+    | "source_record_id"
+    | "source_key"
+    | "source_run_id"
   > =>
-    !["source_url", "source_record_id", "source_key", "source_run_id"].includes(
-      column,
-    ),
+    ![
+      "contract_version",
+      "locations",
+      "source_url",
+      "source_record_id",
+      "source_key",
+      "source_run_id",
+    ].includes(column),
 );
 export async function GET(request: Request) {
   const correlationId = crypto.randomUUID();
@@ -101,19 +118,35 @@ export async function GET(request: Request) {
         provenance.set(record.provider_id, record);
       }
     }
+    const locationResults = await Promise.all(
+      providers.map(async (provider) => {
+        const { data, error } = await client.rpc("admin_list_locations", {
+          p_provider_id: String(provider.id),
+        });
+        return [String(provider.id), error ? [] : (data ?? [])] as const;
+      }),
+    );
+    const locationsByProvider = new Map(locationResults);
     for (const provider of providers)
       lines.push(
         columns
           .map((column) =>
             csvCell(
-              column === "source_record_id"
-                ? (provenance.get(String(provider.id))?.source_record_id ??
-                    provider.id)
-                : Array.isArray(provider[column])
-                  ? provider[column].join("|")
-                  : (provider[column] ??
-                    provenance.get(String(provider.id))?.[column] ??
-                    ""),
+              column === "contract_version"
+                ? PROVIDER_INTAKE_CONTRACT_VERSION
+                : column === "locations"
+                  ? serializeProviderLocations(
+                      (locationsByProvider.get(String(provider.id)) ??
+                        []) as readonly CanonicalProviderLocation[],
+                    )
+                  : column === "source_record_id"
+                    ? (provenance.get(String(provider.id))?.source_record_id ??
+                      provider.id)
+                    : Array.isArray(provider[column])
+                      ? provider[column].join("|")
+                      : (provider[column] ??
+                        provenance.get(String(provider.id))?.[column] ??
+                        ""),
             ),
           )
           .join(","),

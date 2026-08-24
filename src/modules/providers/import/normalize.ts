@@ -1,4 +1,8 @@
 import { parseProviderSlug } from "../types";
+import {
+  PROVIDER_INTAKE_CONTRACT_VERSION,
+  type CanonicalProviderLocation,
+} from "./contract";
 
 import type {
   NormalizedProviderImportRecord,
@@ -31,13 +35,42 @@ function asWebsiteUrl(value: unknown): string | null {
   }
 }
 
-function deriveSlug(name: string): string | null {
-  return parseProviderSlug(
-    name
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/gu, "-")
-      .replace(/^-+|-+$/gu, ""),
-  );
+function hashText(value: string): string {
+  let first = 2166136261;
+  let second = 2246822519;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    first ^= code;
+    first = Math.imul(first, 16777619);
+    second ^= code + index;
+    second = Math.imul(second, 3266489917);
+  }
+  return `${(first >>> 0).toString(16).padStart(8, "0")}${(second >>> 0)
+    .toString(16)
+    .padStart(8, "0")}`;
+}
+
+function deriveSlug(name: string): string {
+  const asciiSlug = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, "-")
+    .replace(/^-+|-+$/gu, "");
+  return parseProviderSlug(asciiSlug) ?? `provider-${hashText(name)}`;
+}
+
+export function deriveGeneratedSourceRecordId(
+  sourceKey: string,
+  sourceRunId: string,
+  normalized: Pick<
+    NormalizedProviderImportRecord,
+    "normalizedSlug" | "normalizedName" | "rawPayload"
+  >,
+): string {
+  const identity =
+    normalized.normalizedSlug ??
+    normalized.normalizedName ??
+    JSON.stringify(normalized.rawPayload);
+  return `generated-${hashText(`${sourceKey}\u0000${sourceRunId}\u0000${identity}`)}`;
 }
 
 function asPayload(value: unknown): Record<string, unknown> {
@@ -91,6 +124,71 @@ function asEmail(value: unknown): string | null {
     : null;
 }
 
+const locationIdPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
+
+function asLocations(value: unknown): CanonicalProviderLocation[] | null {
+  if (value === undefined || value === null || value === "") return null;
+  if (!Array.isArray(value) || value.length > 100) return null;
+  const locations: CanonicalProviderLocation[] = [];
+  for (const item of value) {
+    if (typeof item !== "object" || item === null || Array.isArray(item))
+      return null;
+    const row = item as Record<string, unknown>;
+    const name = asTrimmedString(row.name, 200);
+    if (!name) return null;
+    const locationId =
+      row.id === undefined || row.id === null || row.id === ""
+        ? null
+        : typeof row.id === "string" && locationIdPattern.test(row.id.trim())
+          ? row.id.trim().toLowerCase()
+          : null;
+    if (row.id !== undefined && row.id !== null && row.id !== "" && !locationId)
+      return null;
+    const textFields = [
+      ["address_line1", 200],
+      ["address_line2", 200],
+      ["city", 120],
+      ["region", 120],
+      ["postal_code", 40],
+      ["country", 120],
+    ] as const;
+    const location: Record<string, unknown> = { name };
+    if (locationId) location.id = locationId;
+    for (const [key, max] of textFields) {
+      const parsed = asOptionalString(row[key], max);
+      if (
+        row[key] !== undefined &&
+        row[key] !== null &&
+        row[key] !== "" &&
+        !parsed
+      )
+        return null;
+      location[key] = parsed;
+    }
+    if (row.is_default !== undefined && typeof row.is_default !== "boolean")
+      return null;
+    if (
+      row.sort_order !== undefined &&
+      (!Number.isInteger(row.sort_order) ||
+        Number(row.sort_order) < 0 ||
+        Number(row.sort_order) > 100000)
+    )
+      return null;
+    if (
+      row.status !== undefined &&
+      row.status !== "active" &&
+      row.status !== "inactive"
+    )
+      return null;
+    if (row.is_default !== undefined) location.is_default = row.is_default;
+    if (row.sort_order !== undefined) location.sort_order = row.sort_order;
+    if (row.status !== undefined) location.status = row.status;
+    locations.push(location as CanonicalProviderLocation);
+  }
+  return locations;
+}
+
 export function normalizeProviderImportRecord(
   source: ProviderImportSourceRecord,
 ): NormalizedProviderImportRecord {
@@ -116,6 +214,11 @@ export function normalizeProviderImportRecord(
   const normalizedSocialLinks = asSocialLinks(source.socialLinks);
   const normalizedLogoUrl = asWebsiteUrl(source.logoUrl);
   const normalizedCoverImageUrl = asWebsiteUrl(source.coverImageUrl);
+  const normalizedLocations = asLocations(source.locations);
+  const contractVersion =
+    source.contractVersion === undefined || source.contractVersion === ""
+      ? PROVIDER_INTAKE_CONTRACT_VERSION
+      : (asTrimmedString(source.contractVersion, 80) ?? "");
   const suppliedSlug = asTrimmedString(source.slug, 120);
   const normalizedSlug = suppliedSlug
     ? parseProviderSlug(suppliedSlug)
@@ -124,7 +227,8 @@ export function normalizeProviderImportRecord(
       : null;
   const validationErrors: string[] = [];
 
-  if (!sourceRecordId) validationErrors.push("invalid_source_record_id");
+  if (contractVersion !== PROVIDER_INTAKE_CONTRACT_VERSION)
+    validationErrors.push("unsupported_contract_version");
   if (!normalizedName) validationErrors.push("invalid_name");
   if (!normalizedSlug) validationErrors.push("invalid_slug");
   if (
@@ -242,6 +346,12 @@ export function normalizeProviderImportRecord(
   )
     validationErrors.push("invalid_cover_image_url");
   if (
+    source.locations !== undefined &&
+    source.locations !== null &&
+    !normalizedLocations
+  )
+    validationErrors.push("invalid_locations");
+  if (
     source.rawPayload !== undefined &&
     Object.keys(asPayload(source.rawPayload)).length === 0
   ) {
@@ -257,6 +367,7 @@ export function normalizeProviderImportRecord(
   return {
     sourceRecordId,
     sourceUrl,
+    contractVersion,
     rawPayload: asPayload(source.rawPayload),
     normalizedSlug,
     normalizedName,
@@ -279,6 +390,7 @@ export function normalizeProviderImportRecord(
     normalizedSocialLinks,
     normalizedLogoUrl,
     normalizedCoverImageUrl,
+    normalizedLocations,
     dedupeKey: normalizedSlug,
     validationErrors,
   };

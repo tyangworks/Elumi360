@@ -5,7 +5,10 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireCurrentPlatformRole } from "@/modules/authorization/server/require-current-platform-role";
 import type { Json } from "@/types/database.types";
 
-import { normalizeProviderImportRecord } from "./normalize";
+import {
+  deriveGeneratedSourceRecordId,
+  normalizeProviderImportRecord,
+} from "./normalize";
 import type {
   NormalizedProviderImportRecord,
   ProviderImportSourceRecord,
@@ -41,12 +44,13 @@ export async function ingestProviderImportRecord(
   if (!sourceRunId || sourceRunId.length > 200) {
     throw new AppError("provider_import_failed", "The import run is invalid.");
   }
-  if (!normalized.sourceRecordId) {
-    throw new AppError(
-      "provider_import_failed",
-      "The source record is invalid.",
-    );
-  }
+  const effectiveSourceRecordId =
+    normalized.sourceRecordId ??
+    deriveGeneratedSourceRecordId(sourceKey, sourceRunId, normalized);
+  const normalizedForPersistence = {
+    ...normalized,
+    sourceRecordId: effectiveSourceRecordId,
+  };
 
   try {
     const client = await createSupabaseServerClient();
@@ -55,34 +59,41 @@ export async function ingestProviderImportRecord(
       {
         p_source_key: sourceKey,
         p_source_run_id: sourceRunId,
-        p_source_record_id: normalized.sourceRecordId,
-        p_source_url: normalized.sourceUrl ?? "",
-        p_raw_payload: normalized.rawPayload as Json,
-        p_normalized_slug: normalized.normalizedSlug ?? "",
-        p_normalized_name: normalized.normalizedName ?? "",
-        p_description: normalized.normalizedDescription ?? "",
-        p_category: normalized.normalizedCategory ?? "",
-        p_locality: normalized.normalizedLocality ?? "",
-        p_website_url: normalized.normalizedWebsiteUrl ?? "",
-        p_dedupe_key: normalized.dedupeKey ?? "",
-        p_validation_errors: [...normalized.validationErrors],
-        p_alternate_name: normalized.normalizedAlternateName ?? "",
-        p_name_zh: normalized.normalizedNameZh ?? "",
-        p_description_zh: normalized.normalizedDescriptionZh ?? "",
-        p_category_zh: normalized.normalizedCategoryZh ?? "",
-        p_activity_types: normalized.normalizedActivityTypes
-          ? [...normalized.normalizedActivityTypes]
+        p_source_record_id: normalizedForPersistence.sourceRecordId,
+        p_source_url: normalizedForPersistence.sourceUrl ?? "",
+        p_raw_payload: normalizedForPersistence.rawPayload as Json,
+        p_normalized_slug: normalizedForPersistence.normalizedSlug ?? "",
+        p_normalized_name: normalizedForPersistence.normalizedName ?? "",
+        p_description: normalizedForPersistence.normalizedDescription ?? "",
+        p_category: normalizedForPersistence.normalizedCategory ?? "",
+        p_locality: normalizedForPersistence.normalizedLocality ?? "",
+        p_website_url: normalizedForPersistence.normalizedWebsiteUrl ?? "",
+        p_dedupe_key: normalizedForPersistence.dedupeKey ?? "",
+        p_validation_errors: [...normalizedForPersistence.validationErrors],
+        p_alternate_name:
+          normalizedForPersistence.normalizedAlternateName ?? "",
+        p_name_zh: normalizedForPersistence.normalizedNameZh ?? "",
+        p_description_zh:
+          normalizedForPersistence.normalizedDescriptionZh ?? "",
+        p_category_zh: normalizedForPersistence.normalizedCategoryZh ?? "",
+        p_activity_types: normalizedForPersistence.normalizedActivityTypes
+          ? [...normalizedForPersistence.normalizedActivityTypes]
           : undefined,
-        p_audience_age_min: normalized.normalizedAudienceAgeMin ?? undefined,
-        p_audience_age_max: normalized.normalizedAudienceAgeMax ?? undefined,
-        p_region: normalized.normalizedRegion ?? "",
-        p_service_area: normalized.normalizedServiceArea ?? "",
-        p_public_address: normalized.normalizedPublicAddress ?? "",
-        p_public_phone: normalized.normalizedPublicPhone ?? "",
-        p_public_email: normalized.normalizedPublicEmail ?? "",
-        p_social_links: normalized.normalizedSocialLinks as Json | null,
-        p_logo_url: normalized.normalizedLogoUrl ?? "",
-        p_cover_image_url: normalized.normalizedCoverImageUrl ?? "",
+        p_audience_age_min:
+          normalizedForPersistence.normalizedAudienceAgeMin ?? undefined,
+        p_audience_age_max:
+          normalizedForPersistence.normalizedAudienceAgeMax ?? undefined,
+        p_region: normalizedForPersistence.normalizedRegion ?? "",
+        p_service_area: normalizedForPersistence.normalizedServiceArea ?? "",
+        p_public_address:
+          normalizedForPersistence.normalizedPublicAddress ?? "",
+        p_public_phone: normalizedForPersistence.normalizedPublicPhone ?? "",
+        p_public_email: normalizedForPersistence.normalizedPublicEmail ?? "",
+        p_social_links:
+          normalizedForPersistence.normalizedSocialLinks as Json | null,
+        p_logo_url: normalizedForPersistence.normalizedLogoUrl ?? "",
+        p_cover_image_url:
+          normalizedForPersistence.normalizedCoverImageUrl ?? "",
       },
     );
     if (
@@ -98,19 +109,46 @@ export async function ingestProviderImportRecord(
       typeof data === "string"
         ? { record_id: data }
         : (data as Record<string, unknown>);
+    if (normalizedForPersistence.normalizedLocations !== null) {
+      const providerLookup = await client.rpc("admin_find_provider_by_slug", {
+        p_slug: normalizedForPersistence.normalizedSlug ?? "",
+      });
+      if (providerLookup.error || typeof providerLookup.data !== "string") {
+        throw new AppError(
+          "provider_import_failed",
+          "Provider locations could not be resolved.",
+          { cause: providerLookup.error },
+        );
+      }
+      const locationsResult = await client.rpc(
+        "admin_upsert_provider_locations",
+        {
+          p_provider_id: providerLookup.data,
+          p_locations:
+            normalizedForPersistence.normalizedLocations as unknown as Json,
+        },
+      );
+      if (locationsResult.error || typeof locationsResult.data !== "number") {
+        throw new AppError(
+          "provider_import_failed",
+          "Provider locations could not be persisted.",
+          { cause: locationsResult.error },
+        );
+      }
+    }
     return {
       recordId: typeof result.record_id === "string" ? result.record_id : "",
       outcome:
         result.outcome === "inserted" || result.outcome === "existing"
           ? result.outcome
           : "unknown",
-      normalized,
+      normalized: normalizedForPersistence,
       status: typeof result.status === "string" ? result.status : "unknown",
       validationErrors: Array.isArray(result.validation_errors)
         ? result.validation_errors.filter(
             (item): item is string => typeof item === "string",
           )
-        : [...normalized.validationErrors],
+        : [...normalizedForPersistence.validationErrors],
     };
   } catch (error) {
     if (error instanceof AppError) throw error;

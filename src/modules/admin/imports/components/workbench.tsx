@@ -114,7 +114,7 @@ export function ImportWorkbench({
           onChange={(e) => setCsv(e.target.value)}
           rows={10}
           className="border-border rounded-md border p-3 font-mono text-sm"
-          placeholder="source_record_id,name,slug\nrow-1,Example Provider,example-provider"
+          placeholder="contract_version,source_record_id,name,slug,locations\nprovider-intake-v1,row-1,Example Provider,example-provider,[]"
         />
       </label>
       <div className="flex flex-wrap gap-3">
@@ -210,7 +210,7 @@ export function ImportWorkbench({
 }
 
 const IMPORT_TEMPLATE =
-  "source_record_id,name,slug,description,name_zh,logo_url,cover_image_url";
+  "contract_version,source_record_id,name,slug,locations,description,name_zh,logo_url,cover_image_url";
 
 function localizeStatus(status: string, messages: Record<string, string>) {
   if (status === "pending") return messages.adminImportStatusPending;

@@ -103,7 +103,11 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   await expect(adminMenu).toHaveAttribute("aria-expanded", "false");
   await page.goto("/admin/operations");
   await page.locator("#language-locale").selectOption("en");
+  await expect(
+    page.getByRole("heading", { name: "Admin operations" }),
+  ).toBeVisible();
   await page.goto("/admin/imports");
+  await expect(page).toHaveURL(/\/admin\/imports$/);
   await page
     .getByLabel(/CSV preview|CSV 预览/)
     .fill(
@@ -136,16 +140,38 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
     /duplicate[s]? [12]|重复 [12]/,
   );
 
+  const locationSlug = `location-provider-${Date.now()}`;
+  await page
+    .getByLabel(/CSV preview|CSV 预览/)
+    .fill(
+      `name,slug,locations\nLocation Provider,${locationSlug},"[{""name"":""Main studio"",""city"":""Toronto""}]"`,
+    );
+  await page.getByRole("button", { name: /Preview import|预览导入/ }).click();
+  await expect(page.getByText(/1 rows|1 行/)).toBeVisible();
+  await page
+    .getByLabel(/Source run ID|来源运行 ID/)
+    .fill(`run-location-${Date.now()}`);
+  await page
+    .getByRole("button", { name: /Commit valid rows|提交有效行/ })
+    .click();
+  await expect(page.getByRole("status")).toContainText(/Committed 1|已提交 1/);
+
   const exportResponse = await page.request.get(
     `/api/admin/providers/export?q=${encodeURIComponent("workbench-provider")}`,
   );
   expect(exportResponse.ok()).toBe(true);
   const exportCsv = await exportResponse.text();
+  expect(exportCsv).toContain("contract_version,id,source_record_id");
   expect(exportCsv).toContain(
     "id,source_record_id,source_url,source_key,source_run_id",
   );
   expect(exportCsv).toContain("status,created_at,updated_at");
   expect(exportCsv).toContain("https://source.example/workbench");
+  const locationExportResponse = await page.request.get(
+    `/api/admin/providers/export?q=${encodeURIComponent(locationSlug)}`,
+  );
+  expect(locationExportResponse.ok()).toBe(true);
+  expect(await locationExportResponse.text()).toContain("Main studio");
 
   await page.goto("/admin/audit");
   await expect(

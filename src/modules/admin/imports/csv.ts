@@ -4,6 +4,7 @@ import type { ProviderImportSourceRecord } from "@/modules/providers/import/type
 export const IMPORT_MAX_BYTES = 1_000_000;
 export const IMPORT_MAX_ROWS = 1_000;
 export const IMPORT_HEADERS = [
+  "contract_version",
   "source_record_id",
   "source_url",
   "slug",
@@ -27,6 +28,7 @@ export const IMPORT_HEADERS = [
   "social_links",
   "logo_url",
   "cover_image_url",
+  "locations",
   "id",
   "status",
   "created_at",
@@ -123,8 +125,9 @@ export function parseProviderCsv(input: string): ImportPreview {
       ]),
     );
     const source: ProviderImportSourceRecord = {
-      sourceRecordId: raw.source_record_id,
+      sourceRecordId: raw.source_record_id || undefined,
       sourceUrl: raw.source_url,
+      contractVersion: raw.contract_version,
       slug: raw.slug,
       name: raw.name,
       nameZh: raw.name_zh,
@@ -152,6 +155,7 @@ export function parseProviderCsv(input: string): ImportPreview {
       socialLinks: raw.social_links ? safeJson(raw.social_links) : undefined,
       logoUrl: raw.logo_url,
       coverImageUrl: raw.cover_image_url,
+      locations: raw.locations ? safeJson(raw.locations) : undefined,
       rawPayload: raw,
     };
     const normalized = normalizeProviderImportRecord(source);
