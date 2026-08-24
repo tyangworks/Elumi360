@@ -174,17 +174,25 @@ Developer-ready state. TASK-032 remains blocked.
   and Admin experience preserves existing discovery, Provider, Claim,
   taxonomy, import/export, governance, audit, Location, Program, Session,
   Occurrence, and Inventory capabilities without adding a business domain.
+- TASK-036 is COMPLETE. Implementation commit: `350bc40`; tag:
+  `task-036-complete`. Independent Reviewer: APPROVE after two review cycles.
+  Validation: REPOSITORY-VERIFIED Admin shell/navigation regression coverage,
+  localized operator states, TypeScript/lint/format/test gates, and the
+  candidate-bound TASK-036 validation record. The persistent Admin sidebar,
+  operations dashboard, responsive drawer, active hash targets, View Site,
+  account, locale, existing destination reachability, and server-authorized
+  boundaries are preserved without business schema or domain changes.
 - Automation Governance v2 is active at `docs/AUTOMATION_GOVERNANCE.md`.
 - Routine Local Environment Self-Healing is active and inherited by future
   tasks by default; bounded recovery consumes zero Independent Review cycles.
 - PRE_REVIEW_GATE, candidate fingerprints, candidate-bound evidence, and the
   approved-candidate closure lock are controller requirements.
-- TASK-032 through TASK-035 are complete history with four normal review
-  cycles available per task. The deterministic controller is STOPPED after
-  TASK-035 before TASK-036.
-- TASK-035 is COMPLETE and the prior wave is closed. TASK-036 through TASK-039
-  are now the authorized ordered wave; TASK-036 is initialized from the final
-  planning HEAD and is the only active task. The controller stops before
+- TASK-032 through TASK-036 are complete history with four normal review
+  cycles available per task. TASK-036 is the completed Admin Console Shell &
+  Operations UX task.
+- TASK-036 is COMPLETE and the current authorized ordered wave is
+  TASK-037 through TASK-039. TASK-037 is initialized in Developer-ready PLAN
+  state from the final TASK-036 closure HEAD. The controller stops before
   TASK-040. TASK-040 and later remain unauthorized.
 
 ## Technical baseline
