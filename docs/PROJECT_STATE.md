@@ -33,6 +33,7 @@ Repository root: `C:\Elumi360`
 - TASK-036 Admin Console Shell & Operations UX — `350bc40`, `task-036-complete`
 - TASK-037 Provider Data Completeness & Canonical Intake Contract — `f41fcc6`, `task-037-complete`
 - TASK-038 Provider Import Workbench & Automated Mapping — `2bbe37a`, `task-038-complete`
+- TASK-039 Taxonomy Governance UX & Identifier Automation — `8891869`, `task-039-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -87,6 +88,16 @@ CSV workbench now provides bounded upload/drop, high-confidence mapping with
 explicit decisions, filterable data quality, trusted commit/audit, provenance
 history, and Provider routing without later-domain scope. Next task: TASK-039
 Taxonomy Governance UX & Identifier Automation.
+TASK-039 is COMPLETE. Implementation commit: `8891869`; tag:
+`task-039-complete`. Independent Reviewer: APPROVE. Validation:
+REPOSITORY-VERIFIED taxonomy identifier/input-boundary/unit/format/lint/
+typecheck/build evidence; HOST-VERIFIED local database reset, schema lint,
+generated types, taxonomy RLS/public discovery, authenticated admin taxonomy
+creation/alias/rename/merge, Chinese/mobile navigation, and browser regression
+evidence recorded in the TASK-039 validation document. The existing taxonomy
+domain now has operator-first governance UX, server-generated stable
+identifiers, human-target aliases, protected lifecycle operations, and no
+TASK-040 scope. Automation is STOPPED before TASK-040.
 Independent Reviewer: APPROVE, including the authorized manual hotfix review.
 Validation: REPOSITORY-VERIFIED targeted import/workbench tests and TypeScript
 typecheck; HOST-VERIFIED developer evidence for migration reset, database lint,
