@@ -19,6 +19,7 @@ describe("session payload parsing", () => {
         recurrence_frequency: "weekly",
         recurrence_interval: "1",
         recurrence_max_occurrences: "12",
+        recurrence_weekdays: "monday",
       }),
     );
     expect(result?.slug).toBe("spring-cohort");
@@ -26,6 +27,7 @@ describe("session payload parsing", () => {
       frequency: "weekly",
       interval: 1,
       max_occurrences: 12,
+      weekdays: ["monday"],
     });
   });
 
@@ -65,5 +67,40 @@ describe("session payload parsing", () => {
         }),
       ),
     ).toBeNull();
+  });
+
+  it("accepts business schedule inputs without requiring a stable slug", () => {
+    const data = new FormData();
+    data.set("title_en", "Morning class");
+    data.set("title_zh", "上午班");
+    data.set("recurrence_frequency", "weekly");
+    data.set("start_time", "09:00");
+    data.set("end_time", "10:30");
+    data.append("recurrence_weekdays", "monday");
+    data.append("recurrence_weekdays", "wednesday");
+    const result = parseSessionPayload(data);
+    expect(result?.slug).toBeNull();
+    expect(result?.recurrence).toMatchObject({
+      frequency: "weekly",
+      weekdays: ["monday", "wednesday"],
+      start_time: "09:00",
+      end_time: "10:30",
+    });
+  });
+
+  it("rejects a weekly schedule without a weekday or an inverted time range", () => {
+    const weekly = form({
+      title_en: "Morning",
+      title_zh: "上午",
+      recurrence_frequency: "weekly",
+    });
+    expect(parseSessionPayload(weekly)).toBeNull();
+    const inverted = form({
+      title_en: "Morning",
+      title_zh: "上午",
+      start_time: "11:00",
+      end_time: "10:00",
+    });
+    expect(parseSessionPayload(inverted)).toBeNull();
   });
 });

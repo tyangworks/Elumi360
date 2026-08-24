@@ -6,6 +6,42 @@ import type { ProgramWithLocations } from "@/modules/programs/types";
 import type { SessionWithLocations } from "../types";
 import { changeSessionStatus, createSession, updateSession } from "../actions";
 
+const weekdayOptions = [
+  ["monday", "Monday", "星期一"],
+  ["tuesday", "Tuesday", "星期二"],
+  ["wednesday", "Wednesday", "星期三"],
+  ["thursday", "Thursday", "星期四"],
+  ["friday", "Friday", "星期五"],
+  ["saturday", "Saturday", "星期六"],
+  ["sunday", "Sunday", "星期日"],
+] as const;
+
+function recurrenceObject(session?: SessionWithLocations) {
+  return session?.recurrence &&
+    typeof session.recurrence === "object" &&
+    !Array.isArray(session.recurrence)
+    ? (session.recurrence as Record<string, unknown>)
+    : {};
+}
+
+function recurrenceValue(
+  session: SessionWithLocations | undefined,
+  key: string,
+  fallback = "",
+) {
+  const value = recurrenceObject(session)[key];
+  return typeof value === "string" || typeof value === "number"
+    ? String(value)
+    : fallback;
+}
+
+function recurrenceWeekdays(session?: SessionWithLocations) {
+  const value = recurrenceObject(session).weekdays;
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
+}
+
 type Props = {
   providerId: string;
   programs: readonly ProgramWithLocations[];
@@ -54,16 +90,7 @@ export function SessionManager({
   };
   const fields = (s?: SessionWithLocations) => (
     <>
-      <label className="grid gap-1 text-sm">
-        <span>{label("Slug", "网址标识")}</span>
-        <input
-          required
-          maxLength={120}
-          name="slug"
-          defaultValue={s?.slug ?? ""}
-          className="border-border rounded-md border p-2"
-        />
-      </label>
+      {s ? <input type="hidden" name="slug" value={s.slug} /> : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm">
           <span>{label("Title (English)", "英文标题")}</span>
@@ -122,12 +149,9 @@ export function SessionManager({
       </div>
       <fieldset className="border-border rounded-md border p-3">
         <legend className="px-1 text-sm">
-          {label(
-            "Bounded recurrence (no occurrences are generated)",
-            "有限重复定义（不会生成场次日期）",
-          )}
+          {label("Schedule and recurrence", "时间安排和重复")}
         </legend>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <select
             name="recurrence_frequency"
             defaultValue={
@@ -146,24 +170,56 @@ export function SessionManager({
             <option value="monthly">{label("Monthly", "每月")}</option>
           </select>
           <input
+            type="hidden"
             name="recurrence_interval"
-            type="number"
-            min="1"
-            max="12"
-            defaultValue="1"
-            aria-label={label("Recurrence interval", "重复间隔")}
-            className="border-border rounded-md border p-2"
+            value={recurrenceValue(s, "interval", "1")}
           />
           <input
+            type="hidden"
             name="recurrence_max_occurrences"
-            type="number"
-            min="1"
-            max="52"
-            defaultValue="1"
-            aria-label={label("Maximum occurrences", "最大次数")}
-            className="border-border rounded-md border p-2"
+            value={recurrenceValue(s, "max_occurrences", "52")}
           />
         </div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <label className="grid gap-1 text-sm">
+            <span>{label("Start time", "开始时间")}</span>
+            <input
+              type="time"
+              name="start_time"
+              defaultValue={recurrenceValue(s, "start_time")}
+              className="border-border rounded-md border p-2"
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            <span>{label("End time", "结束时间")}</span>
+            <input
+              type="time"
+              name="end_time"
+              defaultValue={recurrenceValue(s, "end_time")}
+              className="border-border rounded-md border p-2"
+            />
+          </label>
+        </div>
+        <fieldset className="mt-3 grid gap-2 text-sm">
+          <legend>{label("Weekdays", "星期")}</legend>
+          {weekdayOptions.map(([value, en, zhLabel]) => (
+            <label key={value} className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                name="recurrence_weekdays"
+                value={value}
+                defaultChecked={recurrenceWeekdays(s).includes(value)}
+              />
+              {label(en, zhLabel)}
+            </label>
+          ))}
+        </fieldset>
+        <p className="text-muted mt-2 text-xs">
+          {label(
+            "Timezone follows the selected Location/provider settings when available; no UTC offset is entered here.",
+            "如果可用，时区将遵循所选地点/服务方设置；此处无需输入 UTC 偏移量。",
+          )}
+        </p>
       </fieldset>
       <fieldset className="grid gap-2">
         <legend className="text-sm">

@@ -111,7 +111,6 @@ test("Provider can create and publish a Program without database IDs", async ({
   await page
     .locator('select[name="activity_category_id"]')
     .selectOption({ index: 1 });
-  await page.getByLabel("Slug", { exact: true }).fill("intro-program");
   await page.getByLabel("English title", { exact: true }).fill("Intro Program");
   await page.getByLabel("Chinese title", { exact: true }).fill("入门项目");
   await page.getByRole("button", { name: "Save location" }).last().click();
@@ -141,7 +140,6 @@ test("Provider can create a bounded Session under a Program without database IDs
   await page
     .locator('select[name="activity_category_id"]')
     .selectOption({ index: 1 });
-  await page.locator('input[name="slug"]').last().fill("session-program");
   await page.locator('input[name="title_en"]').last().fill("Session Program");
   await page.locator('input[name="title_zh"]').last().fill("场次项目");
   await page.getByRole("button", { name: "Save location" }).last().click();
@@ -149,13 +147,16 @@ test("Provider can create a bounded Session under a Program without database IDs
     page.getByRole("heading", { name: "Session Program" }).first(),
   ).toBeVisible();
   await page.getByRole("button", { name: "Add session" }).click();
-  await page.locator('input[name="slug"]').last().fill("spring-session");
   await page.locator('input[name="title_en"]').last().fill("Spring Session");
   await page.locator('input[name="title_zh"]').last().fill("春季场次");
   await page
     .locator('select[name="recurrence_frequency"]')
     .selectOption("weekly");
-  await page.locator('input[name="recurrence_max_occurrences"]').fill("12");
+  await page
+    .locator('input[name="recurrence_weekdays"][value="monday"]')
+    .check();
+  await page.locator('input[name="start_time"]').last().fill("09:00");
+  await page.locator('input[name="end_time"]').last().fill("10:00");
   await page.getByRole("button", { name: "Save session" }).click();
   await expect(
     page.getByRole("heading", { name: "Spring Session" }),

@@ -80,16 +80,9 @@ export function ProgramManager({
             ))}
           </select>
         </label>
-        <label className="grid gap-1 text-sm">
-          <span>{label("Slug", "标识")}</span>
-          <input
-            required
-            name="slug"
-            maxLength={120}
-            defaultValue={program?.slug ?? ""}
-            className="border-border rounded-md border p-2"
-          />
-        </label>
+        {program ? (
+          <input type="hidden" name="slug" value={program.slug} />
+        ) : null}
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm">
             <span>{label("English title", "英文标题")}</span>

@@ -12,7 +12,7 @@ export type ProgramWithLocations = ProgramRow &
 
 export type ProgramPayload = Readonly<{
   activity_category_id: string;
-  slug: string;
+  slug?: string | null;
   title_en: string;
   title_zh: string;
   short_description_en?: string | null;
@@ -32,14 +32,15 @@ export function parseProgramPayload(formData: FormData): ProgramPayload | null {
     return typeof value === "string" && value.trim() ? value.trim() : null;
   };
   const category = text("activity_category_id");
-  const slug = text("slug");
   const titleEn = text("title_en");
   const titleZh = text("title_zh");
-  if (!category || !slug || !titleEn || !titleZh) return null;
-  const normalizedSlug = slug.toLowerCase();
+  const slug = text("slug");
+  if (!category || !titleEn || !titleZh) return null;
+  const normalizedSlug = slug?.toLowerCase() ?? null;
   if (
-    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(normalizedSlug) ||
-    normalizedSlug.length > 120
+    normalizedSlug &&
+    (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(normalizedSlug) ||
+      normalizedSlug.length > 120)
   )
     return null;
   const age = (key: string) => {

@@ -5,7 +5,7 @@ export type SessionRow = Database["public"]["Tables"]["sessions"]["Row"];
 export type SessionWithLocations = SessionRow &
   Readonly<{ location_ids: readonly string[] }>;
 export type SessionPayload = Readonly<{
-  slug: string;
+  slug?: string | null;
   title_en: string;
   title_zh: string;
   term_en?: string | null;
@@ -25,11 +25,11 @@ export function parseSessionPayload(formData: FormData): SessionPayload | null {
   const titleEn = text("title_en");
   const titleZh = text("title_zh");
   if (
-    !slug ||
     !titleEn ||
     !titleZh ||
-    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(slug.toLowerCase()) ||
-    slug.length > 120
+    (slug !== null &&
+      (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(slug.toLowerCase()) ||
+        slug.length > 120))
   )
     return null;
   const starts = text("starts_on");
@@ -41,13 +41,45 @@ export function parseSessionPayload(formData: FormData): SessionPayload | null {
   )
     return null;
   const frequency = text("recurrence_frequency");
-  const interval = text("recurrence_interval");
-  const max = text("recurrence_max_occurrences");
-  const recurrence: Json = frequency
+  const interval = text("recurrence_interval") ?? "1";
+  const max = text("recurrence_max_occurrences") ?? "52";
+  const weekdays = formData
+    .getAll("recurrence_weekdays")
+    .filter(
+      (value): value is string =>
+        typeof value === "string" &&
+        [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+          "saturday",
+          "sunday",
+        ].includes(value),
+    );
+  const startTime = text("start_time");
+  const endTime = text("end_time");
+  const validTime = (value: string | null) =>
+    value === null || /^([01]\d|2[0-3]):[0-5]\d$/u.test(value);
+  if (
+    !validTime(startTime) ||
+    !validTime(endTime) ||
+    (startTime === null) !== (endTime === null) ||
+    (startTime !== null && endTime !== null && startTime >= endTime)
+  )
+    return null;
+  if (frequency === "weekly" && weekdays.length === 0) return null;
+  const effectiveFrequency =
+    frequency ?? (startTime !== null && endTime !== null ? "once" : null);
+  const recurrence: Json = effectiveFrequency
     ? {
-        frequency,
-        interval: Number(interval ?? 1),
-        max_occurrences: Number(max ?? 1),
+        frequency: effectiveFrequency,
+        interval: effectiveFrequency === "once" ? 1 : Number(interval),
+        max_occurrences: effectiveFrequency === "once" ? 1 : Number(max),
+        ...(weekdays.length ? { weekdays } : {}),
+        ...(startTime ? { start_time: startTime } : {}),
+        ...(endTime ? { end_time: endTime } : {}),
       }
     : {};
   const recurrenceInput = recurrence as {
@@ -56,8 +88,8 @@ export function parseSessionPayload(formData: FormData): SessionPayload | null {
     max_occurrences?: number;
   };
   if (
-    frequency &&
-    (!["weekly", "monthly"].includes(frequency) ||
+    effectiveFrequency &&
+    (!["weekly", "monthly", "once"].includes(effectiveFrequency) ||
       !Number.isInteger(recurrenceInput.interval) ||
       recurrenceInput.interval! < 1 ||
       recurrenceInput.interval! > 12 ||
@@ -67,7 +99,7 @@ export function parseSessionPayload(formData: FormData): SessionPayload | null {
   )
     return null;
   return {
-    slug: slug.toLowerCase(),
+    slug: slug?.toLowerCase() ?? null,
     title_en: titleEn,
     title_zh: titleZh,
     term_en: text("term_en"),

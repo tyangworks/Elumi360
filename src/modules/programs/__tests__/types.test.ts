@@ -38,6 +38,16 @@ describe("Program payload boundaries", () => {
       ),
     ).toBeNull();
   });
+  it("does not require an operator to enter a stable slug", () => {
+    const parsed = parseProgramPayload(
+      form({
+        activity_category_id: "cat",
+        title_en: "Intro",
+        title_zh: "入门",
+      }),
+    );
+    expect(parsed?.slug).toBeNull();
+  });
   it("accepts only bounded HTTPS media URLs", () => {
     const valid = form({
       activity_category_id: "cat",
