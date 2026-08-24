@@ -38,6 +38,7 @@ Repository root: `C:\Elumi360`
 - TASK-041 Provider Onboarding, Create & Claim Activation — `7a4e445`, `task-041-complete`
 - TASK-042 Provider Profile & Location Management — `d034dc2`, `task-042-complete`
 - TASK-043 Program & Session Management — `4ef56d3`, `task-043-complete`
+- TASK-044 Occurrence, Capacity & Publishing Operations — `25ec6fa`, `task-044-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -479,3 +480,13 @@ recurrence and timezone/DST regression coverage, public projection, RLS,
 mobile, and EN/ZH coverage. The current task is TASK-044 in PLAN /
 Developer-ready state. The authorized wave remains bounded and stops before
 TASK-045.
+
+TASK-044 is COMPLETE. Implementation commit: `25ec6faf312975839bc4cb6ec820f012f11659bd`; tag:
+`task-044-complete`. Independent Reviewer: APPROVE. Validation:
+REPOSITORY-VERIFIED repository gates and candidate-bound evidence;
+HOST-VERIFIED occurrence and inventory authorization, capacity invariants,
+optimistic concurrency, public projection, RLS, mobile, and EN/ZH coverage.
+Operator capacity is editable while held/reserved/confirmed counters remain
+system-owned; enrollment, booking, attendance, payment, and later-domain
+functionality remain out of scope. Automation is STOPPED before TASK-045;
+TASK-045 remains not started and unauthorized.
