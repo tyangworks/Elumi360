@@ -477,9 +477,8 @@ TASK-043 is COMPLETE. Implementation commit: `4ef56d3`; tag:
 REPOSITORY-VERIFIED repository gates and candidate-bound evidence;
 HOST-VERIFIED Program/Session authorization, business-input validation,
 recurrence and timezone/DST regression coverage, public projection, RLS,
-mobile, and EN/ZH coverage. The current task is TASK-044 in PLAN /
-Developer-ready state. The authorized wave remains bounded and stops before
-TASK-045.
+mobile, and EN/ZH coverage. TASK-044 was the next and final authorized task
+in the bounded wave.
 
 TASK-044 is COMPLETE. Implementation commit: `25ec6faf312975839bc4cb6ec820f012f11659bd`; tag:
 `task-044-complete`. Independent Reviewer: APPROVE. Validation:
