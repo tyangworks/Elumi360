@@ -42,11 +42,13 @@ async function localSql(sql) {
           "--file",
           file,
         ];
+    const stdout = [];
     const child = spawn(command, args, {
       stdio: ["ignore", "pipe", "pipe"],
       windowsHide: true,
       shell: false,
     });
+    child.stdout.on("data", (chunk) => stdout.push(chunk));
     const stderr = [];
     child.stderr.on("data", (chunk) => stderr.push(chunk));
     child.once("error", (error) => {
@@ -60,6 +62,7 @@ async function localSql(sql) {
         reject(
           new Error(
             Buffer.concat(stderr).toString("utf8").trim() ||
+              Buffer.concat(stdout).toString("utf8").trim() ||
               `Local SQL query failed (exit ${code}).`,
           ),
         );
@@ -103,14 +106,23 @@ async function main() {
       provider_id: providerId,
       claimant_profile_id: ownerId,
       status: "pending",
+      relationship_declaration:
+        "I represent this Provider and can provide supporting evidence.",
     })
-    .select()
+    .select(
+      "id,provider_id,claimant_profile_id,status,relationship_declaration,created_at,updated_at",
+    )
     .single();
-  assert(!ownerInsert.error, "Claim owner could not submit a pending claim.");
+  assert(
+    !ownerInsert.error,
+    `Claim owner could not submit a pending claim: ${JSON.stringify(ownerInsert.error)}`,
+  );
   const duplicate = await owner.from("provider_claim_requests").insert({
     provider_id: providerId,
     claimant_profile_id: ownerId,
     status: "pending",
+    relationship_declaration:
+      "I represent this Provider and can provide supporting evidence.",
   });
   assert(duplicate.error, "Duplicate pending claim was accepted.");
   const ownRows = await owner
@@ -128,6 +140,74 @@ async function main() {
       ownRows.data[0].claimant_profile_id === ownerId,
     "Claimant cannot read own claim.",
   );
+  const privateColumns = await owner
+    .from("provider_claim_requests")
+    .select("internal_note,reviewed_by");
+  assert(
+    privateColumns.error,
+    "Claimant could read admin-only claim review columns.",
+  );
+  const evidenceRows = await owner.from("provider_claim_evidence").insert(
+    [1, 2, 3].map((index) => ({
+      claim_id: ownerInsert.data.id,
+      claimant_profile_id: ownerId,
+      storage_path: `${ownerInsert.data.id}/fixture-${index}.pdf`,
+      original_filename: `fixture-${index}.pdf`,
+      content_type: "application/pdf",
+      size_bytes: 100,
+    })),
+  );
+  assert(
+    !evidenceRows.error,
+    "Bounded evidence fixture could not be inserted.",
+  );
+  const fourthEvidence = await owner.from("provider_claim_evidence").insert({
+    claim_id: ownerInsert.data.id,
+    claimant_profile_id: ownerId,
+    storage_path: `${ownerInsert.data.id}/fixture-4.pdf`,
+    original_filename: "fixture-4.pdf",
+    content_type: "application/pdf",
+    size_bytes: 100,
+  });
+  assert(fourthEvidence.error, "Fourth claim evidence row was accepted.");
+  await localSql(
+    `update public.provider_claim_requests set status = 'needs_information', decision_reason = 'Please provide current evidence.' where id = '${ownerInsert.data.id}';`,
+  );
+  const resubmission = await owner.rpc("resubmit_provider_claim_request", {
+    p_claim_id: ownerInsert.data.id,
+    p_relationship_declaration:
+      "I represent this Provider and can provide updated supporting evidence.",
+    p_applicant_note: "The requested evidence is attached to this claim.",
+  });
+  assert(
+    !resubmission.error && resubmission.data === ownerInsert.data.id,
+    `Claimant resubmission did not update the same claim: ${JSON.stringify(resubmission.error)}`,
+  );
+  const resubmittedRow = await owner
+    .from("provider_claim_requests")
+    .select("id,status,applicant_note")
+    .eq("id", ownerInsert.data.id)
+    .single();
+  assert(
+    !resubmittedRow.error &&
+      resubmittedRow.data?.id === ownerInsert.data.id &&
+      resubmittedRow.data.status === "pending" &&
+      resubmittedRow.data.applicant_note ===
+        "The requested evidence is attached to this claim.",
+    "Claim resubmission did not preserve the claimant-visible update.",
+  );
+  const unauthorizedResubmission = await other.rpc(
+    "resubmit_provider_claim_request",
+    {
+      p_claim_id: ownerInsert.data.id,
+      p_relationship_declaration:
+        "I should not be able to update another claimant's request.",
+    },
+  );
+  assert(
+    unauthorizedResubmission.error,
+    "Another claimant could resubmit the Provider claim.",
+  );
   assert(
     !otherRows.error && otherRows.data?.length === 0,
     "Cross-user claim read was exposed.",
@@ -137,6 +217,8 @@ async function main() {
     provider_id: inactiveProviderId,
     claimant_profile_id: ownerId,
     status: "pending",
+    relationship_declaration:
+      "I represent this Provider and can provide supporting evidence.",
   });
   assert(inactiveInsert.error, "Inactive Provider claim was accepted.");
   const crossInsert = await other.from("provider_claim_requests").insert({

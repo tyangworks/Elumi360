@@ -1,12 +1,17 @@
 "use server";
 
-import { submitProviderClaim as submitClaim } from "./server";
+import {
+  resubmitProviderClaim as resubmitClaim,
+  submitProviderClaim as submitClaim,
+} from "./server";
 import type { ProviderClaimActionState } from "./types";
 
 export async function submitProviderClaim(
   providerId: unknown,
+  declaration?: unknown,
+  evidence?: File | null,
 ): Promise<ProviderClaimActionState> {
-  const result = await submitClaim(providerId);
+  const result = await submitClaim(providerId, declaration, evidence);
   switch (result.status) {
     case "success":
       return { status: "success", message: "Provider claim submitted." };
@@ -31,6 +36,36 @@ export async function submitProviderClaim(
       return {
         status: "error",
         message: "We could not submit the Provider claim.",
+      };
+  }
+}
+
+export async function resubmitProviderClaim(
+  claimId: unknown,
+  declaration?: unknown,
+  applicantNote?: unknown,
+  evidence?: File | null,
+): Promise<ProviderClaimActionState> {
+  const result = await resubmitClaim(
+    claimId,
+    declaration,
+    applicantNote,
+    evidence,
+  );
+  switch (result.status) {
+    case "success":
+      return { status: "success", message: "Provider claim resubmitted." };
+    case "unauthenticated":
+      return {
+        status: "unauthenticated",
+        message: "Authentication is required.",
+      };
+    case "invalid":
+      return { status: "invalid", message: "The Provider claim is invalid." };
+    default:
+      return {
+        status: "error",
+        message: "We could not resubmit the Provider claim.",
       };
   }
 }

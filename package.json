@@ -33,6 +33,7 @@
     "test:provider-memberships:rls": "node scripts/test-provider-memberships-rls.mjs",
     "test:provider-imports:rls": "node scripts/test-provider-imports-rls.mjs",
     "test:provider-claims:rls": "node scripts/test-provider-claims-rls.mjs",
+    "test:provider-claim-evidence:storage": "node scripts/test-provider-claim-evidence-storage.mjs",
     "test:admin-operations:rls": "node scripts/test-admin-operations-rls.mjs",
     "test:taxonomy:rls": "node scripts/test-taxonomy-rls.mjs",
     "test:taxonomy:concurrency": "node scripts/test-taxonomy-concurrency.mjs",

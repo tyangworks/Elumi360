@@ -177,6 +177,8 @@ async function main() {
       provider_id: providerId,
       claimant_profile_id: claimantId,
       status: "pending",
+      relationship_declaration:
+        "I represent this Provider and can provide supporting evidence.",
     })
     .select("id")
     .single();
@@ -209,6 +211,14 @@ async function main() {
       ),
     "Admin could not read pending claim through the scoped RPC.",
   );
+  const adminEvidence = await admin.rpc("get_admin_claim_evidence", {
+    p_claim_id: claimId,
+  });
+  const nonAdminEvidence = await other.rpc("get_admin_claim_evidence", {
+    p_claim_id: claimId,
+  });
+  assert(!adminEvidence.error, "Admin evidence listing RPC failed.");
+  assert(nonAdminEvidence.error, "Non-admin evidence listing was accepted.");
   const otherClaims = await other.from("provider_claim_requests").select("id");
   assert(
     !otherClaims.error && otherClaims.data?.length === 0,
@@ -235,6 +245,8 @@ async function main() {
       provider_id: providerId,
       claimant_profile_id: claimantId,
       status: "pending",
+      relationship_declaration:
+        "I represent this Provider and can provide supporting evidence.",
     })
     .select("id")
     .single();

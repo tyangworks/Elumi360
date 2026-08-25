@@ -483,28 +483,133 @@ export type Database = {
           },
         ];
       };
-      provider_claim_requests: {
+      provider_claim_evidence: {
         Row: {
+          claim_id: string;
           claimant_profile_id: string;
+          content_type: string;
           created_at: string;
           id: string;
+          original_filename: string;
+          size_bytes: number;
+          storage_path: string;
+        };
+        Insert: {
+          claim_id: string;
+          claimant_profile_id: string;
+          content_type: string;
+          created_at?: string;
+          id?: string;
+          original_filename: string;
+          size_bytes: number;
+          storage_path: string;
+        };
+        Update: {
+          claim_id?: string;
+          claimant_profile_id?: string;
+          content_type?: string;
+          created_at?: string;
+          id?: string;
+          original_filename?: string;
+          size_bytes?: number;
+          storage_path?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_claim_evidence_claim_id_fkey";
+            columns: ["claim_id"];
+            isOneToOne: false;
+            referencedRelation: "provider_claim_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_claim_evidence_claimant_profile_id_fkey";
+            columns: ["claimant_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      provider_claim_evidence_reservations: {
+        Row: {
+          claim_id: string;
+          claimant_profile_id: string;
+          created_at: string;
+          expires_at: string;
+          storage_path: string;
+        };
+        Insert: {
+          claim_id: string;
+          claimant_profile_id: string;
+          created_at?: string;
+          expires_at?: string;
+          storage_path: string;
+        };
+        Update: {
+          claim_id?: string;
+          claimant_profile_id?: string;
+          created_at?: string;
+          expires_at?: string;
+          storage_path?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_claim_evidence_reservations_claim_id_fkey";
+            columns: ["claim_id"];
+            isOneToOne: false;
+            referencedRelation: "provider_claim_requests";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_claim_evidence_reservations_claimant_profile_id_fkey";
+            columns: ["claimant_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      provider_claim_requests: {
+        Row: {
+          applicant_note: string | null;
+          claimant_profile_id: string;
+          created_at: string;
+          decision_reason: string | null;
+          id: string;
+          internal_note: string | null;
           provider_id: string;
+          relationship_declaration: string;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
           status: Database["public"]["Enums"]["provider_claim_request_status"];
           updated_at: string;
         };
         Insert: {
+          applicant_note?: string | null;
           claimant_profile_id: string;
           created_at?: string;
+          decision_reason?: string | null;
           id?: string;
+          internal_note?: string | null;
           provider_id: string;
+          relationship_declaration?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
           status?: Database["public"]["Enums"]["provider_claim_request_status"];
           updated_at?: string;
         };
         Update: {
+          applicant_note?: string | null;
           claimant_profile_id?: string;
           created_at?: string;
+          decision_reason?: string | null;
           id?: string;
+          internal_note?: string | null;
           provider_id?: string;
+          relationship_declaration?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
           status?: Database["public"]["Enums"]["provider_claim_request_status"];
           updated_at?: string;
         };
@@ -521,6 +626,13 @@ export type Database = {
             columns: ["provider_id"];
             isOneToOne: false;
             referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_claim_requests_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -1356,6 +1468,14 @@ export type Database = {
         Args: { p_locations: Json; p_provider_id: string };
         Returns: number;
       };
+      claim_evidence_storage_insert_allowed: {
+        Args: { p_name: string };
+        Returns: boolean;
+      };
+      cleanup_provider_claim_evidence: {
+        Args: { p_claim_id: string; p_storage_path: string };
+        Returns: boolean;
+      };
       get_admin_audit_events: {
         Args: {
           p_action?: string;
@@ -1382,14 +1502,33 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      get_admin_claim_evidence: {
+        Args: { p_claim_id: string };
+        Returns: {
+          claim_id: string;
+          content_type: string;
+          created_at: string;
+          id: string;
+          original_filename: string;
+          size_bytes: number;
+          storage_path: string;
+        }[];
+      };
       get_admin_claim_requests: {
         Args: never;
         Returns: {
+          applicant_note: string;
           claimant_profile_id: string;
           created_at: string;
+          decision_reason: string;
           id: string;
+          internal_note: string;
           provider_id: string;
+          relationship_declaration: string;
+          reviewed_at: string;
+          reviewed_by: string;
           status: Database["public"]["Enums"]["provider_claim_request_status"];
+          updated_at: string;
         }[];
       };
       get_admin_import_records: {
@@ -1407,6 +1546,12 @@ export type Database = {
           source_url: string;
           status: Database["public"]["Enums"]["provider_import_record_status"];
           validation_errors: Json;
+        }[];
+      };
+      get_expired_claim_evidence_reservations: {
+        Args: { p_claim_id: string };
+        Returns: {
+          storage_path: string;
         }[];
       };
       get_public_providers_for_activity_category: {
@@ -1973,6 +2118,10 @@ export type Database = {
         Args: { p_record_id: string };
         Returns: string;
       };
+      reap_claim_evidence_reservations: {
+        Args: { p_claim_id: string };
+        Returns: undefined;
+      };
       record_admin_audit_event: {
         Args: {
           p_action: string;
@@ -2032,8 +2181,16 @@ export type Database = {
         };
         Returns: string;
       };
+      resubmit_provider_claim_request: {
+        Args: {
+          p_applicant_note?: string;
+          p_claim_id: string;
+          p_relationship_declaration: string;
+        };
+        Returns: string;
+      };
       review_provider_claim_request: {
-        Args: { p_claim_id: string; p_decision: string };
+        Args: { p_claim_id: string; p_decision: string; p_reason?: string };
         Returns: string;
       };
       search_public_providers: {
@@ -2090,7 +2247,12 @@ export type Database = {
       platform_role: "admin";
       program_status: "draft" | "active" | "published";
       provider_claim_request_status:
-        "pending" | "withdrawn" | "approved" | "rejected";
+        | "pending"
+        | "withdrawn"
+        | "approved"
+        | "rejected"
+        | "under_review"
+        | "needs_information";
       provider_import_batch_status: "review" | "completed";
       provider_import_record_status:
         "pending" | "duplicate" | "invalid" | "published";
@@ -2239,6 +2401,8 @@ export const Constants = {
         "withdrawn",
         "approved",
         "rejected",
+        "under_review",
+        "needs_information",
       ],
       provider_import_batch_status: ["review", "completed"],
       provider_import_record_status: [

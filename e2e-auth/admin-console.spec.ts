@@ -50,6 +50,9 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   const providerId = providerUrl.split("/").pop()!;
   await page.goto(`/providers/${slug}`);
   await page.getByRole("link", { name: "Claim this provider" }).click();
+  await page
+    .getByLabel("Why are you connected to this Provider?")
+    .fill("I represent this Provider and can provide supporting evidence.");
   await page.getByRole("button", { name: "Claim this provider" }).click();
   await expect(page.getByRole("status")).toContainText("submitted");
 
@@ -57,6 +60,7 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   await expect(
     page.getByRole("main").getByText("Pending Provider claims"),
   ).toBeVisible();
+  await page.locator("#claims summary").first().click();
   await page.getByRole("button", { name: "Approve claim" }).click();
   await expect(page.getByRole("status")).toContainText("completed");
 

@@ -8,6 +8,7 @@ import { requireCurrentPlatformRole } from "@/modules/authorization/server/requi
 
 import type {
   AdminClaimReview,
+  AdminClaimEvidence,
   AdminImportReview,
   AdminOperationsResult,
 } from "./types";
@@ -78,10 +79,27 @@ export async function getAdminOperations(): Promise<AdminOperationsResult> {
         : null,
       audit: auditsByRun.get(row.source_run_id),
     }));
-    const claims: AdminClaimReview[] = claimRows.map((row) => ({
-      ...row,
-      provider: providers.get(row.provider_id) ?? null,
-    }));
+    const claims: AdminClaimReview[] = await Promise.all(
+      claimRows.map(async (row) => {
+        const evidenceResult = await client.rpc("get_admin_claim_evidence", {
+          p_claim_id: row.id,
+        });
+        if (evidenceResult.error) throw evidenceResult.error;
+        const evidence: AdminClaimEvidence[] = [];
+        for (const item of evidenceResult.data ?? []) {
+          const signed = await client.storage
+            .from("provider-claim-evidence")
+            .createSignedUrl(item.storage_path, 300);
+          if (signed.error || !signed.data?.signedUrl) throw signed.error;
+          evidence.push({ ...item, signed_url: signed.data.signedUrl });
+        }
+        return {
+          ...row,
+          provider: providers.get(row.provider_id) ?? null,
+          evidence,
+        };
+      }),
+    );
     return { imports, claims, error: false };
   } catch {
     return { imports: [], claims: [], error: true };
@@ -170,6 +188,7 @@ export async function publishAdminImportRecord(recordId: unknown): Promise<{
 export async function reviewAdminClaim(
   claimId: unknown,
   decision: unknown,
+  reason?: unknown,
 ): Promise<{
   status: "success" | "invalid" | "forbidden" | "unauthenticated" | "error";
 }> {
@@ -193,6 +212,7 @@ export async function reviewAdminClaim(
     const { data, error } = await client.rpc("review_provider_claim_request", {
       p_claim_id: parsedId,
       p_decision: parsedDecision,
+      p_reason: typeof reason === "string" ? reason : undefined,
     });
     if (error) {
       const audited = await recordAdminAuditEvent({

@@ -7,6 +7,17 @@ export type ProviderClaimRequest =
 type AdminImportRpcRow =
   Database["public"]["Functions"]["get_admin_import_records"]["Returns"][number];
 
+export type AdminClaimEvidence = Readonly<{
+  id: string;
+  claim_id: string;
+  original_filename: string;
+  content_type: string;
+  size_bytes: number;
+  storage_path: string;
+  created_at: string;
+  signed_url?: string;
+}>;
+
 export type AdminImportReview = Readonly<
   Omit<AdminImportRpcRow, "validation_errors"> & {
     validation_errors?: AdminImportRpcRow["validation_errors"];
@@ -25,7 +36,17 @@ export type AdminClaimReview = Readonly<
   Pick<
     ProviderClaimRequest,
     "id" | "provider_id" | "claimant_profile_id" | "status" | "created_at"
-  > & { provider: Pick<Provider, "id" | "slug" | "name" | "status"> | null }
+  > & {
+    relationship_declaration?: string;
+    applicant_note?: string | null;
+    internal_note?: string | null;
+    decision_reason?: string | null;
+    reviewed_by?: string | null;
+    reviewed_at?: string | null;
+    updated_at?: string;
+    evidence: readonly AdminClaimEvidence[];
+    provider: Pick<Provider, "id" | "slug" | "name" | "status"> | null;
+  }
 >;
 
 export type AdminOperationsResult = Readonly<{
@@ -56,8 +77,12 @@ export function parseAdminOperationId(value: unknown): string | null {
 
 export function parseClaimDecision(
   value: unknown,
-): "approve" | "reject" | null {
+): "approve" | "reject" | "under_review" | "needs_information" | null {
   if (typeof value !== "string") return null;
   const decision = value.trim().toLowerCase();
-  return decision === "approve" || decision === "reject" ? decision : null;
+  return ["approve", "reject", "under_review", "needs_information"].includes(
+    decision,
+  )
+    ? (decision as "approve" | "reject" | "under_review" | "needs_information")
+    : null;
 }

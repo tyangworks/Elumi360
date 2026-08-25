@@ -118,35 +118,95 @@ export function OperationsPanel({
               <li
                 className="border-border rounded-xl border p-4"
                 key={claim.id}
+                id={`claim-${claim.id}`}
                 data-provider-id={claim.provider_id}
               >
-                <p className="font-medium">
-                  {claim.provider?.name ?? messages.adminUnknownProvider}
-                </p>
-                <p className="text-muted text-sm">
-                  {messages.providerClaimPending}
-                </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Button
-                    disabled={pending}
-                    onClick={() =>
-                      run(reviewProviderClaimRequest(claim.id, "approve"))
-                    }
-                    type="button"
-                  >
-                    {messages.adminApprove}
-                  </Button>
-                  <Button
-                    disabled={pending}
-                    onClick={() =>
-                      run(reviewProviderClaimRequest(claim.id, "reject"))
-                    }
-                    type="button"
-                    variant="outline"
-                  >
-                    {messages.adminReject}
-                  </Button>
-                </div>
+                <details>
+                  <summary className="cursor-pointer list-none">
+                    <p className="font-medium">
+                      {claim.provider?.name ?? messages.adminUnknownProvider}
+                    </p>
+                    <p className="text-muted text-sm">{claim.status}</p>
+                  </summary>
+                  <div className="mt-4 space-y-3 text-sm">
+                    <p className="border-border rounded-lg border p-3">
+                      {claim.relationship_declaration ??
+                        messages.adminClaimReasonPlaceholder}
+                    </p>
+                    {claim.applicant_note ? (
+                      <p>{claim.applicant_note}</p>
+                    ) : null}
+                    {claim.evidence.length ? (
+                      <ul
+                        aria-label={messages.adminClaimEvidence}
+                        className="space-y-2"
+                      >
+                        {claim.evidence.map((item) => (
+                          <li key={item.id}>
+                            <a
+                              className="underline"
+                              href={item.signed_url}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {item.original_filename} (
+                              {Math.ceil(item.size_bytes / 1024)} KB)
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-muted">
+                        {messages.adminClaimEvidenceEmpty}
+                      </p>
+                    )}
+                    <label className="block space-y-1">
+                      <span>{messages.adminClaimReason}</span>
+                      <textarea
+                        className="border-border bg-background min-h-20 w-full rounded-lg border p-2"
+                        id={`claim-reason-${claim.id}`}
+                        placeholder={messages.adminClaimReasonPlaceholder}
+                      />
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {(
+                        [
+                          ["under_review", messages.adminClaimUnderReview],
+                          [
+                            "needs_information",
+                            messages.adminClaimNeedsInformation,
+                          ],
+                          ["approve", messages.adminApprove],
+                          ["reject", messages.adminReject],
+                        ] as const
+                      ).map(([decision, label]) => (
+                        <Button
+                          disabled={pending}
+                          key={decision}
+                          onClick={() =>
+                            run(
+                              reviewProviderClaimRequest(
+                                claim.id,
+                                decision,
+                                (
+                                  document.getElementById(
+                                    `claim-reason-${claim.id}`,
+                                  ) as HTMLTextAreaElement
+                                )?.value || undefined,
+                              ),
+                            )
+                          }
+                          type="button"
+                          variant={
+                            decision === "approve" ? "default" : "outline"
+                          }
+                        >
+                          {label}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                </details>
               </li>
             ))}
           </ul>

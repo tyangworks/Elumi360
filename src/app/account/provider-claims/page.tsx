@@ -5,7 +5,10 @@ import { getRequestMessages } from "@/lib/i18n/server";
 import { getSafeInternalRedirectPath } from "@/modules/auth/redirects";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import { getPublicProviderById } from "@/modules/providers/server";
-import { ProviderClaimForm } from "@/modules/providers/claim/components/claim-form";
+import {
+  ProviderClaimForm,
+  ProviderClaimResubmissionForm,
+} from "@/modules/providers/claim/components/claim-form";
 import { getCurrentProviderClaims } from "@/modules/providers/claim/server";
 import { parseProviderClaimProviderId } from "@/modules/providers/claim/types";
 
@@ -110,8 +113,36 @@ export default async function ProviderClaimsPage({
                     ? messages.providerClaimApproved
                     : claim.status === "rejected"
                       ? messages.providerClaimRejected
-                      : messages.providerClaimPending}
+                      : claim.status === "under_review"
+                        ? messages.providerClaimUnderReview
+                        : claim.status === "needs_information"
+                          ? messages.providerClaimNeedsInformation
+                          : messages.providerClaimPending}
                 </p>
+                <details className="mt-3 text-sm">
+                  <summary className="cursor-pointer underline">
+                    {messages.providerClaimTimeline}
+                  </summary>
+                  <ol className="text-muted mt-2 list-inside list-disc space-y-1">
+                    <li>{new Date(claim.created_at).toLocaleString()}</li>
+                    {claim.updated_at !== claim.created_at ? (
+                      <li>{new Date(claim.updated_at).toLocaleString()}</li>
+                    ) : null}
+                    {claim.decision_reason ? (
+                      <li>
+                        {messages.providerClaimDecisionReason}:{" "}
+                        {claim.decision_reason}
+                      </li>
+                    ) : null}
+                  </ol>
+                </details>
+                {claim.status === "needs_information" ? (
+                  <ProviderClaimResubmissionForm
+                    claimId={claim.id}
+                    declaration={claim.relationship_declaration}
+                    messages={messages}
+                  />
+                ) : null}
               </li>
             ))}
           </ul>

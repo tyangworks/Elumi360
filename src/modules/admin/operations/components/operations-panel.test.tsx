@@ -25,6 +25,7 @@ describe("OperationsPanel", () => {
             claimant_profile_id: "323e4567-e89b-12d3-a456-426614174000",
             status: "pending",
             created_at: "2026-08-20T00:00:00Z",
+            evidence: [],
             provider: {
               id: "223e4567-e89b-12d3-a456-426614174000",
               slug: "north-star",
@@ -57,6 +58,7 @@ describe("OperationsPanel", () => {
       expect(reviewProviderClaimRequest).toHaveBeenCalledWith(
         "123e4567-e89b-12d3-a456-426614174000",
         "approve",
+        undefined,
       ),
     );
   });

@@ -63,6 +63,7 @@ export async function publishProviderImportRecord(
 export async function reviewProviderClaimRequest(
   claimId: unknown,
   decision: unknown,
+  reason?: unknown,
 ): Promise<AdminOperationActionState> {
   if (!parseAdminOperationId(claimId) || !parseClaimDecision(decision)) {
     const audited = await recordAdminAuditEvent({
@@ -78,5 +79,5 @@ export async function reviewProviderClaimRequest(
           message: "We could not complete the admin operation.",
         };
   }
-  return resultState(await reviewAdminClaim(claimId, decision));
+  return resultState(await reviewAdminClaim(claimId, decision, reason));
 }

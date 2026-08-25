@@ -28,11 +28,22 @@ describe("Provider claim server boundary", () => {
     expect(from).not.toHaveBeenCalled();
   });
 
+  it("rejects malformed resubmission identities before database access", async () => {
+    const { resubmitProviderClaim } = await import("../server");
+    await expect(
+      resubmitProviderClaim("claim-1", "A valid declaration for testing."),
+    ).resolves.toMatchObject({ status: "invalid" });
+    expect(from).not.toHaveBeenCalled();
+  });
+
   it("fails closed when identity is missing", async () => {
     getClaims.mockResolvedValue(null);
     const { submitProviderClaim } = await import("../server");
     await expect(
-      submitProviderClaim("123e4567-e89b-12d3-a456-426614174000"),
+      submitProviderClaim(
+        "123e4567-e89b-12d3-a456-426614174000",
+        "I represent this Provider and can provide supporting evidence.",
+      ),
     ).resolves.toEqual({
       status: "unauthenticated",
     });
@@ -60,13 +71,18 @@ describe("Provider claim server boundary", () => {
 
     const { submitProviderClaim } = await import("../server");
     await expect(
-      submitProviderClaim("123e4567-e89b-12d3-a456-426614174000"),
+      submitProviderClaim(
+        "123e4567-e89b-12d3-a456-426614174000",
+        "I represent this Provider and can provide supporting evidence.",
+      ),
     ).resolves.toMatchObject({ status: "success" });
     expect(providerEq).toHaveBeenCalledWith("status", "active");
     expect(claimInsert).toHaveBeenCalledWith({
       provider_id: "123e4567-e89b-12d3-a456-426614174000",
       claimant_profile_id: "profile-1",
       status: "pending",
+      relationship_declaration:
+        "I represent this Provider and can provide supporting evidence.",
     });
   });
 
@@ -83,7 +99,10 @@ describe("Provider claim server boundary", () => {
     });
     const { submitProviderClaim } = await import("../server");
     await expect(
-      submitProviderClaim("123e4567-e89b-12d3-a456-426614174000"),
+      submitProviderClaim(
+        "123e4567-e89b-12d3-a456-426614174000",
+        "I represent this Provider and can provide supporting evidence.",
+      ),
     ).resolves.toEqual({ status: "unavailable" });
 
     const duplicateSingle = vi.fn().mockResolvedValue({
@@ -104,7 +123,10 @@ describe("Provider claim server boundary", () => {
       .mockReturnValueOnce({ select: vi.fn(() => ({ eq: duplicateEq })) })
       .mockReturnValueOnce({ insert: duplicateInsert });
     await expect(
-      submitProviderClaim("123e4567-e89b-12d3-a456-426614174000"),
+      submitProviderClaim(
+        "123e4567-e89b-12d3-a456-426614174000",
+        "I represent this Provider and can provide supporting evidence.",
+      ),
     ).resolves.toEqual({ status: "duplicate" });
   });
 

@@ -51,16 +51,60 @@ test("Admin approval creates an additional Provider staff membership", async ({
   await expect(memberPage).toHaveURL(/\/account$/);
   await memberPage.goto(`/providers/${slug}`);
   await memberPage.getByRole("link", { name: "Claim this provider" }).click();
+  await memberPage
+    .getByLabel("Why are you connected to this Provider?")
+    .fill("I represent this Provider and can provide supporting evidence.");
+  await memberPage.locator("#claim-evidence").setInputFiles({
+    name: "provider-evidence.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4 local evidence fixture"),
+  });
   await memberPage.getByRole("button", { name: "Claim this provider" }).click();
-  await expect(memberPage.getByRole("status")).toContainText("submitted");
+  await expect(memberPage.getByRole("status")).toContainText("submitted", {
+    timeout: 20_000,
+  });
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill(adminEmail);
   await page.getByLabel("Password").fill(adminPassword);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/account$/);
   await page.goto("/admin/operations");
-  await page
-    .locator(`[data-provider-id="${providerId}"]`)
+  const claimRow = page.locator(`[data-provider-id="${providerId}"]`);
+  const claimId = (await claimRow.getAttribute("id"))!.replace("claim-", "");
+  await claimRow.locator("summary").click();
+  await expect(claimRow.getByText("provider-evidence.pdf")).toBeVisible();
+  await expect(
+    claimRow.getByRole("link", { name: /provider-evidence\.pdf/ }),
+  ).toHaveAttribute("href", /token=/);
+  await claimRow
+    .locator(`#claim-reason-${claimId}`)
+    .fill("Please provide current evidence.");
+  await claimRow.getByRole("button", { name: "Request information" }).click();
+  await expect(page.getByRole("status")).toContainText("completed");
+  await memberPage.goto("/account/provider-claims");
+  await expect(memberPage).toHaveURL(/\/account\/provider-claims/);
+  await expect(
+    memberPage.getByText("More information requested"),
+  ).toBeVisible();
+  const resubmission = memberPage.getByTestId(
+    `provider-claim-resubmission-${claimId}`,
+  );
+  await resubmission
+    .getByLabel("Why are you connected to this Provider?")
+    .fill(
+      "I represent this Provider and can provide updated supporting evidence.",
+    );
+  await resubmission
+    .getByLabel("Additional information for the reviewer")
+    .fill("The requested evidence is attached to this claim.");
+  await resubmission.getByRole("button", { name: "Resubmit claim" }).click();
+  await expect(memberPage.getByRole("status")).toContainText("resubmitted");
+  await page.goto("/admin/operations");
+  const resubmittedClaimRow = page.locator(
+    `[data-provider-id="${providerId}"]`,
+  );
+  await resubmittedClaimRow.locator("summary").click();
+  await resubmittedClaimRow
     .getByRole("button", { name: "Approve claim" })
     .click();
   await expect(page.getByRole("status")).toContainText("completed");
