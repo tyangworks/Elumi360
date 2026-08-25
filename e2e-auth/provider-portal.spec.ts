@@ -32,6 +32,54 @@ test("Provider can create an inactive draft from the localized portal", async ({
   await expect(page.getByText("Draft studio")).toBeVisible();
 });
 
+test("Provider workspace switches only among managed Providers and has an All Providers view", async ({
+  page,
+}) => {
+  const email = `elumi-provider-switching+${Date.now()}@example.com`;
+  const password = "LocalProviderSwitchingPassphrase 123!";
+  await page.goto("/provider/sign-up");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+
+  await page.getByRole("link", { name: "Create a Provider" }).click();
+  await page.getByLabel("Provider name").fill("Switching Provider One");
+  await page.getByRole("button", { name: "Save Provider profile" }).click();
+  await expect(page).toHaveURL(/\/provider$/);
+  await page.goto("/provider?provider=all");
+  await page.getByRole("link", { name: "Create a Provider" }).click();
+  await page.getByLabel("Provider name").fill("Switching Provider Two");
+  await page.getByRole("button", { name: "Save Provider profile" }).click();
+  await expect(page).toHaveURL(/\/provider$/);
+
+  await page.goto("/provider?provider=all");
+  await expect(
+    page.getByRole("heading", { name: "All Providers" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Switching Provider One/ }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Switching Provider Two/ }),
+  ).toBeVisible();
+  const chooser = page.getByRole("combobox", { name: "Provider workspace" });
+  await chooser.selectOption({ label: "Switching Provider One" });
+  await page.getByRole("button", { name: "Open workspace" }).click();
+  await expect(page).toHaveURL(/\/provider\?provider=[0-9a-f-]+$/);
+  await expect(
+    page.getByRole("heading", { name: "Switching Provider One" }),
+  ).toBeVisible();
+
+  const unauthorized = await page.goto(
+    `/provider?provider=${crypto.randomUUID()}`,
+  );
+  expect(unauthorized).toBeTruthy();
+  await expect(
+    page.getByRole("heading", { name: "Page not found." }),
+  ).toBeVisible();
+});
+
 test("Provider can update public profile fields and review the safe draft projection", async ({
   page,
 }) => {

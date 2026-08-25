@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { LanguageSwitcher } from "./language-switcher";
 import { ProviderNavigation } from "./provider-navigation";
+import { ProviderContextSwitcher } from "./provider-context-switcher";
 import type { Messages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/locales";
 
@@ -11,11 +12,13 @@ export function ProviderShell({
   locale,
   messages,
   provider,
+  providers,
 }: {
   children: ReactNode;
   locale: Locale;
   messages: Messages;
   provider: { id: string; name: string; slug: string; status: string };
+  providers?: readonly { id: string; name: string }[];
 }) {
   return (
     <div className="bg-surface-muted flex min-h-screen flex-col">
@@ -37,7 +40,16 @@ export function ProviderShell({
       </header>
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:gap-8 lg:py-8">
         <ProviderNavigation messages={messages} provider={provider} />
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1 space-y-6">
+          {providers ? (
+            <ProviderContextSwitcher
+              messages={messages}
+              providers={providers}
+              selectedProviderId={provider.id}
+            />
+          ) : null}
+          {children}
+        </main>
       </div>
     </div>
   );

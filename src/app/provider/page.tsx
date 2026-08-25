@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { ProviderShell } from "@/components/shared/provider-shell";
+import { ProviderContextSwitcher } from "@/components/shared/provider-context-switcher";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getSafeInternalRedirectPath } from "@/modules/auth/redirects";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
@@ -165,10 +166,70 @@ export default async function ProviderPortalPage({
     );
   }
 
-  const requestedProvider = (await searchParams)?.provider;
-  const selected =
-    result.providers.find((provider) => provider.id === requestedProvider) ??
-    result.providers[0];
+  const requestedProvider = (await searchParams)?.provider?.trim();
+  if (requestedProvider === "all") {
+    return (
+      <div className="min-h-screen">
+        <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6">
+          <header className="space-y-2">
+            <p className="text-accent text-xs font-bold tracking-wide uppercase">
+              {messages.providerPortal}
+            </p>
+            <h1 className="text-4xl font-bold">
+              {messages.providerWorkspaceAll}
+            </h1>
+            <p className="text-muted">
+              {messages.providerWorkspaceAccountDescription}
+            </p>
+          </header>
+          <ProviderContextSwitcher
+            messages={messages}
+            providers={result.providers}
+          />
+          {managedSection}
+          {claimsSection}
+          <section
+            className="border-border bg-surface rounded-xl border p-5"
+            aria-labelledby="provider-workspace-actions-title"
+          >
+            <h2
+              id="provider-workspace-actions-title"
+              className="text-xl font-semibold"
+            >
+              {messages.providerWorkspaceSetupTitle}
+            </h2>
+            <p className="text-muted mt-2">
+              {messages.providerWorkspaceSetupDescription}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link
+                className="bg-accent rounded-md px-4 py-3 font-semibold text-white"
+                href="/provider/create"
+              >
+                {messages.providerPortalCreate}
+              </Link>
+              <Link
+                className="border-border rounded-md border px-4 py-3 font-semibold underline"
+                href="/providers"
+              >
+                {messages.providerPortalClaimExisting}
+              </Link>
+              <Link
+                className="border-border rounded-md border px-4 py-3 font-semibold underline"
+                href="/account/profile"
+              >
+                {messages.editProfile}
+              </Link>
+            </div>
+          </section>
+        </main>
+      </div>
+    );
+  }
+  const selected = requestedProvider
+    ? result.providers.find((provider) => provider.id === requestedProvider)
+    : result.providers[0];
+  if (!selected) notFound();
   const [locations, programs, sessions] = await Promise.all([
     getProviderLocations(selected.id),
     getProviderPrograms(selected.id),
@@ -176,7 +237,12 @@ export default async function ProviderPortalPage({
   ]);
 
   return (
-    <ProviderShell locale={locale} messages={messages} provider={selected}>
+    <ProviderShell
+      locale={locale}
+      messages={messages}
+      provider={selected}
+      providers={result.providers}
+    >
       <section className="space-y-8" aria-labelledby="provider-dashboard-title">
         <header className="space-y-2">
           <p className="text-accent text-xs font-bold tracking-wide uppercase">
@@ -189,27 +255,6 @@ export default async function ProviderPortalPage({
         </header>
         {managedSection}
         {claimsSection}
-        {result.providers.length > 1 ? (
-          <form
-            className="border-border bg-surface rounded-xl border p-4"
-            method="get"
-          >
-            <label className="grid max-w-md gap-1 text-sm font-semibold">
-              {messages.providerNavSelectProvider}
-              <select
-                className="border-border min-h-10 rounded-md border px-3"
-                name="provider"
-                defaultValue={selected.id}
-              >
-                {result.providers.map((provider) => (
-                  <option key={provider.id} value={provider.id}>
-                    {provider.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </form>
-        ) : null}
         <div
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
           aria-label={messages.providerNavOverview}

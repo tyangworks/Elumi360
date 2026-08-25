@@ -175,6 +175,12 @@ export const messageKeys = [
   "providerWorkspaceClaims",
   "providerWorkspaceClaim",
   "providerWorkspaceClaimHint",
+  "providerWorkspaceAll",
+  "providerWorkspaceChoose",
+  "providerWorkspaceSwitch",
+  "providerWorkspaceAccountDescription",
+  "providerWorkspaceSetupTitle",
+  "providerWorkspaceSetupDescription",
   "providerPortalSlug",
   "providerPortalSlugManaged",
   "providerPortalName",
@@ -619,6 +625,14 @@ const en: Messages = {
   providerWorkspaceClaim: "Claim request",
   providerWorkspaceClaimHint:
     "This request does not grant Provider management access until approved.",
+  providerWorkspaceAll: "All Providers",
+  providerWorkspaceChoose: "Choose a Provider workspace",
+  providerWorkspaceSwitch: "Open workspace",
+  providerWorkspaceAccountDescription:
+    "Start at the account workspace, or choose a managed Provider to continue.",
+  providerWorkspaceSetupTitle: "What would you like to do next?",
+  providerWorkspaceSetupDescription:
+    "Create a new Provider, continue a claim, or update your account details.",
   providerPortalSlug: "Public slug",
   providerPortalSlugManaged: "The public URL is system-managed after creation.",
   providerPortalName: "Provider name",
@@ -1080,6 +1094,14 @@ const fr: Messages = {
   providerWorkspaceClaim: "Demande de réclamation",
   providerWorkspaceClaimHint:
     "Cette demande ne donne pas accès à la gestion avant approbation.",
+  providerWorkspaceAll: "Tous les fournisseurs",
+  providerWorkspaceChoose: "Choisir un espace fournisseur",
+  providerWorkspaceSwitch: "Ouvrir l’espace",
+  providerWorkspaceAccountDescription:
+    "Commencez dans votre compte ou choisissez un fournisseur géré pour continuer.",
+  providerWorkspaceSetupTitle: "Que voulez-vous faire ensuite ?",
+  providerWorkspaceSetupDescription:
+    "Créez un fournisseur, poursuivez une réclamation ou mettez à jour vos informations.",
   providerPortalSlug: "Identifiant public",
   providerPortalSlugManaged:
     "L’URL publique est gérée par le système après la création.",
@@ -1495,6 +1517,14 @@ const zh: Messages = {
   providerWorkspaceClaims: "认领申请",
   providerWorkspaceClaim: "认领申请",
   providerWorkspaceClaimHint: "申请获批准前不会授予服务机构管理权限。",
+  providerWorkspaceAll: "所有服务机构",
+  providerWorkspaceChoose: "选择服务机构工作区",
+  providerWorkspaceSwitch: "打开工作区",
+  providerWorkspaceAccountDescription:
+    "先查看账户工作区，或选择您管理的服务机构继续操作。",
+  providerWorkspaceSetupTitle: "下一步要做什么？",
+  providerWorkspaceSetupDescription:
+    "创建新的服务机构、继续认领申请，或更新账户资料。",
   providerPortalSlug: "公开网址标识",
   providerPortalSlugManaged: "创建后公开网址由系统管理。",
   providerPortalName: "服务机构名称",

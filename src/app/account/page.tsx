@@ -27,6 +27,12 @@ export default async function AccountPage() {
       <Link className="underline" href="/account/profile">
         {messages.editProfile}
       </Link>
+      <Link className="underline" href="/provider?provider=all">
+        {messages.providerPortalMyProviders}
+      </Link>
+      <Link className="underline" href="/account/provider-claims">
+        {messages.providerWorkspaceClaims}
+      </Link>
       <form action={signOutCurrentSession}>
         <Button type="submit">{messages.signOut}</Button>
       </form>
