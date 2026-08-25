@@ -22,7 +22,9 @@ test("Provider can create an inactive draft from the localized portal", async ({
   await expect(
     page.getByRole("heading", { name: "E2E Provider Draft" }),
   ).toBeVisible();
-  await expect(page.getByText("Inactive", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /E2E Provider Draft.*Inactive/ }),
+  ).toBeVisible();
 });
 
 test("Provider can update public profile fields and review the safe draft projection", async ({

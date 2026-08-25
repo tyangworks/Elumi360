@@ -1,6 +1,9 @@
 import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
+import { getPublicProviderById } from "./server";
+import { getCurrentProviderClaims } from "./claim/server";
+import type { ProviderClaimRequest } from "./claim/types";
 import {
   isValidProviderPortalPayload,
   type ManagedProvider,
@@ -11,6 +14,16 @@ export type PortalResult = {
   providers: readonly ManagedProvider[];
   error: boolean;
 };
+export type ProviderWorkspaceClaim = Readonly<{
+  claim: ProviderClaimRequest;
+  provider: Awaited<ReturnType<typeof getPublicProviderById>>;
+}>;
+
+export type ProviderWorkspaceResult = Readonly<{
+  providers: readonly ManagedProvider[];
+  claims: readonly ProviderWorkspaceClaim[];
+  error: boolean;
+}>;
 export type ProviderTaxonomyOptions = Readonly<{
   providerTypes: readonly { id: string; name_en: string; name_zh: string }[];
   categories: readonly { id: string; name_en: string; name_zh: string }[];
@@ -28,6 +41,26 @@ export async function getManageableProviders(): Promise<PortalResult> {
   } catch {
     return { providers: [], error: true };
   }
+}
+
+export async function getProviderWorkspace(): Promise<ProviderWorkspaceResult> {
+  if (!(await getVerifiedAuthClaims()))
+    return { providers: [], claims: [], error: false };
+
+  const [managed, currentClaims] = await Promise.all([
+    getManageableProviders(),
+    getCurrentProviderClaims(),
+  ]);
+  if (managed.error || currentClaims.error)
+    return { providers: [], claims: [], error: true };
+
+  const claims = await Promise.all(
+    currentClaims.claims.map(async (claim) => ({
+      claim,
+      provider: await getPublicProviderById(claim.provider_id),
+    })),
+  );
+  return { providers: managed.providers, claims, error: false };
 }
 
 export async function createProviderForOwner(payload: ProviderPortalPayload) {

@@ -7,7 +7,7 @@ import { getSafeInternalRedirectPath } from "@/modules/auth/redirects";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import { getProviderLocations } from "@/modules/locations/server";
 import { getProviderPrograms } from "@/modules/programs/server";
-import { getManageableProviders } from "@/modules/providers/portal-server";
+import { getProviderWorkspace } from "@/modules/providers/portal-server";
 import { getProviderSessions } from "@/modules/sessions/server";
 
 export default async function ProviderPortalPage({
@@ -22,7 +22,7 @@ export default async function ProviderPortalPage({
     );
 
   const { locale, messages } = await getRequestMessages();
-  const result = await getManageableProviders();
+  const result = await getProviderWorkspace();
   if (result.error) {
     return (
       <ProviderShell
@@ -42,7 +42,7 @@ export default async function ProviderPortalPage({
     );
   }
 
-  if (result.providers.length === 0) {
+  if (result.providers.length === 0 && result.claims.length === 0) {
     return (
       <div className="min-h-screen">
         <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col justify-center gap-6 px-4 py-10 sm:px-6">
@@ -73,6 +73,98 @@ export default async function ProviderPortalPage({
     );
   }
 
+  const managedSection = (
+    <section className="space-y-3" aria-labelledby="managed-providers-title">
+      <h2 id="managed-providers-title" className="text-xl font-semibold">
+        {messages.providerPortalMyProviders}
+      </h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {result.providers.map((provider) => (
+          <Link
+            className="border-accent bg-surface rounded-xl border-2 p-4 shadow-sm"
+            href={`/provider/${provider.id}`}
+            key={provider.id}
+          >
+            <span className="text-accent text-xs font-bold tracking-wide uppercase">
+              {messages.providerWorkspaceManaged}
+            </span>
+            <strong className="mt-2 block text-lg">{provider.name}</strong>
+            <span className="text-muted mt-1 block text-sm">
+              {provider.status === "active"
+                ? messages.adminStatusActive
+                : messages.adminStatusInactive}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+
+  const claimsSection = result.claims.length ? (
+    <section className="space-y-3" aria-labelledby="workspace-claims-title">
+      <h2 id="workspace-claims-title" className="text-xl font-semibold">
+        {messages.providerWorkspaceClaims}
+      </h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {result.claims.map(({ claim, provider }) => (
+          <article
+            className="border-border bg-surface rounded-xl border p-4"
+            key={claim.id}
+          >
+            <span className="text-muted text-xs font-bold tracking-wide uppercase">
+              {messages.providerWorkspaceClaim}
+            </span>
+            <strong className="mt-2 block text-lg">
+              {provider.status === "found" && provider.provider
+                ? provider.provider.name
+                : messages.providerClaimUnavailable}
+            </strong>
+            <span className="bg-surface-muted text-muted mt-2 inline-flex rounded-full px-3 py-1 text-sm">
+              {claim.status === "approved"
+                ? messages.providerClaimApproved
+                : claim.status === "rejected"
+                  ? messages.providerClaimRejected
+                  : claim.status === "withdrawn"
+                    ? messages.providerClaimWithdrawn
+                    : messages.providerClaimPending}
+            </span>
+            <p className="text-muted mt-3 text-sm">
+              {messages.providerWorkspaceClaimHint}
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+  ) : null;
+
+  if (result.providers.length === 0) {
+    return (
+      <div className="min-h-screen">
+        <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-10 sm:px-6">
+          <header className="space-y-2">
+            <h1 className="text-4xl font-bold">{messages.providerPortal}</h1>
+            <p className="text-muted">{messages.providerPortalDescription}</p>
+          </header>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              className="bg-accent rounded-md px-4 py-3 font-semibold text-white"
+              href="/provider/create"
+            >
+              {messages.providerPortalCreate}
+            </Link>
+            <Link
+              className="border-border rounded-md border px-4 py-3 font-semibold underline"
+              href="/providers"
+            >
+              {messages.providerPortalClaimExisting}
+            </Link>
+          </div>
+          {claimsSection}
+        </main>
+      </div>
+    );
+  }
+
   const requestedProvider = (await searchParams)?.provider;
   const selected =
     result.providers.find((provider) => provider.id === requestedProvider) ??
@@ -95,6 +187,8 @@ export default async function ProviderPortalPage({
           </h1>
           <p className="text-muted">{messages.providerPortalDescription}</p>
         </header>
+        {managedSection}
+        {claimsSection}
         {result.providers.length > 1 ? (
           <form
             className="border-border bg-surface rounded-xl border p-4"
