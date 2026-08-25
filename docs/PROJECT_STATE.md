@@ -39,6 +39,7 @@ Repository root: `C:\Elumi360`
 - TASK-042 Provider Profile & Location Management — `d034dc2`, `task-042-complete`
 - TASK-043 Program & Session Management — `4ef56d3`, `task-043-complete`
 - TASK-044 Occurrence, Capacity & Publishing Operations — `25ec6fa`, `task-044-complete`
+- TASK-045 Provider Account Workspace & Multi-Provider Portfolio — `a1e9f47`, `task-045-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -229,9 +230,9 @@ Developer-ready state. TASK-032 remains blocked.
   cycles available per task. TASK-036 is the completed Admin Console Shell &
   Operations UX task.
 - TASK-036 through TASK-039 are complete history. The current authorized
-  ordered wave is TASK-040 through TASK-044. TASK-040 is initialized in
-  Developer-ready PLAN state from the final TASK-039 closure HEAD. The
-  controller stops before TASK-045. TASK-045 and later remain unauthorized.
+  ordered wave is TASK-045 through TASK-048. TASK-045 through TASK-048 are
+  the Provider account and Claim wave. The controller stops before TASK-049;
+  TASK-049 and later remain unauthorized.
 
 ## Technical baseline
 
@@ -489,8 +490,17 @@ Operator capacity is editable while held/reserved/confirmed counters remain
 system-owned; enrollment, booking, attendance, payment, and later-domain
 functionality remain out of scope.
 
-TASK-045 through TASK-048 are now the authorized ordered Provider account and
-Claim wave. TASK-044 closed at implementation commit `25ec6fa` with tag
-`task-044-complete`; the final post-closure HEAD was `f8392ea`. TASK-045 is
-initialized from that closure truth in Developer-ready PLAN state. Automation
-must stop before TASK-049; TASK-049 and later remain unauthorized.
+TASK-045 is COMPLETE. Implementation commit: `a1e9f476c47e58132d79bf25eddd94761854d820`; tag:
+`task-045-complete`. Independent Reviewer: APPROVE. Validation:
+REPOSITORY-VERIFIED workspace composition, identity-bound server reads,
+typecheck, and diff check; HOST-VERIFIED authenticated Provider management,
+claim/membership, mobile, Chinese, and anonymous redirect coverage. The
+account-level `/provider` workspace composes existing memberships and
+claimant-scoped requests without a duplicate portfolio model or global role.
+TASK-046 through TASK-048 remain out of scope for this closure.
+
+TASK-045 through TASK-048 are the authorized ordered Provider account and
+Claim wave. TASK-045 closed at implementation commit `a1e9f47` with tag
+`task-045-complete`; TASK-046 is initialized from that closure truth in PLAN /
+Developer-ready state. Automation must stop before TASK-049; TASK-049 and
+later remain unauthorized.
