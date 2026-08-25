@@ -40,6 +40,7 @@ Repository root: `C:\Elumi360`
 - TASK-043 Program & Session Management — `4ef56d3`, `task-043-complete`
 - TASK-044 Occurrence, Capacity & Publishing Operations — `25ec6fa`, `task-044-complete`
 - TASK-045 Provider Account Workspace & Multi-Provider Portfolio — `a1e9f47`, `task-045-complete`
+- TASK-046 Provider Create & Claim Submission — `1d49a3f`, `task-046-complete`
 
 Canonical future-task roadmap: [`specs/MASTER_TASK_INDEX.md`](../specs/MASTER_TASK_INDEX.md)
 
@@ -442,8 +443,8 @@ Completeness & Canonical Intake Contract → TASK-038 Provider Import Workbench
 → TASK-040 Provider Portal Shell & Account Entry → TASK-041 Provider Onboarding,
 Create & Claim Activation → TASK-042 Provider Profile & Location Management →
 TASK-043 Program & Session Management → TASK-044 Occurrence, Capacity &
-Publishing Operations, and stops before TASK-045. TASK-045 and later remain
-unauthorized.
+Publishing Operations. The current authorized wave is TASK-045 through
+TASK-048 and stops before TASK-049. TASK-049 and later remain unauthorized.
 
 TASK-040 is COMPLETE. Implementation commit: `3d687c9`; tag:
 `task-040-complete`. Independent Reviewer: APPROVE. Validation:
@@ -499,8 +500,19 @@ account-level `/provider` workspace composes existing memberships and
 claimant-scoped requests without a duplicate portfolio model or global role.
 TASK-046 through TASK-048 remain out of scope for this closure.
 
+TASK-046 is COMPLETE. Implementation commit: `1d49a3ff39c8c40faa41e949497089e0eb873882`; tag:
+`task-046-complete`. Independent Reviewer: APPROVE after remediation review
+of the initial missing Inventory Gate document. Validation:
+REPOSITORY-VERIFIED canonical Provider creation payload/type coverage, DB
+projection, diff check, and candidate-bound inventory; HOST-VERIFIED
+authenticated Provider creation with optional initial Location, claim and
+membership RLS, mobile Chinese UI, anonymous workspace redirect, and public
+regression coverage. Technical identity, slug, timestamps, actor identity,
+creator membership, and initial Location persistence remain server-owned.
+TASK-047 is the next task in PLAN / Developer-ready state.
+
 TASK-045 through TASK-048 are the authorized ordered Provider account and
-Claim wave. TASK-045 closed at implementation commit `a1e9f47` with tag
-`task-045-complete`; TASK-046 is initialized from that closure truth in PLAN /
+Claim wave. TASK-046 closed at implementation commit `1d49a3f` with tag
+`task-046-complete`; TASK-047 is initialized from that closure truth in PLAN /
 Developer-ready state. Automation must stop before TASK-049; TASK-049 and
 later remain unauthorized.
