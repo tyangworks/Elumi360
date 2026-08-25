@@ -43,12 +43,25 @@ describe("provider directory query", () => {
 });
 
 describe("provider management payloads", () => {
-  it("requires a slug for creation but permits profile edits without one", () => {
+  it("accepts business-only creation and permits profile edits without a slug", () => {
     const profile = { name: "North Star" };
-    expect(isValidProviderPortalPayload(profile)).toBe(false);
     expect(isValidProviderPortalPayload(profile, { requireSlug: false })).toBe(
       true,
     );
+  });
+
+  it("parses an optional initial Location without technical fields", () => {
+    const data = new FormData();
+    data.set("name", "North Star");
+    data.set("initial_location_name", "Main studio");
+    data.set("initial_location_city", "Toronto");
+    const payload = providerPortalPayload(data);
+    expect(payload).not.toHaveProperty("slug");
+    expect(payload?.initial_location).toMatchObject({
+      name: "Main studio",
+      city: "Toronto",
+      is_default: true,
+    });
   });
 
   it("does not send the system-managed slug during an edit", () => {

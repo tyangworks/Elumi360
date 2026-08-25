@@ -35,7 +35,6 @@ await signUp(owner, "owner");
 await signUp(other, "other");
 const created = await owner.rpc("provider_create_for_owner", {
   p_payload: {
-    slug: `portal-${suffix}`,
     name: "Portal Provider",
     description: "Private draft",
     public_address: "Legacy address",
@@ -91,7 +90,9 @@ const afterUpdate = await owner.rpc("provider_get_manageable", {
   p_provider_id: id,
 });
 assert(
-  !afterUpdate.error && afterUpdate.data?.slug === `portal-${suffix}`,
+  !afterUpdate.error &&
+    typeof afterUpdate.data?.slug === "string" &&
+    afterUpdate.data.slug !== `attacker-${suffix}`,
   "Provider member could change the system-managed slug.",
 );
 assert(

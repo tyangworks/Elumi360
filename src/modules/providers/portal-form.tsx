@@ -45,20 +45,19 @@ export function ProviderPortalForm({
         });
       }}
     >
-      <label className="grid gap-1 text-sm">
-        {messages.providerPortalSlug}
-        <input
-          required={!provider}
-          {...(provider ? { readOnly: true } : { name: "slug" })}
-          defaultValue={value("slug")}
-          className="border-border bg-surface-muted min-h-10 rounded-md border px-3"
-        />
-        {provider ? (
+      {provider ? (
+        <label className="grid gap-1 text-sm">
+          {messages.providerPortalSlug}
+          <input
+            readOnly
+            defaultValue={value("slug")}
+            className="border-border bg-surface-muted min-h-10 rounded-md border px-3"
+          />
           <span className="text-muted text-xs">
             {messages.providerPortalSlugManaged}
           </span>
-        ) : null}
-      </label>
+        </label>
+      ) : null}
       <label className="grid gap-1 text-sm">
         {messages.providerPortalName}
         <input
@@ -212,6 +211,55 @@ export function ProviderPortalForm({
           className="border-border min-h-10 rounded-md border px-3"
         />
       </label>
+      {!provider ? (
+        <fieldset className="border-border grid gap-4 rounded-xl border p-4 sm:col-span-2 sm:grid-cols-2">
+          <legend className="px-1 text-sm font-semibold">
+            {messages.providerInitialLocation}
+          </legend>
+          <label className="grid gap-1 text-sm sm:col-span-2">
+            {messages.providerLocationName}
+            <input
+              name="initial_location_name"
+              className="border-border min-h-10 rounded-md border px-3"
+            />
+          </label>
+          <label className="grid gap-1 text-sm sm:col-span-2">
+            {messages.providerLocationAddressLine1}
+            <input
+              name="initial_location_address_line1"
+              className="border-border min-h-10 rounded-md border px-3"
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {messages.providerLocationCity}
+            <input
+              name="initial_location_city"
+              className="border-border min-h-10 rounded-md border px-3"
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {messages.providerLocationRegion}
+            <input
+              name="initial_location_region"
+              className="border-border min-h-10 rounded-md border px-3"
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {messages.providerLocationPostalCode}
+            <input
+              name="initial_location_postal_code"
+              className="border-border min-h-10 rounded-md border px-3"
+            />
+          </label>
+          <label className="grid gap-1 text-sm">
+            {messages.providerLocationCountry}
+            <input
+              name="initial_location_country"
+              className="border-border min-h-10 rounded-md border px-3"
+            />
+          </label>
+        </fieldset>
+      ) : null}
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <button
           className="bg-accent min-h-10 rounded-md px-4 font-semibold text-white"

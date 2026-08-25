@@ -19,7 +19,6 @@ test("Provider management rejects malformed profile input and remains usable on 
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/provider$/);
   await page.getByRole("link", { name: "Create a Provider" }).click();
-  await page.getByLabel("Public slug").fill(`management-${Date.now()}`);
   await page.getByLabel("Provider name").fill("Management Provider");
   await page
     .locator("form")

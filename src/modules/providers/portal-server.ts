@@ -65,7 +65,7 @@ export async function getProviderWorkspace(): Promise<ProviderWorkspaceResult> {
 
 export async function createProviderForOwner(payload: ProviderPortalPayload) {
   try {
-    if (!isValidProviderPortalPayload(payload))
+    if (!isValidProviderPortalPayload(payload, { requireSlug: false }))
       return { status: "invalid" as const };
     if (!(await getVerifiedAuthClaims()))
       return { status: "unauthenticated" as const };

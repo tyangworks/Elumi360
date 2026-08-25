@@ -3,6 +3,31 @@ import type { Database, Json } from "@/types/database.types";
 export type ManagedProvider = Database["public"]["Tables"]["providers"]["Row"];
 export type ProviderPortalPayload = Record<string, Json | undefined>;
 
+function isValidInitialLocation(value: unknown) {
+  if (value === undefined || value === null) return true;
+  if (typeof value !== "object" || Array.isArray(value)) return false;
+  const location = value as Record<string, unknown>;
+  if (
+    typeof location.name !== "string" ||
+    location.name.trim().length < 1 ||
+    location.name.trim().length > 200
+  )
+    return false;
+  for (const key of [
+    "address_line1",
+    "address_line2",
+    "city",
+    "region",
+    "postal_code",
+    "country",
+  ]) {
+    const field = location[key];
+    if (field !== null && field !== undefined && typeof field !== "string")
+      return false;
+  }
+  return true;
+}
+
 export function isValidProviderPortalPayload(
   payload: ProviderPortalPayload,
   options: { requireSlug?: boolean } = {},
@@ -21,6 +46,7 @@ export function isValidProviderPortalPayload(
   const name = payload.name;
   if (typeof name !== "string" || name.length < 1 || name.length > 200)
     return false;
+  if (!isValidInitialLocation(payload.initial_location)) return false;
   const min =
     payload.audience_age_min == null || payload.audience_age_min === ""
       ? null
@@ -122,7 +148,24 @@ export function providerPortalPayload(
     audience_age_max: text("audience_age_max"),
     social_links: socialLinks,
   };
-  if (includeSlug) payload.slug = text("slug");
+  if (includeSlug) {
+    const slug = text("slug");
+    if (slug) payload.slug = slug;
+  }
+  const initialLocationName = text("initial_location_name");
+  if (!includeSlug && initialLocationName) return null;
+  if (includeSlug && initialLocationName) {
+    payload.initial_location = {
+      name: initialLocationName,
+      address_line1: text("initial_location_address_line1"),
+      city: text("initial_location_city"),
+      region: text("initial_location_region"),
+      postal_code: text("initial_location_postal_code"),
+      country: text("initial_location_country"),
+      is_default: true,
+      sort_order: 0,
+    };
+  }
   if (!activities) delete payload.activity_types;
   return payload;
 }

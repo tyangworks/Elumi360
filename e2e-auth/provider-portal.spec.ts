@@ -15,8 +15,8 @@ test("Provider can create an inactive draft from the localized portal", async ({
     page.getByRole("link", { name: "Find an existing Provider to claim" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Create a Provider" }).click();
-  await page.getByLabel("Public slug").fill(`e2e-provider-${Date.now()}`);
   await page.getByLabel("Provider name").fill("E2E Provider Draft");
+  await page.getByLabel("Location name").fill("Draft studio");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
   await expect(page).toHaveURL(/\/provider$/);
   await expect(
@@ -25,6 +25,11 @@ test("Provider can create an inactive draft from the localized portal", async ({
   await expect(
     page.getByRole("link", { name: /E2E Provider Draft.*Inactive/ }),
   ).toBeVisible();
+  await page.getByRole("link", { name: "Edit Provider profile" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Manage locations" }),
+  ).toBeVisible();
+  await expect(page.getByText("Draft studio")).toBeVisible();
 });
 
 test("Provider can update public profile fields and review the safe draft projection", async ({
@@ -38,7 +43,6 @@ test("Provider can update public profile fields and review the safe draft projec
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByRole("link", { name: "Create a Provider" }).click();
-  await page.getByLabel("Public slug").fill(`profile-e2e-${Date.now()}`);
   await page.getByLabel("Provider name").fill("Profile E2E Provider");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
   await page.getByRole("link", { name: "Edit Provider profile" }).click();
@@ -53,13 +57,14 @@ test("Provider can update public profile fields and review the safe draft projec
     .locator("#profile")
     .getByRole("button", { name: "Save Provider profile" })
     .click();
-  await expect(page).toHaveURL(/\/provider$/);
-  await page.getByRole("link", { name: "Edit Provider profile" }).click();
+  await expect(page).toHaveURL(/\/provider\/[^/]+#profile$/);
   await page
     .getByRole("navigation", { name: "Provider management navigation" })
     .getByRole("link", { name: "View Public Page" })
     .click();
-  await expect(page.getByText("Public profile description")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Profile E2E Provider" }),
+  ).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Provider management navigation" }),
   ).toHaveCount(0);
@@ -77,7 +82,6 @@ test("Provider can complete the Location workflow without knowing database IDs",
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByRole("link", { name: "Create a Provider" }).click();
-  await page.getByLabel("Public slug").fill(`location-e2e-${Date.now()}`);
   await page.getByLabel("Provider name").fill("Location E2E Provider");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
   await page.getByRole("link", { name: "Edit Provider profile" }).click();
@@ -102,7 +106,6 @@ test("Provider can create and publish a Program without database IDs", async ({
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByRole("link", { name: "Create a Provider" }).click();
-  await page.getByLabel("Public slug").fill(`program-e2e-${Date.now()}`);
   await page.getByLabel("Provider name").fill("Program E2E Provider");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
   await page.getByRole("link", { name: "Edit Provider profile" }).click();
@@ -134,7 +137,6 @@ test("Provider can create a bounded Session under a Program without database IDs
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await page.getByRole("link", { name: "Create a Provider" }).click();
-  await page.getByLabel("Public slug").fill(`session-e2e-${Date.now()}`);
   await page.getByLabel("Provider name").fill("Session E2E Provider");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
   await page.getByRole("link", { name: "Edit Provider profile" }).click();
