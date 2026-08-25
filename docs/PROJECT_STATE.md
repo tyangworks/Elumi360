@@ -519,7 +519,18 @@ expired-reservation cleanup through the authenticated Storage API, and safe
 retry/concurrency accounting without weakening private evidence boundaries.
 TASK-048 is now initialized from the final TASK-047 closure state.
 
+TASK-048 is COMPLETE. Implementation commit: `db4040c3328a7a42621ef9ef0f67c2a9d81eadc1`; tag:
+`task-048-complete`. Independent Reviewer: APPROVE in normal review cycle
+1/4. Validation: REPOSITORY-VERIFIED context-switcher tests, typecheck,
+build, diff check, and complete automation suite; HOST-VERIFIED authenticated
+multi-Provider workspace switching, All Providers workspace, direct
+unauthorized context handling, mobile navigation, Chinese UI, public preview,
+and existing Provider domain flows. Managed Provider selection remains based
+on the database-owned canonical management relationship; claims remain
+portfolio items and do not grant Provider access.
+
 TASK-045 through TASK-048 are the authorized ordered Provider account and
 Claim wave. TASK-047 closed at implementation commit `e4ef936` with tag
-`task-047-complete`; TASK-048 is the current PLAN / Developer-ready task.
-Automation must stop before TASK-049; TASK-049 and later remain unauthorized.
+`task-047-complete`; TASK-048 closed at implementation commit `db4040c` with
+tag `task-048-complete`. Automation is stopped before TASK-049; TASK-049 and
+later remain unauthorized.
