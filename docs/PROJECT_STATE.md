@@ -509,10 +509,17 @@ authenticated Provider creation with optional initial Location, claim and
 membership RLS, mobile Chinese UI, anonymous workspace redirect, and public
 regression coverage. Technical identity, slug, timestamps, actor identity,
 creator membership, and initial Location persistence remain server-owned.
-TASK-047 is the next task in PLAN / Developer-ready state.
+TASK-047 is COMPLETE. Implementation commit: `e4ef93692a139ba512e728fa2f56a556bc90154d`; tag:
+`task-047-complete`. Independent Reviewer: APPROVE after the explicitly
+authorized final task-scoped recovery review. Validation: REPOSITORY-VERIFIED
+format, lint, typecheck, 237 unit tests, build, migration reset/lint/generated
+types; HOST-VERIFIED claim/admin RLS and private evidence storage integration.
+The final recovery adds bounded evidence reservation leases, claimant-scoped
+expired-reservation cleanup through the authenticated Storage API, and safe
+retry/concurrency accounting without weakening private evidence boundaries.
+TASK-048 is now initialized from the final TASK-047 closure state.
 
 TASK-045 through TASK-048 are the authorized ordered Provider account and
-Claim wave. TASK-046 closed at implementation commit `1d49a3f` with tag
-`task-046-complete`; TASK-047 is initialized from that closure truth in PLAN /
-Developer-ready state. Automation must stop before TASK-049; TASK-049 and
-later remain unauthorized.
+Claim wave. TASK-047 closed at implementation commit `e4ef936` with tag
+`task-047-complete`; TASK-048 is the current PLAN / Developer-ready task.
+Automation must stop before TASK-049; TASK-049 and later remain unauthorized.
