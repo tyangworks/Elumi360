@@ -487,5 +487,10 @@ HOST-VERIFIED occurrence and inventory authorization, capacity invariants,
 optimistic concurrency, public projection, RLS, mobile, and EN/ZH coverage.
 Operator capacity is editable while held/reserved/confirmed counters remain
 system-owned; enrollment, booking, attendance, payment, and later-domain
-functionality remain out of scope. Automation is STOPPED before TASK-045;
-TASK-045 remains not started and unauthorized.
+functionality remain out of scope.
+
+TASK-045 through TASK-048 are now the authorized ordered Provider account and
+Claim wave. TASK-044 closed at implementation commit `25ec6fa` with tag
+`task-044-complete`; the final post-closure HEAD was `f8392ea`. TASK-045 is
+initialized from that closure truth in Developer-ready PLAN state. Automation
+must stop before TASK-049; TASK-049 and later remain unauthorized.

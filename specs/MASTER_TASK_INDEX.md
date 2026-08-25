@@ -332,7 +332,10 @@ Completeness & Canonical Intake Contract → TASK-038 Provider Import Workbench
 → TASK-040 Provider Portal Shell & Account Entry → TASK-041 Provider Onboarding,
 Create & Claim Activation → TASK-042 Provider Profile & Location Management →
 TASK-043 Program & Session Management → TASK-044 Occurrence, Capacity &
-Publishing Operations → STOP before TASK-045`.
+Publishing Operations → TASK-045 Provider Account Workspace & Multi-Provider
+Portfolio → TASK-046 Provider Create & Claim Submission → TASK-047 Provider
+Claim Verification & Review Workflow → TASK-048 Provider Context Switching &
+Portal UX Completion → STOP before TASK-049`.
 
 Session is a schedulable offering/cohort of a Program, Occurrence is a dated
 event belonging to a Session, and Inventory is the concurrency-safe capacity
@@ -342,16 +345,18 @@ scope is authorized. Persistent workers remain A = Developer + Fixer and B =
 Independent Reviewer + Closer; STOPPED does not delete or disable workers, and
 only the user may do so.
 
-## TASK-036–044 authorized operations wave
+## TASK-036–048 authorized operations wave
 
-TASK-036 through TASK-044 are canonical specifications in `specs/phase-00/`.
+TASK-036 through TASK-048 are canonical specifications in `specs/phase-00/`.
 TASK-036 through TASK-039 are closed history. TASK-040 through TASK-044 are
 authorized one at a time through the current deterministic controller, with a
 fresh baseline after each closure. TASK-040 owns the Provider shell; TASK-041
 owns create/claim activation; TASK-042 owns Provider profile and Location
 management; TASK-043 owns Program and Session management; TASK-044 owns
-Occurrence, Capacity, and existing publishing operations. TASK-045 and later
-remain unauthorized.
+Occurrence, Capacity, and existing publishing operations. TASK-045 owns the
+account-level Provider workspace, TASK-046 owns create/claim submission,
+TASK-047 owns Claim verification, and TASK-048 owns Provider context switching
+and portal UX completion. TASK-049 and later remain unauthorized.
 
 ## Pilot operating rules
 
