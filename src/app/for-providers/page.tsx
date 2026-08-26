@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { AppShell } from "@/components/shared/app-shell";
 import { getRequestMessages } from "@/lib/i18n/server";
+import { getVerifiedAuthClaims } from "@/modules/auth/server";
 
 export default async function ForProvidersPage() {
   const { locale, messages } = await getRequestMessages();
+  const authenticated = Boolean(await getVerifiedAuthClaims());
   return (
     <AppShell locale={locale} messages={messages}>
       <section
@@ -20,18 +22,29 @@ export default async function ForProvidersPage() {
           {messages.providerPortalDescription}
         </p>
         <div className="flex flex-wrap gap-3">
-          <Link
-            className="bg-accent rounded-md px-4 py-3 font-semibold text-white"
-            href="/provider/sign-up"
-          >
-            {messages.providerPortalStartFree}
-          </Link>
-          <Link
-            className="border-border rounded-md border px-4 py-3 font-semibold"
-            href="/provider/sign-in"
-          >
-            {messages.signIn}
-          </Link>
+          {authenticated ? (
+            <Link
+              className="bg-accent rounded-md px-4 py-3 font-semibold text-white"
+              href="/provider"
+            >
+              {messages.providerPortalEnter}
+            </Link>
+          ) : (
+            <>
+              <Link
+                className="bg-accent rounded-md px-4 py-3 font-semibold text-white"
+                href="/provider/sign-up"
+              >
+                {messages.providerPortalStartFree}
+              </Link>
+              <Link
+                className="border-border rounded-md border px-4 py-3 font-semibold"
+                href="/provider/sign-in"
+              >
+                {messages.signIn}
+              </Link>
+            </>
+          )}
         </div>
       </section>
     </AppShell>

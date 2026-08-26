@@ -1,5 +1,5 @@
 import { redirect, notFound } from "next/navigation";
-import { AppShell } from "@/components/shared/app-shell";
+import { ProviderShell } from "@/components/shared/provider-shell";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -21,7 +21,7 @@ export default async function ProviderDraftPreview({
   if (error || !data) notFound();
   const { locale, messages } = await getRequestMessages();
   return (
-    <AppShell authenticated locale={locale} messages={messages}>
+    <ProviderShell locale={locale} messages={messages} provider={data}>
       <article className="mx-auto w-full max-w-3xl space-y-6">
         <p className="text-accent text-xs font-bold uppercase">
           {messages.providerPortalPreview}
@@ -44,6 +44,6 @@ export default async function ProviderDraftPreview({
           </a>
         ) : null}
       </article>
-    </AppShell>
+    </ProviderShell>
   );
 }

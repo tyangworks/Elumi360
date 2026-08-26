@@ -115,7 +115,7 @@ test("Provider can update public profile fields and review the safe draft projec
   ).toBeVisible();
   await expect(
     page.getByRole("navigation", { name: "Provider management navigation" }),
-  ).toHaveCount(0);
+  ).toHaveCount(1);
   await expect(page.getByText("Provider managers")).toHaveCount(0);
 });
 

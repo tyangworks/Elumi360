@@ -17,7 +17,7 @@ export function ProviderShell({
   children: ReactNode;
   locale: Locale;
   messages: Messages;
-  provider: { id: string; name: string; slug: string; status: string };
+  provider?: { id: string; name: string; slug: string; status: string };
   providers?: readonly { id: string; name: string }[];
 }) {
   return (
@@ -39,13 +39,15 @@ export function ProviderShell({
         </div>
       </header>
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:gap-8 lg:py-8">
-        <ProviderNavigation messages={messages} provider={provider} />
+        {provider ? (
+          <ProviderNavigation messages={messages} provider={provider} />
+        ) : null}
         <main className="min-w-0 flex-1 space-y-6">
           {providers ? (
             <ProviderContextSwitcher
               messages={messages}
               providers={providers}
-              selectedProviderId={provider.id}
+              selectedProviderId={provider?.id}
             />
           ) : null}
           {children}

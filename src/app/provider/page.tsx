@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { ProviderShell } from "@/components/shared/provider-shell";
-import { ProviderContextSwitcher } from "@/components/shared/provider-context-switcher";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getSafeInternalRedirectPath } from "@/modules/auth/redirects";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
@@ -26,16 +25,7 @@ export default async function ProviderPortalPage({
   const result = await getProviderWorkspace();
   if (result.error) {
     return (
-      <ProviderShell
-        locale={locale}
-        messages={messages}
-        provider={{
-          id: "unavailable",
-          name: messages.providerPortal,
-          slug: "",
-          status: "inactive",
-        }}
-      >
+      <ProviderShell locale={locale} messages={messages}>
         <p className="text-danger" role="alert">
           {messages.providerPortalLoadError}
         </p>
@@ -45,7 +35,7 @@ export default async function ProviderPortalPage({
 
   if (result.providers.length === 0 && result.claims.length === 0) {
     return (
-      <div className="min-h-screen">
+      <ProviderShell locale={locale} messages={messages}>
         <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col justify-center gap-6 px-4 py-10 sm:px-6">
           <h1 className="text-4xl font-bold">{messages.providerPortal}</h1>
           <p className="text-muted">{messages.providerPortalEmpty}</p>
@@ -70,7 +60,7 @@ export default async function ProviderPortalPage({
             </Link>
           </div>
         </main>
-      </div>
+      </ProviderShell>
     );
   }
 
@@ -140,7 +130,7 @@ export default async function ProviderPortalPage({
 
   if (result.providers.length === 0) {
     return (
-      <div className="min-h-screen">
+      <ProviderShell locale={locale} messages={messages}>
         <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-10 sm:px-6">
           <header className="space-y-2">
             <h1 className="text-4xl font-bold">{messages.providerPortal}</h1>
@@ -162,14 +152,18 @@ export default async function ProviderPortalPage({
           </div>
           {claimsSection}
         </main>
-      </div>
+      </ProviderShell>
     );
   }
 
   const requestedProvider = (await searchParams)?.provider?.trim();
   if (requestedProvider === "all") {
     return (
-      <div className="min-h-screen">
+      <ProviderShell
+        locale={locale}
+        messages={messages}
+        providers={result.providers}
+      >
         <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6">
           <header className="space-y-2">
             <p className="text-accent text-xs font-bold tracking-wide uppercase">
@@ -182,10 +176,6 @@ export default async function ProviderPortalPage({
               {messages.providerWorkspaceAccountDescription}
             </p>
           </header>
-          <ProviderContextSwitcher
-            messages={messages}
-            providers={result.providers}
-          />
           {managedSection}
           {claimsSection}
           <section
@@ -223,7 +213,7 @@ export default async function ProviderPortalPage({
             </div>
           </section>
         </main>
-      </div>
+      </ProviderShell>
     );
   }
   const selected = requestedProvider

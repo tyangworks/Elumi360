@@ -7,6 +7,26 @@ test("anonymous Provider entry preserves its safe sign-in destination", async ({
   await expect(page).toHaveURL(/\/provider\/sign-in\?next=.*provider/);
 });
 
+test("Provider marketing entry reflects the authenticated workspace state", async ({
+  page,
+}) => {
+  await page.goto("/for-providers");
+  await expect(page.getByRole("link", { name: "Start free" })).toBeVisible();
+  const email = `elumi-for-providers+${Date.now()}@example.com`;
+  const password = "LocalForProvidersPassphrase 123!";
+  await page.goto("/provider/sign-up");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/provider$/);
+  await page.goto("/for-providers");
+  await expect(
+    page.getByRole("link", { name: "Enter Provider workspace" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start free" })).toHaveCount(0);
+});
+
 test("Provider management rejects malformed profile input and remains usable on mobile Chinese UI", async ({
   page,
 }) => {

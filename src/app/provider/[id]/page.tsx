@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ProviderShell } from "@/components/shared/provider-shell";
 import { getRequestMessages } from "@/lib/i18n/server";
@@ -125,12 +126,10 @@ export default async function ProviderEditPage({
           <p className="text-muted mt-1 text-sm">
             {messages.providerManagersHelp}
           </p>
-          <p className="mt-3 text-sm break-all">
-            <span className="sr-only">{messages.providerClaimLink}: </span>
-            <a
-              className="underline"
-              href={`/claim?provider=${id}`}
-            >{`/claim?provider=${id}`}</a>
+          <p className="mt-3 text-sm">
+            <Link className="underline" href={`/claim?provider=${id}`}>
+              {messages.providerClaimAction}
+            </Link>
           </p>
           {memberships.error ? (
             <p className="text-danger mt-3" role="alert">
@@ -143,8 +142,8 @@ export default async function ProviderEditPage({
                   className="border-border rounded-md border p-3 text-sm"
                   key={membership.profile_id}
                 >
-                  {membership.display_name ?? membership.profile_id} ·{" "}
-                  {membership.role} · {membership.status}
+                  {membership.display_name ?? messages.providerManagers} ·{" "}
+                  {membership.role}
                 </li>
               ))}
             </ul>
