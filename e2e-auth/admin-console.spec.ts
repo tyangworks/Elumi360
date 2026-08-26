@@ -51,6 +51,9 @@ test("local admin can browse, create, edit, and confirm Provider lifecycle", asy
   await page.goto(`/providers/${slug}`);
   await page.getByRole("link", { name: "Claim this provider" }).click();
   await page
+    .getByLabel("Your relationship to this Provider")
+    .selectOption({ label: "Manager" });
+  await page
     .getByLabel("Why are you connected to this Provider?")
     .fill("I represent this Provider and can provide supporting evidence.");
   await page.getByRole("button", { name: "Claim this provider" }).click();

@@ -11,7 +11,20 @@ export async function createManagedProvider(formData: FormData) {
   const payload = providerPortalPayload(formData);
   if (!payload) return { status: "invalid" as const };
   const result = await createProviderForOwner(payload);
-  if (result.status === "success") revalidatePath("/provider");
+  if (result.status === "success") {
+    const values = (key: string) =>
+      formData
+        .getAll(key)
+        .filter((value): value is string => typeof value === "string");
+    const taxonomyResult = await assignProviderTaxonomyForMember(
+      result.id,
+      values("provider_type_ids"),
+      values("activity_category_ids"),
+    );
+    if (taxonomyResult.status !== "success")
+      return { status: "taxonomy_error" as const };
+    revalidatePath("/provider");
+  }
   return result;
 }
 

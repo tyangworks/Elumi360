@@ -60,7 +60,11 @@ export default async function ProviderEditPage({
           <h2 id="provider-profile-title" className="sr-only">
             {messages.providerNavProfile}
           </h2>
-          <ProviderPortalForm provider={data} messages={messages} />
+          <ProviderPortalForm
+            provider={data}
+            messages={messages}
+            taxonomy={taxonomy.options}
+          />
         </section>
         <LocationManager
           providerId={id}

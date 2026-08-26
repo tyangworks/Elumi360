@@ -52,6 +52,9 @@ test("Admin approval creates an additional Provider staff membership", async ({
   await memberPage.goto(`/providers/${slug}`);
   await memberPage.getByRole("link", { name: "Claim this provider" }).click();
   await memberPage
+    .getByLabel("Your relationship to this Provider")
+    .selectOption({ label: "Manager" });
+  await memberPage
     .getByLabel("Why are you connected to this Provider?")
     .fill("I represent this Provider and can provide supporting evidence.");
   await memberPage.locator("#claim-evidence").setInputFiles({

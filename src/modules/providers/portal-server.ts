@@ -29,6 +29,36 @@ export type ProviderTaxonomyOptions = Readonly<{
   categories: readonly { id: string; name_en: string; name_zh: string }[];
 }>;
 
+export async function getProviderTaxonomyCatalog(): Promise<{
+  options: ProviderTaxonomyOptions;
+  error: boolean;
+}> {
+  try {
+    const client = await createSupabaseServerClient();
+    const [types, categories] = await Promise.all([
+      client
+        .from("provider_types")
+        .select("id,name_en,name_zh")
+        .eq("status", "active")
+        .order("name_en"),
+      client
+        .from("activity_categories")
+        .select("id,name_en,name_zh")
+        .eq("status", "active")
+        .order("name_en"),
+    ]);
+    return {
+      options: {
+        providerTypes: types.data ?? [],
+        categories: categories.data ?? [],
+      },
+      error: Boolean(types.error || categories.error),
+    };
+  } catch {
+    return { options: { providerTypes: [], categories: [] }, error: true };
+  }
+}
+
 export async function getManageableProviders(): Promise<PortalResult> {
   if (!(await getVerifiedAuthClaims())) return { providers: [], error: false };
   try {

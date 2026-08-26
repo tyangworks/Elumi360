@@ -13,15 +13,18 @@ import type { Messages } from "@/lib/i18n/messages";
 function resultMessage(status: string, messages: Messages) {
   if (status === "conflict") return messages.providerPortalConflict;
   if (status === "invalid") return messages.providerInvalidProfile;
+  if (status === "taxonomy_error") return messages.providerTaxonomySaveError;
   return messages.providerPortalSaveError;
 }
 
 export function ProviderPortalForm({
   provider,
   messages,
+  taxonomy,
 }: {
   provider?: ManagedProvider;
   messages: Messages;
+  taxonomy?: ProviderTaxonomyOptions;
 }) {
   const router = useRouter();
   const [status, setStatus] = useState<string>("");
@@ -77,11 +80,26 @@ export function ProviderPortalForm({
       </label>
       <label className="grid gap-1 text-sm">
         {messages.providerPortalCategory}
-        <input
-          name="category"
-          defaultValue={value("category")}
-          className="border-border min-h-10 rounded-md border px-3"
-        />
+        {taxonomy?.categories.length ? (
+          <select
+            name="category"
+            defaultValue={value("category")}
+            className="border-border min-h-10 rounded-md border px-3"
+          >
+            <option value="">{messages.providerCategoryPlaceholder}</option>
+            {taxonomy.categories.map((item) => (
+              <option key={item.id} value={item.name_en}>
+                {item.name_en} / {item.name_zh}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            name="category"
+            defaultValue={value("category")}
+            className="border-border min-h-10 rounded-md border px-3"
+          />
+        )}
       </label>
       <label className="grid gap-1 text-sm sm:col-span-2">
         {messages.providerPortalDescription}
@@ -151,15 +169,36 @@ export function ProviderPortalForm({
       </label>
       <label className="grid gap-1 text-sm sm:col-span-2">
         {messages.providerActivitiesLabel}
-        <input
-          name="activity_types"
-          defaultValue={
-            Array.isArray(provider?.activity_types)
-              ? provider.activity_types.join(", ")
-              : ""
-          }
-          className="border-border min-h-10 rounded-md border px-3"
-        />
+        {taxonomy?.categories.length ? (
+          <select
+            multiple
+            name="activity_category_ids"
+            defaultValue={taxonomy.categories
+              .filter((item) =>
+                Array.isArray(provider?.activity_types)
+                  ? provider.activity_types.includes(item.name_en)
+                  : false,
+              )
+              .map((item) => item.id)}
+            className="border-border min-h-24 rounded-md border px-3 py-2"
+          >
+            {taxonomy.categories.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name_en} / {item.name_zh}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <input
+            name="activity_types"
+            defaultValue={
+              Array.isArray(provider?.activity_types)
+                ? provider.activity_types.join(", ")
+                : ""
+            }
+            className="border-border min-h-10 rounded-md border px-3"
+          />
+        )}
       </label>
       <label className="grid gap-1 text-sm">
         {messages.providerMinAge}
@@ -212,53 +251,80 @@ export function ProviderPortalForm({
         />
       </label>
       {!provider ? (
-        <fieldset className="border-border grid gap-4 rounded-xl border p-4 sm:col-span-2 sm:grid-cols-2">
-          <legend className="px-1 text-sm font-semibold">
-            {messages.providerInitialLocation}
-          </legend>
-          <label className="grid gap-1 text-sm sm:col-span-2">
-            {messages.providerLocationName}
-            <input
-              name="initial_location_name"
-              className="border-border min-h-10 rounded-md border px-3"
-            />
-          </label>
-          <label className="grid gap-1 text-sm sm:col-span-2">
-            {messages.providerLocationAddressLine1}
-            <input
-              name="initial_location_address_line1"
-              className="border-border min-h-10 rounded-md border px-3"
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            {messages.providerLocationCity}
-            <input
-              name="initial_location_city"
-              className="border-border min-h-10 rounded-md border px-3"
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            {messages.providerLocationRegion}
-            <input
-              name="initial_location_region"
-              className="border-border min-h-10 rounded-md border px-3"
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            {messages.providerLocationPostalCode}
-            <input
-              name="initial_location_postal_code"
-              className="border-border min-h-10 rounded-md border px-3"
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            {messages.providerLocationCountry}
-            <input
-              name="initial_location_country"
-              className="border-border min-h-10 rounded-md border px-3"
-            />
-          </label>
-        </fieldset>
+        <>
+          {taxonomy ? (
+            <fieldset className="border-border grid gap-4 rounded-xl border p-4 sm:col-span-2 sm:grid-cols-2">
+              <legend className="px-1 text-sm font-semibold">
+                {messages.providerType} &amp;{" "}
+                {messages.providerActivityCategory}
+              </legend>
+              <label className="grid gap-1 text-sm">
+                {messages.providerType}
+                <select
+                  multiple
+                  name="provider_type_ids"
+                  className="border-border min-h-24 rounded-md border px-3 py-2"
+                >
+                  {taxonomy.providerTypes.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name_en} / {item.name_zh}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="text-muted self-end text-sm">
+                {messages.providerClaimRequirements}
+              </p>
+            </fieldset>
+          ) : null}
+          <fieldset className="border-border grid gap-4 rounded-xl border p-4 sm:col-span-2 sm:grid-cols-2">
+            <legend className="px-1 text-sm font-semibold">
+              {messages.providerInitialLocation}
+            </legend>
+            <label className="grid gap-1 text-sm sm:col-span-2">
+              {messages.providerLocationName}
+              <input
+                name="initial_location_name"
+                className="border-border min-h-10 rounded-md border px-3"
+              />
+            </label>
+            <label className="grid gap-1 text-sm sm:col-span-2">
+              {messages.providerLocationAddressLine1}
+              <input
+                name="initial_location_address_line1"
+                className="border-border min-h-10 rounded-md border px-3"
+              />
+            </label>
+            <label className="grid gap-1 text-sm">
+              {messages.providerLocationCity}
+              <input
+                name="initial_location_city"
+                className="border-border min-h-10 rounded-md border px-3"
+              />
+            </label>
+            <label className="grid gap-1 text-sm">
+              {messages.providerLocationRegion}
+              <input
+                name="initial_location_region"
+                className="border-border min-h-10 rounded-md border px-3"
+              />
+            </label>
+            <label className="grid gap-1 text-sm">
+              {messages.providerLocationPostalCode}
+              <input
+                name="initial_location_postal_code"
+                className="border-border min-h-10 rounded-md border px-3"
+              />
+            </label>
+            <label className="grid gap-1 text-sm">
+              {messages.providerLocationCountry}
+              <input
+                name="initial_location_country"
+                className="border-border min-h-10 rounded-md border px-3"
+              />
+            </label>
+          </fieldset>
+        </>
       ) : null}
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <button

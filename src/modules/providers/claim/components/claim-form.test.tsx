@@ -19,6 +19,18 @@ describe("ProviderClaimForm", () => {
         providerId="123e4567-e89b-12d3-a456-426614174000"
       />,
     );
+    fireEvent.change(
+      screen.getByLabelText("Votre relation avec ce fournisseur"),
+      {
+        target: { value: "Gestionnaire" },
+      },
+    );
+    fireEvent.change(
+      screen.getByLabelText("Quel est votre lien avec ce fournisseur ?"),
+      {
+        target: { value: "Je gère ce fournisseur." },
+      },
+    );
     fireEvent.submit(
       screen
         .getByRole("button", { name: "Revendiquer ce fournisseur" })

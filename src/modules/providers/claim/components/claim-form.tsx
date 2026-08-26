@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +25,10 @@ export function ProviderClaimForm({
   const [state, setState] = useState<ProviderClaimActionState>(
     idleProviderClaimState,
   );
+  const [relationship, setRelationship] = useState("");
+  const [evidence, setEvidence] = useState<File | null>(null);
+  const [clientError, setClientError] = useState("");
+  const evidenceInput = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
 
   return (
@@ -32,29 +36,69 @@ export function ProviderClaimForm({
       onSubmit={(event) => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
+        const declaration = String(
+          form.get("relationship_explanation") ?? "",
+        ).trim();
+        if (declaration.length < 10) {
+          setClientError(messages.providerClaimMinimum);
+          return;
+        }
+        setClientError("");
         startTransition(async () =>
           setState(
             await submitProviderClaim(
               providerId,
-              form.get("relationship_declaration"),
-              form.get("evidence") instanceof File &&
-                (form.get("evidence") as File).size > 0
-                ? (form.get("evidence") as File)
-                : null,
+              `${relationship}: ${declaration}`,
+              evidence,
             ),
           ),
         );
       }}
     >
+      <p className="text-muted text-sm">{messages.providerClaimRequirements}</p>
+      <label
+        className="mt-4 block space-y-2 text-sm"
+        htmlFor="claim-relationship"
+      >
+        <span>{messages.providerClaimRelationship}</span>
+        <select
+          className="border-border bg-background min-h-11 w-full rounded-xl border p-3"
+          id="claim-relationship"
+          name="relationship"
+          onChange={(event) => setRelationship(event.target.value)}
+          required
+          value={relationship}
+        >
+          <option value="">{messages.providerClaimRelationship}</option>
+          <option value={messages.providerClaimRelationshipOwner}>
+            {messages.providerClaimRelationshipOwner}
+          </option>
+          <option value={messages.providerClaimRelationshipFounder}>
+            {messages.providerClaimRelationshipFounder}
+          </option>
+          <option value={messages.providerClaimRelationshipManager}>
+            {messages.providerClaimRelationshipManager}
+          </option>
+          <option value={messages.providerClaimRelationshipEmployee}>
+            {messages.providerClaimRelationshipEmployee}
+          </option>
+          <option value={messages.providerClaimRelationshipRepresentative}>
+            {messages.providerClaimRelationshipRepresentative}
+          </option>
+          <option value={messages.providerClaimRelationshipOther}>
+            {messages.providerClaimRelationshipOther}
+          </option>
+        </select>
+      </label>
       <label
         className="block space-y-2 text-sm"
-        htmlFor="relationship-declaration"
+        htmlFor="relationship-explanation"
       >
         <span>{messages.providerClaimDeclaration}</span>
         <textarea
           className="border-border bg-background min-h-28 w-full rounded-xl border p-3"
-          id="relationship-declaration"
-          name="relationship_declaration"
+          id="relationship-explanation"
+          name="relationship_explanation"
           minLength={10}
           maxLength={2000}
           required
@@ -63,13 +107,53 @@ export function ProviderClaimForm({
       <label className="mt-4 block space-y-2 text-sm" htmlFor="claim-evidence">
         <span>{messages.providerClaimEvidence}</span>
         <input
+          ref={evidenceInput}
           accept="application/pdf,image/jpeg,image/png"
-          className="block w-full text-sm"
+          className="block min-h-11 w-full text-sm"
           id="claim-evidence"
           name="evidence"
+          onChange={(event) => {
+            const file = event.target.files?.[0] ?? null;
+            if (
+              file &&
+              (!["application/pdf", "image/jpeg", "image/png"].includes(
+                file.type,
+              ) ||
+                file.size > 5 * 1024 * 1024)
+            ) {
+              setEvidence(null);
+              setClientError(messages.providerClaimEvidenceInvalid);
+              event.currentTarget.value = "";
+              return;
+            }
+            setClientError("");
+            setEvidence(file);
+          }}
           type="file"
         />
       </label>
+      {evidence ? (
+        <div className="border-border flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+          <span>
+            {messages.providerClaimEvidenceSelected}: {evidence.name}
+          </span>
+          <button
+            className="underline"
+            onClick={() => {
+              setEvidence(null);
+              if (evidenceInput.current) evidenceInput.current.value = "";
+            }}
+            type="button"
+          >
+            {messages.providerClaimRemoveEvidence}
+          </button>
+        </div>
+      ) : null}
+      {clientError ? (
+        <p className="text-danger text-sm" role="alert">
+          {clientError}
+        </p>
+      ) : null}
       {state.message ? (
         <p
           className="text-muted mb-3 text-sm"
@@ -81,6 +165,9 @@ export function ProviderClaimForm({
       <Button disabled={pending || state.status === "success"} type="submit">
         {pending ? messages.saving : messages.providerClaimAction}
       </Button>
+      <p className="text-muted mt-3 text-sm">
+        {messages.providerClaimApplicationNotice}
+      </p>
     </form>
   );
 }
