@@ -557,5 +557,5 @@ typecheck, lint, formatting, production build, and diff check; HOST-VERIFIED
 Provider onboarding, canonical taxonomy selectors, claim relationship and
 private evidence UX, mobile, EN/ZH, and Provider/Location/Program/Session
 regression coverage. The current task is TASK-051 in PLAN / Developer-ready
-state with a fresh post-TASK-050 closure baseline. The authorized wave remains
-bounded and stops before TASK-053.
+state; its fresh baseline is prepared by the normal next-task activation path.
+The authorized wave remains bounded and stops before TASK-053.
