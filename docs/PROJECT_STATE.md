@@ -549,3 +549,13 @@ regression coverage. The Provider Portal hardening candidate preserves
 server-authorized manageable-Provider context and hides technical identifiers.
 The current task is TASK-050 in PLAN / Developer-ready state. The authorized
 wave remains bounded and stops before TASK-053.
+TASK-050 is COMPLETE. Implementation commit: `86912ab`; tag:
+`task-050-complete`. Independent Reviewer: APPROVE in normal review cycle
+2/4 after the canonical-spec, taxonomy-error, and taxonomy-assignment findings
+were resolved. Validation: REPOSITORY-VERIFIED 62 test files / 238 tests,
+typecheck, lint, formatting, production build, and diff check; HOST-VERIFIED
+Provider onboarding, canonical taxonomy selectors, claim relationship and
+private evidence UX, mobile, EN/ZH, and Provider/Location/Program/Session
+regression coverage. The current task is TASK-051 in PLAN / Developer-ready
+state with a fresh post-TASK-050 closure baseline. The authorized wave remains
+bounded and stops before TASK-053.
