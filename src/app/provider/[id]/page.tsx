@@ -1,158 +1,88 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
+
 import { ProviderShell } from "@/components/shared/provider-shell";
 import { getRequestMessages } from "@/lib/i18n/server";
-import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import {
-  ProviderPortalForm,
-  ProviderTaxonomyForm,
-} from "@/modules/providers/portal-form";
-import {
-  getProviderMemberships,
-  getProviderTaxonomyOptions,
-} from "@/modules/providers/portal-server";
-import { getProviderLocations } from "@/modules/locations/server";
-import { LocationManager } from "@/modules/locations/components/location-manager";
-import { ProgramManager } from "@/modules/programs/components/program-manager";
-import { getProviderPrograms } from "@/modules/programs/server";
-import { SessionManager } from "@/modules/sessions/components/session-manager";
-import { getProviderSessions } from "@/modules/sessions/server";
-import { OccurrenceManager } from "@/modules/occurrences/components/occurrence-manager";
-import { getProviderOccurrences } from "@/modules/occurrences/server";
-import { InventoryManager } from "@/modules/inventory/components/inventory-manager";
-import { getProviderInventory } from "@/modules/inventory/server";
+  ProviderInventoryModule,
+  ProviderLocationsModule,
+  ProviderOccurrencesModule,
+  ProviderProgramsModule,
+  ProviderProfileModule,
+  ProviderSessionsModule,
+} from "./modules";
+
+function ModuleFallback({ label }: { label: string }) {
+  return (
+    <section
+      className="border-border bg-surface rounded-2xl border p-5"
+      aria-label={label}
+    >
+      <p className="text-muted" role="status">
+        Loading {label.toLowerCase()}…
+      </p>
+    </section>
+  );
+}
 
 export default async function ProviderEditPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  const { id } = await params;
   if (!(await getVerifiedAuthClaims()))
-    redirect(
-      `/provider/sign-in?next=${encodeURIComponent(`/provider/${(await params).id}`)}`,
-    );
-  const id = (await params).id;
+    redirect(`/provider/sign-in?next=${encodeURIComponent(`/provider/${id}`)}`);
   const client = await createSupabaseServerClient();
   const { data, error } = await client.rpc("provider_get_manageable", {
     p_provider_id: id,
   });
-  if (error || !data) notFound();
+  const provider =
+    !error && data && !Array.isArray(data) && typeof data.id === "string"
+      ? data
+      : null;
+  if (!provider) notFound();
   const { locale, messages } = await getRequestMessages();
-  const taxonomy = await getProviderTaxonomyOptions(id);
-  const memberships = await getProviderMemberships(id);
-  const locations = await getProviderLocations(id);
-  const programs = await getProviderPrograms(id);
-  const sessions = await getProviderSessions(id);
-  const occurrenceResults = await Promise.all(
-    sessions.sessions.map((session) => getProviderOccurrences(session.id)),
-  );
-  const occurrences = occurrenceResults.flatMap((result) => result.occurrences);
-  const inventoryResults = await Promise.all(
-    occurrences.map((occurrence) => getProviderInventory(occurrence.id)),
-  );
-  const inventory = inventoryResults.flatMap((result) => result.inventory);
   return (
-    <ProviderShell locale={locale} messages={messages} provider={data}>
+    <ProviderShell locale={locale} messages={messages} provider={provider}>
       <section className="space-y-6">
         <h1 className="text-4xl font-bold">{messages.providerPortalEdit}</h1>
-        <section id="profile" aria-labelledby="provider-profile-title">
-          <h2 id="provider-profile-title" className="sr-only">
-            {messages.providerNavProfile}
-          </h2>
-          <ProviderPortalForm
-            provider={data}
-            messages={messages}
-            taxonomy={taxonomy.options}
-          />
-        </section>
-        <LocationManager
-          providerId={id}
-          locations={locations.locations}
-          error={locations.error}
-          messages={messages}
-        />
-        <ProgramManager
-          providerId={id}
-          programs={programs.programs}
-          locations={locations.locations}
-          categories={taxonomy.options.categories}
-          error={programs.error || taxonomy.error}
-          locale={locale}
-          messages={messages}
-        />
-        <SessionManager
-          providerId={id}
-          programs={programs.programs}
-          locations={locations.locations}
-          sessions={sessions.sessions}
-          error={sessions.error}
-          locale={locale}
-          messages={messages}
-        />
-        <OccurrenceManager
-          providerId={id}
-          sessions={sessions.sessions}
-          occurrences={occurrences}
-          locations={locations.locations}
-          locale={locale}
-          messages={messages}
-          error={
-            sessions.error || occurrenceResults.some((result) => result.error)
-          }
-        />
-        <InventoryManager
-          providerId={id}
-          occurrences={occurrences}
-          inventory={inventory}
-          locale={locale}
-          messages={messages}
-          error={inventoryResults.some((result) => result.error)}
-        />
-        {!taxonomy.error ? (
-          <ProviderTaxonomyForm
+        <Suspense fallback={<ModuleFallback label="Profile" />}>
+          <ProviderProfileModule provider={provider} messages={messages} />
+        </Suspense>
+        <Suspense fallback={<ModuleFallback label="Locations" />}>
+          <ProviderLocationsModule providerId={id} messages={messages} />
+        </Suspense>
+        <Suspense fallback={<ModuleFallback label="Programs" />}>
+          <ProviderProgramsModule
             providerId={id}
-            taxonomy={taxonomy}
+            locale={locale}
             messages={messages}
           />
-        ) : (
-          <p className="text-danger" role="alert">
-            {messages.providerPortalLoadError}
-          </p>
-        )}
-        <section
-          className="border-border bg-surface rounded-2xl border p-5"
-          aria-labelledby="provider-members-title"
-        >
-          <h2 id="provider-members-title" className="text-xl font-semibold">
-            {messages.providerManagers}
-          </h2>
-          <p className="text-muted mt-1 text-sm">
-            {messages.providerManagersHelp}
-          </p>
-          <p className="mt-3 text-sm">
-            <Link className="underline" href={`/claim?provider=${id}`}>
-              {messages.providerClaimAction}
-            </Link>
-          </p>
-          {memberships.error ? (
-            <p className="text-danger mt-3" role="alert">
-              {messages.providerPortalLoadError}
-            </p>
-          ) : (
-            <ul className="mt-4 space-y-2">
-              {memberships.memberships.map((membership) => (
-                <li
-                  className="border-border rounded-md border p-3 text-sm"
-                  key={membership.profile_id}
-                >
-                  {membership.display_name ?? messages.providerManagers} ·{" "}
-                  {membership.role}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+        </Suspense>
+        <Suspense fallback={<ModuleFallback label="Sessions" />}>
+          <ProviderSessionsModule
+            providerId={id}
+            locale={locale}
+            messages={messages}
+          />
+        </Suspense>
+        <Suspense fallback={<ModuleFallback label="Occurrences" />}>
+          <ProviderOccurrencesModule
+            providerId={id}
+            locale={locale}
+            messages={messages}
+          />
+        </Suspense>
+        <Suspense fallback={<ModuleFallback label="Inventory" />}>
+          <ProviderInventoryModule
+            providerId={id}
+            locale={locale}
+            messages={messages}
+          />
+        </Suspense>
       </section>
     </ProviderShell>
   );

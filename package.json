@@ -44,6 +44,7 @@
     "test:sessions:rls": "node scripts/test-sessions-rls.mjs",
     "test:occurrences:rls": "node scripts/test-occurrences-rls.mjs",
     "test:inventory:rls": "node scripts/test-inventory-rls.mjs",
+    "test:task051:provider-runtime": "node scripts/test-task051-provider-runtime.mjs",
     "test:e2e:profiles": "playwright test --config=playwright.profiles.config.ts"
   },
   "dependencies": {

@@ -26,6 +26,25 @@ export async function getProviderInventory(occurrenceId: string) {
   }
 }
 
+export async function getProviderInventoryForProvider(providerId: string) {
+  if (!(await getVerifiedAuthClaims())) return { inventory: [], error: false };
+  try {
+    const { data, error } = await (
+      await createSupabaseServerClient()
+    ).rpc("provider_list_inventory_for_provider", {
+      p_provider_id: providerId,
+      p_from: new Date(Date.now() - 365 * 86400000).toISOString(),
+      p_to: new Date(Date.now() + 730 * 86400000).toISOString(),
+    });
+    return {
+      inventory: error ? [] : ((data ?? []) as InventoryRow[]),
+      error: Boolean(error),
+    };
+  } catch {
+    return { inventory: [], error: true };
+  }
+}
+
 export async function getAdminInventory(providerId: string) {
   try {
     await requireCurrentPlatformRole("admin");

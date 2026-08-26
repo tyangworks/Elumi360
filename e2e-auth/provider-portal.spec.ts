@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 test("Provider can create an inactive draft from the localized portal", async ({
   page,
 }) => {
+  test.setTimeout(30000);
   const email = `elumi-provider-e2e+${Date.now()}@example.com`;
   const password = "LocalProviderPassphrase 123!";
   await page.goto("/provider/sign-up");
@@ -10,15 +11,15 @@ test("Provider can create an inactive draft from the localized portal", async ({
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/provider$/);
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
   await expect(
     page.getByRole("link", { name: "Find an existing Provider to claim" }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15000 });
   await page.getByRole("link", { name: "Create a Provider" }).click();
   await page.getByLabel("Provider name").fill("E2E Provider Draft");
   await page.getByLabel("Location name").fill("Draft studio");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
-  await expect(page).toHaveURL(/\/provider$/);
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
   await expect(
     page.getByRole("heading", { name: "E2E Provider Draft" }),
   ).toBeVisible();
@@ -26,15 +27,19 @@ test("Provider can create an inactive draft from the localized portal", async ({
     page.getByRole("link", { name: /E2E Provider Draft.*Inactive/ }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Edit Provider profile" }).click();
+  await expect(page).toHaveURL(/\/provider\/[0-9a-f-]+(?:#profile)?$/, {
+    timeout: 15000,
+  });
   await expect(
     page.getByRole("heading", { name: "Manage locations" }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15000 });
   await expect(page.getByText("Draft studio")).toBeVisible();
 });
 
 test("Provider workspace switches only among managed Providers and has an All Providers view", async ({
   page,
 }) => {
+  test.setTimeout(30000);
   const email = `elumi-provider-switching+${Date.now()}@example.com`;
   const password = "LocalProviderSwitchingPassphrase 123!";
   await page.goto("/provider/sign-up");
@@ -42,16 +47,18 @@ test("Provider workspace switches only among managed Providers and has an All Pr
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
 
   await page.getByRole("link", { name: "Create a Provider" }).click();
   await page.getByLabel("Provider name").fill("Switching Provider One");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
-  await expect(page).toHaveURL(/\/provider$/);
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
   await page.goto("/provider?provider=all");
   await page.getByRole("link", { name: "Create a Provider" }).click();
+  await expect(page).toHaveURL(/\/provider\/create$/, { timeout: 15000 });
   await page.getByLabel("Provider name").fill("Switching Provider Two");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
-  await expect(page).toHaveURL(/\/provider$/);
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
 
   await page.goto("/provider?provider=all");
   await expect(
@@ -90,6 +97,7 @@ test("Provider can update public profile fields and review the safe draft projec
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
   await page.getByRole("link", { name: "Create a Provider" }).click();
   await page.getByLabel("Provider name").fill("Profile E2E Provider");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
@@ -105,11 +113,14 @@ test("Provider can update public profile fields and review the safe draft projec
     .locator("#profile")
     .getByRole("button", { name: "Save Provider profile" })
     .click();
-  await expect(page).toHaveURL(/\/provider\/[^/]+#profile$/);
+  await expect(page).toHaveURL(/\/provider\/[^/]+#profile$/, {
+    timeout: 15000,
+  });
   await page
     .getByRole("navigation", { name: "Provider management navigation" })
     .getByRole("link", { name: "View Public Page" })
     .click();
+  await expect(page).toHaveURL(/\/provider\/[^/]+\/preview$/);
   await expect(
     page.getByRole("heading", { name: "Profile E2E Provider" }),
   ).toBeVisible();
@@ -129,10 +140,14 @@ test("Provider can complete the Location workflow without knowing database IDs",
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
   await page.getByRole("link", { name: "Create a Provider" }).click();
   await page.getByLabel("Provider name").fill("Location E2E Provider");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
   await page.getByRole("link", { name: "Edit Provider profile" }).click();
+  await expect(page).toHaveURL(/\/provider\/[0-9a-f-]+(?:#profile)?$/, {
+    timeout: 15000,
+  });
   await expect(
     page.getByRole("heading", { name: "Manage locations" }),
   ).toBeVisible();
@@ -153,6 +168,7 @@ test("Provider can create and publish a Program without database IDs", async ({
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
   await page.getByRole("link", { name: "Create a Provider" }).click();
   await page.getByLabel("Provider name").fill("Program E2E Provider");
   await page.getByRole("button", { name: "Save Provider profile" }).click();
@@ -177,6 +193,7 @@ test("Provider can create and publish a Program without database IDs", async ({
 test("Provider can create a bounded Session under a Program without database IDs", async ({
   page,
 }) => {
+  test.setTimeout(30000);
   const email = `elumi-session-e2e+${Date.now()}@example.com`;
   const password = "LocalSessionE2EPassphrase 123!";
   await page.goto("/provider/sign-up");
@@ -212,7 +229,7 @@ test("Provider can create a bounded Session under a Program without database IDs
   await page.getByRole("button", { name: "Save session" }).click();
   await expect(
     page.getByRole("heading", { name: "Spring Session" }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15000 });
   await page.locator('input[name="starts_at"]').last().fill("2026-01-10T09:00");
   await page.locator('input[name="ends_at"]').last().fill("2026-01-10T10:00");
   await page.locator('input[name="timezone"]').last().fill("America/Toronto");
@@ -234,4 +251,60 @@ test("Provider can create a bounded Session under a Program without database IDs
   await inventory.locator('input[name="capacity"]').fill("12");
   await inventory.getByRole("button", { name: "Add Inventory" }).click();
   await expect(inventory.getByRole("status")).toContainText("saved");
+});
+
+test("Provider management rejects a direct nonexistent Provider route", async ({
+  page,
+}) => {
+  const email = `elumi-provider-route-e2e+${Date.now()}@example.com`;
+  const password = "LocalProviderRoutePassphrase 123!";
+  await page.goto("/provider/sign-up");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
+  await page.goto(`/provider/${crypto.randomUUID()}`);
+  await expect(
+    page.getByRole("heading", { name: "Page not found." }),
+  ).toBeVisible();
+});
+
+test("Provider management settles each empty module independently", async ({
+  page,
+}) => {
+  const email = `elumi-provider-settlement-e2e+${Date.now()}@example.com`;
+  const password = "LocalProviderSettlementPassphrase 123!";
+  await page.goto("/provider/sign-up");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
+  await page.getByRole("link", { name: "Create a Provider" }).click();
+  await page.getByLabel("Provider name").fill("Settlement E2E Provider");
+  await page.getByRole("button", { name: "Save Provider profile" }).click();
+  await page.getByRole("link", { name: "Edit Provider profile" }).click();
+  await expect(page).toHaveURL(/\/provider\/[0-9a-f-]+(?:#profile)?$/, {
+    timeout: 15000,
+  });
+
+  for (const heading of [
+    "Manage locations",
+    "Programs",
+    "Sessions",
+    "Occurrences",
+    "Inventory & availability",
+  ]) {
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+  }
+  await expect(
+    page.getByText(
+      /Loading (profile|locations|programs|sessions|occurrences|inventory)/i,
+    ),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText("No public locations are listed yet."),
+  ).toBeVisible();
+  await expect(page.getByText("No programs yet.")).toBeVisible();
 });

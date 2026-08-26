@@ -26,6 +26,26 @@ export async function getProviderOccurrences(sessionId: string) {
   }
 }
 
+export async function getProviderOccurrencesForProvider(providerId: string) {
+  if (!(await getVerifiedAuthClaims()))
+    return { occurrences: [], error: false };
+  try {
+    const { data, error } = await (
+      await createSupabaseServerClient()
+    ).rpc("provider_list_occurrences_for_provider", {
+      p_provider_id: providerId,
+      p_from: new Date(Date.now() - 365 * 86400000).toISOString(),
+      p_to: new Date(Date.now() + 730 * 86400000).toISOString(),
+    });
+    return {
+      occurrences: error ? [] : ((data ?? []) as OccurrenceRow[]),
+      error: Boolean(error),
+    };
+  } catch {
+    return { occurrences: [], error: true };
+  }
+}
+
 export async function getAdminOccurrences(providerId: string) {
   try {
     await requireCurrentPlatformRole("admin");

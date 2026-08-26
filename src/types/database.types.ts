@@ -1757,6 +1757,19 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      provider_list_inventory_for_provider: {
+        Args: { p_from: string; p_provider_id: string; p_to: string };
+        Returns: {
+          capacity: number;
+          confirmed_count: number;
+          created_at: string;
+          held_count: number;
+          id: string;
+          occurrence_id: string;
+          reserved_count: number;
+          updated_at: string;
+        }[];
+      };
       provider_list_locations: {
         Args: { p_provider_id: string };
         Returns: {
@@ -1849,6 +1862,23 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      provider_list_occurrences_for_provider: {
+        Args: { p_from: string; p_provider_id: string; p_to: string };
+        Returns: {
+          cancellation_reason: string;
+          created_at: string;
+          ends_at: string;
+          generation_key: string;
+          id: string;
+          location_id: string;
+          provenance: Database["public"]["Enums"]["occurrence_provenance"];
+          session_id: string;
+          starts_at: string;
+          status: Database["public"]["Enums"]["occurrence_status"];
+          timezone: string;
+          updated_at: string;
+        }[];
       };
       provider_list_programs: {
         Args: { p_provider_id: string };
