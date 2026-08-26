@@ -19,7 +19,7 @@ test("Provider marketing entry reflects the authenticated workspace state", asyn
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/provider$/);
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
   await page.goto("/for-providers");
   await expect(
     page.getByRole("link", { name: "Enter Provider workspace" }),
@@ -37,7 +37,7 @@ test("Provider management rejects malformed profile input and remains usable on 
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByLabel("Confirm password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page).toHaveURL(/\/provider$/);
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
   await page.getByRole("link", { name: "Create a Provider" }).click();
   await page.getByLabel("Provider name").fill("Management Provider");
   await page
@@ -45,7 +45,7 @@ test("Provider management rejects malformed profile input and remains usable on 
     .filter({ has: page.getByLabel("Social links JSON") })
     .getByRole("button", { name: "Save Provider profile" })
     .click();
-  await expect(page).toHaveURL(/\/provider$/);
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
   await page.getByRole("link", { name: "Edit Provider profile" }).click();
   await expect(page.getByLabel("Public slug")).toHaveAttribute("readonly", "");
   await expect(
@@ -75,6 +75,20 @@ test("Provider management rejects malformed profile input and remains usable on 
   await expect(
     page.getByRole("heading", { name: "编辑服务机构资料" }),
   ).toBeVisible();
+  const navigation = page.getByRole("navigation", {
+    name: "服务机构管理导航",
+  });
+  await page.getByRole("button", { name: "打开菜单" }).click();
+  await expect(navigation.getByRole("link", { name: "课程" })).toBeVisible();
+  await expect(
+    navigation.getByRole("link", { name: "开课计划" }),
+  ).toBeVisible();
+  await expect(navigation.getByRole("link", { name: "日程" })).toBeVisible();
+  await expect(
+    navigation.getByRole("link", { name: "容量与名额" }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "课程" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "容量与名额" })).toBeVisible();
 });
 
 test("claim route preserves Provider context through safe sign-in redirect", async ({

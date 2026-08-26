@@ -42,7 +42,7 @@ export function ProgramManager({
           : result.status === "conflict"
             ? label(
                 "This program changed. Reload before saving.",
-                "此项目已被修改，请重新加载后保存。",
+                "此课程已被修改，请重新加载后保存。",
               )
             : messages.providerLocationSaveError,
       );
@@ -184,7 +184,7 @@ export function ProgramManager({
           <p className="text-muted text-sm">
             {label(
               "This program can be online or service-area based.",
-              "此项目可以在线或服务区域提供。",
+              "此课程可以在线或服务区域提供。",
             )}
           </p>
         )}
@@ -199,12 +199,12 @@ export function ProgramManager({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="provider-programs-title" className="text-xl font-semibold">
-            {label("Programs", "项目")}
+            {label("Programs", "课程")}
           </h2>
           <p className="text-muted mt-1 text-sm">
             {label(
               "Describe published offerings without schedules, seats, or registration.",
-              "描述已发布的服务项目，不包含时间表、名额或报名。",
+              "描述已发布的课程，不包含时间表、名额或报名。",
             )}
           </p>
         </div>
@@ -213,7 +213,7 @@ export function ProgramManager({
           className="border-border rounded-md border px-3 py-2 text-sm"
           onClick={() => setEditing("new")}
         >
-          {label("Create program", "创建项目")}
+          {label("Create program", "创建课程")}
         </button>
       </div>
       {error ? (
@@ -243,7 +243,7 @@ export function ProgramManager({
       ) : null}
       {!error && programs.length === 0 ? (
         <p className="text-muted mt-4">
-          {label("No programs yet.", "暂无项目。")}
+          {label("No programs yet.", "暂无课程。")}
         </p>
       ) : (
         <ul className="mt-4 grid gap-3">

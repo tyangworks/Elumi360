@@ -75,9 +75,9 @@ export function OccurrenceManager({
           : result.status === "conflict"
             ? label(
                 "This occurrence changed. Reload before saving.",
-                "此活动日期已被修改，请刷新后重试。",
+                "此日程已被修改，请刷新后重试。",
               )
-            : label("Occurrence could not be saved.", "无法保存活动日期。"),
+            : label("Occurrence could not be saved.", "无法保存日程。"),
       );
       if (result.status === "success") setEditingId(null);
     });
@@ -144,17 +144,17 @@ export function OccurrenceManager({
       aria-labelledby="provider-occurrences-title"
     >
       <h2 id="provider-occurrences-title" className="text-xl font-semibold">
-        {label("Occurrences", "活动日期")}
+        {label("Occurrences", "日程")}
       </h2>
       <p className="text-muted mt-1 text-sm">
         {label(
           "Dated events with explicit timezone. No capacity, booking, attendance, or payment is represented.",
-          "带有明确时区的具体活动日期。不代表名额、预订、出席或付款。",
+          "带有明确时区的日程。不代表容量、预订、出席或付款。",
         )}
       </p>
       {error ? (
         <p className="text-danger mt-3" role="alert">
-          {label("Occurrences could not be loaded.", "无法加载活动日期。")}
+          {label("Occurrences could not be loaded.", "无法加载日程。")}
         </p>
       ) : null}
       {feedback ? (
@@ -229,7 +229,7 @@ export function OccurrenceManager({
                 type="submit"
                 disabled={pending}
               >
-                {label("Add occurrence", "添加活动日期")}
+                {label("Add occurrence", "添加日程")}
               </button>
             </form>
             {(bySession.get(session.id) ?? []).map((occurrence) =>
@@ -252,7 +252,7 @@ export function OccurrenceManager({
                     type="submit"
                     disabled={pending}
                   >
-                    {label("Save occurrence", "保存活动日期")}
+                    {label("Save occurrence", "保存日程")}
                   </button>
                 </form>
               ) : null,

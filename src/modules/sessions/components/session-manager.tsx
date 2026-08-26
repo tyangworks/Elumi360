@@ -81,9 +81,9 @@ export function SessionManager({
           : r.status === "conflict"
             ? label(
                 "This session changed. Reload before saving.",
-                "此场次已被修改，请刷新后重试。",
+                "此开课计划已被修改，请刷新后重试。",
               )
-            : label("The session could not be saved.", "无法保存场次。"),
+            : label("The session could not be saved.", "无法保存开课计划。"),
       );
       if (r.status === "success") setEditing(null);
     });
@@ -245,17 +245,17 @@ export function SessionManager({
       aria-labelledby="provider-sessions-title"
     >
       <h2 id="provider-sessions-title" className="text-xl font-semibold">
-        {label("Sessions", "场次")}
+        {label("Sessions", "开课计划")}
       </h2>
       <p className="text-muted mt-1 text-sm">
         {label(
           "Manage schedulable offerings without claiming dates, capacity, booking, or payment.",
-          "管理可安排的项目，不代表具体日期、名额、预订或付款。",
+          "管理可安排的课程，不代表具体日期、名额、预订或付款。",
         )}
       </p>
       {error ? (
         <p className="text-danger mt-3" role="alert">
-          {label("Sessions could not be loaded.", "无法加载场次。")}
+          {label("Sessions could not be loaded.", "无法加载开课计划。")}
         </p>
       ) : null}
       {feedback ? (
@@ -275,7 +275,7 @@ export function SessionManager({
                   setEditing(editing === `new-${p.id}` ? null : `new-${p.id}`)
                 }
               >
-                {label("Add session", "添加场次")}
+                {label("Add session", "添加开课计划")}
               </button>
             </div>
             {editing === `new-${p.id}` ? (
@@ -286,7 +286,7 @@ export function SessionManager({
                   className="bg-accent text-on-accent rounded-md px-3 py-2"
                   type="submit"
                 >
-                  {label("Save session", "保存场次")}
+                  {label("Save session", "保存开课计划")}
                 </button>
               </form>
             ) : null}
@@ -333,11 +333,11 @@ export function SessionManager({
                               r.status === "success"
                                 ? label(
                                     "Session status saved.",
-                                    "场次状态已保存。",
+                                    "开课计划状态已保存。",
                                   )
                                 : label(
                                     "Session status could not be saved.",
-                                    "无法保存场次状态。",
+                                    "无法保存开课计划状态。",
                                   ),
                             );
                           })
@@ -360,7 +360,7 @@ export function SessionManager({
                         className="bg-accent text-on-accent rounded-md px-3 py-2"
                         type="submit"
                       >
-                        {label("Save session", "保存场次")}
+                        {label("Save session", "保存开课计划")}
                       </button>
                     </form>
                   ) : null}

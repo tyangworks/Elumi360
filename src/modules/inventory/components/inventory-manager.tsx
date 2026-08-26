@@ -36,7 +36,7 @@ export function InventoryManager({
       setFeedback(
         result.status === "success"
           ? messages.providerLocationSaved
-          : label("Inventory could not be saved.", "无法保存名额数据。"),
+          : label("Inventory could not be saved.", "无法保存容量与名额。"),
       );
     });
   };
@@ -46,17 +46,17 @@ export function InventoryManager({
       aria-labelledby="provider-inventory-title"
     >
       <h2 id="provider-inventory-title" className="text-xl font-semibold">
-        {label("Inventory & availability", "名额与可用量")}
+        {label("Inventory & availability", "容量与名额")}
       </h2>
       <p className="text-muted mt-1 text-sm">
         {label(
           "Availability is derived from persisted Inventory only. This does not create booking or registration.",
-          "可用量仅来自已保存的名额数据。不创建预订或报名流程。",
+          "可用量仅来自已保存的容量与名额。不创建预订或报名流程。",
         )}
       </p>
       {error ? (
         <p className="text-danger mt-3" role="alert">
-          {label("Inventory could not be loaded.", "无法加载名额数据。")}
+          {label("Inventory could not be loaded.", "无法加载容量与名额。")}
         </p>
       ) : null}
       {feedback ? (
@@ -101,7 +101,7 @@ export function InventoryManager({
                             ? messages.providerLocationSaved
                             : label(
                                 "Inventory could not be saved.",
-                                "无法保存名额数据。",
+                                "无法保存容量与名额。",
                               ),
                         );
                       })
@@ -110,7 +110,7 @@ export function InventoryManager({
                 className="mt-3 grid gap-2 sm:grid-cols-2"
               >
                 <label className="grid gap-1 text-sm">
-                  <span>{label("Capacity", "总名额")}</span>
+                  <span>{label("Capacity", "总容量")}</span>
                   <input
                     required
                     min="0"
@@ -132,8 +132,8 @@ export function InventoryManager({
                   disabled={pending}
                 >
                   {item
-                    ? label("Save Inventory", "保存名额")
-                    : label("Add Inventory", "添加名额")}
+                    ? label("Save Inventory", "保存容量与名额")
+                    : label("Add Inventory", "添加容量与名额")}
                 </button>
               </form>
             </div>
