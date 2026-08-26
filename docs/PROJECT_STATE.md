@@ -231,9 +231,10 @@ Developer-ready state. TASK-032 remains blocked.
   cycles available per task. TASK-036 is the completed Admin Console Shell &
   Operations UX task.
 - TASK-036 through TASK-039 are complete history. The current authorized
-  ordered wave is TASK-045 through TASK-048. TASK-045 through TASK-048 are
-  the Provider account and Claim wave. The controller stops before TASK-049;
-  TASK-049 and later remain unauthorized.
+  ordered wave is TASK-049 through TASK-052. TASK-045 through TASK-048 are
+  completed Provider account and Claim history. TASK-049 through TASK-052 are
+  the Provider Portal hardening wave; the controller stops before TASK-053 and
+  TASK-053 and later remain unauthorized.
 
 ## Technical baseline
 
@@ -443,8 +444,9 @@ Completeness & Canonical Intake Contract → TASK-038 Provider Import Workbench
 → TASK-040 Provider Portal Shell & Account Entry → TASK-041 Provider Onboarding,
 Create & Claim Activation → TASK-042 Provider Profile & Location Management →
 TASK-043 Program & Session Management → TASK-044 Occurrence, Capacity &
-Publishing Operations. The current authorized wave is TASK-045 through
-TASK-048 and stops before TASK-049. TASK-049 and later remain unauthorized.
+Publishing Operations. TASK-045 through TASK-048 are closed history. The
+current authorized wave is TASK-049 through TASK-052 and stops before
+TASK-053; TASK-053 and later remain unauthorized.
 
 TASK-040 is COMPLETE. Implementation commit: `3d687c9`; tag:
 `task-040-complete`. Independent Reviewer: APPROVE. Validation:
@@ -498,7 +500,8 @@ typecheck, and diff check; HOST-VERIFIED authenticated Provider management,
 claim/membership, mobile, Chinese, and anonymous redirect coverage. The
 account-level `/provider` workspace composes existing memberships and
 claimant-scoped requests without a duplicate portfolio model or global role.
-TASK-046 through TASK-048 remain out of scope for this closure.
+TASK-046 through TASK-048 are closed history; TASK-049 through TASK-052 are the
+current authorized Provider Portal hardening wave.
 
 TASK-046 is COMPLETE. Implementation commit: `1d49a3ff39c8c40faa41e949497089e0eb873882`; tag:
 `task-046-complete`. Independent Reviewer: APPROVE after remediation review
@@ -529,8 +532,20 @@ and existing Provider domain flows. Managed Provider selection remains based
 on the database-owned canonical management relationship; claims remain
 portfolio items and do not grant Provider access.
 
-TASK-045 through TASK-048 are the authorized ordered Provider account and
-Claim wave. TASK-047 closed at implementation commit `e4ef936` with tag
+TASK-045 through TASK-048 are the completed Provider account and Claim wave.
+TASK-047 closed at implementation commit `e4ef936` with tag
 `task-047-complete`; TASK-048 closed at implementation commit `db4040c` with
-tag `task-048-complete`. Automation is stopped before TASK-049; TASK-049 and
-later remain unauthorized.
+tag `task-048-complete`. TASK-049 through TASK-052 are the authorized ordered
+Provider Portal hardening wave, initialized from final post-TASK-048 HEAD.
+Automation stops before TASK-053; TASK-053 and later remain unauthorized.
+TASK-049 is COMPLETE. Implementation commit: `6aa2798`; tag:
+`task-049-complete`. Independent Reviewer: APPROVE in normal review cycle
+2/4 after the initial account-navigation and shared-shell findings were
+resolved. Validation: REPOSITORY-VERIFIED 62 test files / 238 tests,
+typecheck, lint, formatting, production build, and diff check; HOST-VERIFIED
+targeted authenticated Provider portal, mobile drawer, bilingual navigation,
+auth-state entry, shell-preserved create/claim/preview, and existing domain
+regression coverage. The Provider Portal hardening candidate preserves
+server-authorized manageable-Provider context and hides technical identifiers.
+The current task is TASK-050 in PLAN / Developer-ready state. The authorized
+wave remains bounded and stops before TASK-053.

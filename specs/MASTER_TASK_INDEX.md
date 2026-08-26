@@ -356,13 +356,22 @@ management; TASK-043 owns Program and Session management; TASK-044 owns
 Occurrence, Capacity, and existing publishing operations. TASK-045 owns the
 account-level Provider workspace, TASK-046 owns create/claim submission,
 TASK-047 owns Claim verification, and TASK-048 owns Provider context switching
-and portal UX completion. TASK-049 and later remain unauthorized.
+and portal UX completion. TASK-049 owns shell/navigation/auth-state cohesion,
+TASK-050 owns onboarding/create/claim UX, TASK-051 owns runtime/data-access
+reliability, and TASK-052 owns end-to-end Provider Portal consolidation.
+TASK-053 and later remain unauthorized.
+
+## TASK-049–052 authorized operations wave
+
+Canonical specifications are in `specs/phase-00/TASK-049.md` through
+`TASK-052.md`. They activate one at a time from a fresh post-closure baseline:
+`TASK-049 → TASK-050 → TASK-051 → TASK-052 → STOP before TASK-053`.
 
 ## Pilot operating rules
 
-- TASK-040 through TASK-044 are the active autonomous range. TASK-039 is
-  historically closed and must not be reopened. The controller must stop
-  before TASK-045.
+- TASK-049 through TASK-052 are the active authorized autonomous range.
+  TASK-048 is closed history and must not be reopened. The controller must
+  stop before TASK-053.
 - Each task requires its canonical specification before implementation starts.
 - Only one task may be active at a time.
 - Each task requires specification → Developer → full local validation → Independent Reviewer → fixes/re-review if required → APPROVE → closure commit/tag → `PROJECT_STATE.md` update.
@@ -377,7 +386,7 @@ and portal UX completion. TASK-049 and later remain unauthorized.
 - Only `REVIEWER APPROVE` permits closure and advancement to the next task.
 - CRITICAL/HIGH findings or authoritative-host blockers stop automation; they
   must never be fabricated as PASS.
-- The controller must not advance beyond TASK-039.
+- The controller must not advance beyond TASK-052.
 
 ## Repository reconciliation note
 
