@@ -18,6 +18,27 @@ Session, Occurrence, and Inventory domains already implemented in Elumi360.
   Organization (Profile, Locations), Courses (Programs, Sessions), Operations
   (Schedule/Occurrences, Capacity/Inventory), and View Public Page.
 
+The account-level Provider Workspace shell always exists for an authenticated
+user, including a zero-Provider account. Provider count controls the selected
+context and available content, not whether the shell or its account-level
+actions exist. The account-level navigation exposes My Providers, Create
+Provider, Claim Provider, Claim Applications, and Account. A selected
+manageable Provider expands the same shell into the Provider tree (Overview;
+Organization/Profile/Locations; Courses/Programs/Sessions; Operations/
+Schedule/Capacity; and View Public Page). Pending, needs-information, and
+rejected Claims never become manageable Provider contexts.
+
+Authenticated Provider entry is state-aware: a valid server-authorized
+most-recent manageable Provider opens its dashboard; exactly one manageable
+Provider opens its dashboard; multiple manageable Providers open the account
+workspace/chooser; and zero manageable Providers open the account workspace
+with Create, Claim, and Applications actions. `/for-providers` must not show a
+login/register primary state to an authenticated user. Account profile data is
+personal account data only (display name, login email/verification state,
+optional phone, language, timezone, security navigation, and logout); Provider
+name, address, category, website, and other business data remain in Provider
+management.
+
 ## Create and Claim
 
 Create prioritizes business information and the initial Location. Provider
@@ -56,6 +77,15 @@ menu disclosure, closes after navigation, and keeps the selected Provider and
 active module understandable. Back/forward navigation, direct unauthorized
 Provider URLs, nonexistent Providers, and public-page links preserve the
 authorization and not-found boundaries.
+
+Navigation acceptance is interaction-based, not a link-presence check. For
+each visible Provider sidebar item, authenticated browser coverage clicks the
+actual control, asserts the route/context transition, asserts the target
+heading or landmark, and waits for SUCCESS, EMPTY, or recoverable ERROR. It
+must prove that no module remains indefinitely pending. Where independent
+route pages are repository truth, Sidebar uses those routes rather than stale
+hash anchors such as `#locations`, `#programs`, `#sessions`, `#occurrences`,
+or `#inventory`.
 
 ## Validation evidence
 
