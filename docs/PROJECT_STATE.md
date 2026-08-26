@@ -572,3 +572,15 @@ did not change the TASK-051 product candidate or consume a normal review
 cycle. TASK-052 is now the current authorized task in PLAN with a fresh
 baseline after this closure-state documentation commit. Automation remains
 bounded and stops before TASK-053.
+TASK-052 is COMPLETE. Implementation commit: `aef4a0d20e09852de396335ef1e7c75b699ae139`; tag:
+`task-052-complete`. Independent Reviewer: APPROVE in normal review cycle
+3/4 after the validation handoff and Simplified Chinese terminology findings
+were resolved. Validation: REPOSITORY-VERIFIED typecheck, lint, formatting,
+diff check, localized Provider module labels and browser assertions;
+HOST-VERIFIED authenticated Provider walkthrough, Claim/context preservation,
+multi-Provider switching, mobile navigation, independent TASK-051 module
+settlement, and existing security/regression coverage. The Provider Portal UX
+contract documents account versus Provider context, Claim versus management,
+platform options, technical-field hiding, localized states, and responsive
+navigation. Automation stops before TASK-053; TASK-053 and later remain
+unauthorized.
