@@ -559,3 +559,16 @@ private evidence UX, mobile, EN/ZH, and Provider/Location/Program/Session
 regression coverage. The current task is TASK-051 in PLAN / Developer-ready
 state; its fresh baseline is prepared by the normal next-task activation path.
 The authorized wave remains bounded and stops before TASK-053.
+TASK-051 is COMPLETE. Implementation commit: `505baab`; tag:
+`task-051-complete`. Independent Reviewer: APPROVE after the authorized
+closure-only recovery verified that the committed candidate was semantically
+identical to the approved candidate. Validation: REPOSITORY-VERIFIED and
+HOST-VERIFIED Runtime Investigation Gate, Provider module isolation/loading
+states, bounded aggregate RPCs, RLS/security, timezone/DST and inventory
+invariant regressions, desktop/mobile browser coverage, and PRE_REVIEW_GATE.
+The generic controller now validates either the approved worktree candidate or
+an exact implementation commit before `begin-closing`; the closure recovery
+did not change the TASK-051 product candidate or consume a normal review
+cycle. TASK-052 is now the current authorized task in PLAN with a fresh
+baseline after this closure-state documentation commit. Automation remains
+bounded and stops before TASK-053.
