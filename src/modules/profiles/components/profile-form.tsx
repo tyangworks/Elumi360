@@ -15,10 +15,16 @@ import {
 
 export function ProfileForm({
   initialDisplayName,
+  initialContactPhone,
+  initialPreferredLanguage,
+  initialTimezone,
   email,
   messages = getMessages("en"),
 }: {
   initialDisplayName: string | null;
+  initialContactPhone?: string | null;
+  initialPreferredLanguage?: string;
+  initialTimezone?: string;
   email?: string;
   messages?: Messages;
 }) {
@@ -29,9 +35,19 @@ export function ProfileForm({
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const displayName = formData.get("displayName");
+    const contactPhone = formData.get("contactPhone");
+    const preferredLanguage = formData.get("preferredLanguage");
+    const timezone = formData.get("timezone");
 
     startTransition(async () => {
-      setState(await updateCurrentProfile({ displayName }));
+      setState(
+        await updateCurrentProfile({
+          displayName,
+          contactPhone,
+          preferredLanguage,
+          timezone,
+        }),
+      );
     });
   }
 
@@ -59,6 +75,46 @@ export function ProfileForm({
           id="profile-display-name"
           maxLength={80}
           name="displayName"
+          type="text"
+        />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="profile-contact-phone">{messages.profilePhone}</Label>
+        <p className="text-muted text-sm" id="profile-phone-help">
+          {messages.profilePhoneHelp}
+        </p>
+        <Input
+          aria-describedby="profile-phone-help"
+          id="profile-contact-phone"
+          maxLength={40}
+          name="contactPhone"
+          defaultValue={initialContactPhone ?? ""}
+          type="tel"
+        />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="profile-language">
+          {messages.profilePreferredLanguage}
+        </Label>
+        <select
+          className="border-border bg-surface w-full rounded-md border px-3 py-2"
+          defaultValue={initialPreferredLanguage ?? "en"}
+          id="profile-language"
+          name="preferredLanguage"
+        >
+          <option value="en">{messages.languageEnglish}</option>
+          <option value="fr">{messages.languageFrench}</option>
+          <option value="zh">{messages.languageChinese}</option>
+        </select>
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="profile-timezone">{messages.profileTimezone}</Label>
+        <p className="text-muted text-sm">{messages.profileTimezoneHelp}</p>
+        <Input
+          id="profile-timezone"
+          name="timezone"
+          defaultValue={initialTimezone ?? "UTC"}
+          maxLength={64}
           type="text"
         />
       </div>

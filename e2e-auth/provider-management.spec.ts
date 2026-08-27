@@ -100,3 +100,29 @@ test("claim route preserves Provider context through safe sign-in redirect", asy
     new RegExp(`/sign-in\\?next=.*provider.*${provider}`),
   );
 });
+
+test("account profile exposes minimal personal fields and security navigation", async ({
+  page,
+}) => {
+  const email = `elumi-account-profile+${Date.now()}@example.com`;
+  const password = "LocalAccountProfilePassphrase 123!";
+  await page.goto("/provider/sign-up");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/provider$/, { timeout: 15000 });
+  await page.goto("/account/profile");
+  await expect(page.getByLabel("Display name")).toBeVisible();
+  await expect(page.getByLabel("Contact phone (optional)")).toBeVisible();
+  await expect(page.getByLabel("Preferred language")).toBeVisible();
+  await expect(page.getByLabel("Timezone")).toHaveValue("UTC");
+  await page.getByRole("link", { name: "Back to account" }).click();
+  await page
+    .getByRole("link", { name: "Account security", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/account\/security$/);
+  await expect(
+    page.getByRole("heading", { name: "Account security" }),
+  ).toBeVisible();
+});

@@ -1,4 +1,9 @@
-export type ProfileFieldErrors = Partial<Record<"displayName", string[]>>;
+export type ProfileFieldErrors = Partial<
+  Record<
+    "displayName" | "contactPhone" | "preferredLanguage" | "timezone",
+    string[]
+  >
+>;
 
 export type ProfileActionState = {
   status: "idle" | "error" | "success";

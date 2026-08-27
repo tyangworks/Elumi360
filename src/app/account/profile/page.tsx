@@ -33,6 +33,9 @@ export default async function ProfilePage() {
       <ProfileForm
         email={claims.email}
         initialDisplayName={profile?.display_name ?? null}
+        initialContactPhone={profile?.contact_phone ?? null}
+        initialPreferredLanguage={profile?.preferred_language ?? "en"}
+        initialTimezone={profile?.timezone ?? "UTC"}
         messages={messages}
       />
     </section>

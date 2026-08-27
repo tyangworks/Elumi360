@@ -25,9 +25,16 @@ export async function updateCurrentProfile(
   try {
     const client = await createSupabaseServerClient();
     const { error } = await getProfilesTable(client)
-      .update({ display_name: parsed.data.displayName })
+      .update({
+        display_name: parsed.data.displayName,
+        contact_phone: parsed.data.contactPhone,
+        preferred_language: parsed.data.preferredLanguage,
+        timezone: parsed.data.timezone,
+      })
       .eq("id", claims.sub)
-      .select("id,display_name,created_at,updated_at")
+      .select(
+        "id,display_name,contact_phone,preferred_language,timezone,created_at,updated_at",
+      )
       .maybeSingle();
 
     if (error) return profileSafeError();

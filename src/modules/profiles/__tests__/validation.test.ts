@@ -34,4 +34,30 @@ describe("profile validation", () => {
     });
     expect(result.success).toBe(false);
   });
+
+  it("validates the minimal account profile fields", () => {
+    const result = parseProfileUpdatePayload({
+      displayName: "Name",
+      contactPhone: " +1 (416) 555-0100 ",
+      preferredLanguage: "zh",
+      timezone: "America/Toronto",
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.contactPhone).toBe("+1 (416) 555-0100");
+      expect(result.data.preferredLanguage).toBe("zh");
+      expect(result.data.timezone).toBe("America/Toronto");
+    }
+  });
+
+  it("rejects invalid phone and timezone values", () => {
+    expect(
+      parseProfileUpdatePayload({
+        displayName: "Name",
+        contactPhone: "not-a-phone",
+        preferredLanguage: "en",
+        timezone: "Not/AZone",
+      }).success,
+    ).toBe(false);
+  });
 });

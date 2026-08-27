@@ -323,21 +323,30 @@ export type Database = {
       };
       profiles: {
         Row: {
+          contact_phone: string | null;
           created_at: string;
           display_name: string | null;
           id: string;
+          preferred_language: string;
+          timezone: string;
           updated_at: string;
         };
         Insert: {
+          contact_phone?: string | null;
           created_at?: string;
           display_name?: string | null;
           id: string;
+          preferred_language?: string;
+          timezone?: string;
           updated_at?: string;
         };
         Update: {
+          contact_phone?: string | null;
           created_at?: string;
           display_name?: string | null;
           id?: string;
+          preferred_language?: string;
+          timezone?: string;
           updated_at?: string;
         };
         Relationships: [];

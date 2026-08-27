@@ -41,12 +41,6 @@ export default async function ProviderPortalPage({
           <p className="text-muted">{messages.providerPortalEmpty}</p>
           <div className="flex flex-wrap gap-3">
             <Link
-              className="bg-accent rounded-md px-4 py-3 font-semibold text-white"
-              href="/provider/create"
-            >
-              {messages.providerPortalCreate}
-            </Link>
-            <Link
               className="border-border rounded-md border px-4 py-3 font-semibold underline"
               href="/providers"
             >
@@ -138,12 +132,6 @@ export default async function ProviderPortalPage({
           </header>
           <div className="flex flex-wrap gap-3">
             <Link
-              className="bg-accent rounded-md px-4 py-3 font-semibold text-white"
-              href="/provider/create"
-            >
-              {messages.providerPortalCreate}
-            </Link>
-            <Link
               className="border-border rounded-md border px-4 py-3 font-semibold underline"
               href="/providers"
             >
@@ -192,12 +180,6 @@ export default async function ProviderPortalPage({
               {messages.providerWorkspaceSetupDescription}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <Link
-                className="bg-accent rounded-md px-4 py-3 font-semibold text-white"
-                href="/provider/create"
-              >
-                {messages.providerPortalCreate}
-              </Link>
               <Link
                 className="border-border rounded-md border px-4 py-3 font-semibold underline"
                 href="/providers"

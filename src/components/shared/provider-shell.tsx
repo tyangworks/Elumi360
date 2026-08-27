@@ -7,6 +7,52 @@ import { ProviderContextSwitcher } from "./provider-context-switcher";
 import type { Messages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/locales";
 
+function ProviderWorkspaceNavigation({ messages }: { messages: Messages }) {
+  return (
+    <nav
+      aria-label={messages.providerNavigation}
+      className="w-full lg:w-64 lg:shrink-0"
+    >
+      <aside className="border-border bg-surface rounded-xl border p-4 lg:sticky lg:top-24">
+        <p className="mb-4 font-semibold">{messages.providerPortal}</p>
+        <div className="space-y-1">
+          <Link
+            className="block rounded-md px-3 py-2 text-sm font-semibold"
+            href="/provider?provider=all"
+          >
+            {messages.providerPortalMyProviders}
+          </Link>
+          <Link
+            aria-label={`${messages.providerNavigation}: ${messages.providerPortalCreate}`}
+            className="block rounded-md px-3 py-2 text-sm font-semibold"
+            href="/provider/create"
+          >
+            {messages.providerPortalCreate}
+          </Link>
+          <Link
+            className="block rounded-md px-3 py-2 text-sm font-semibold"
+            href="/claim"
+          >
+            {messages.providerClaimAction}
+          </Link>
+          <Link
+            className="block rounded-md px-3 py-2 text-sm font-semibold"
+            href="/account/provider-claims"
+          >
+            {messages.providerWorkspaceClaims}
+          </Link>
+          <Link
+            className="block rounded-md px-3 py-2 text-sm font-semibold"
+            href="/account"
+          >
+            {messages.account}
+          </Link>
+        </div>
+      </aside>
+    </nav>
+  );
+}
+
 export function ProviderShell({
   children,
   locale,
@@ -41,7 +87,9 @@ export function ProviderShell({
       <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:flex-row lg:gap-8 lg:py-8">
         {provider ? (
           <ProviderNavigation messages={messages} provider={provider} />
-        ) : null}
+        ) : (
+          <ProviderWorkspaceNavigation messages={messages} />
+        )}
         <main className="min-w-0 flex-1 space-y-6">
           {providers ? (
             <ProviderContextSwitcher

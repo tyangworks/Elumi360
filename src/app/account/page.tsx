@@ -43,6 +43,9 @@ export default async function AccountPage() {
         <Link className="underline" href="/account/profile">
           {messages.editProfile}
         </Link>
+        <Link className="underline" href="/account/security">
+          {messages.accountSecurity}
+        </Link>
       </nav>
       <form action={signOutCurrentSession}>
         <Button type="submit">{messages.signOut}</Button>

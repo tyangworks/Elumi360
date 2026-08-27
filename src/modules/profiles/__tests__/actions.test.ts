@@ -40,7 +40,12 @@ describe("profile update action", () => {
       status: "success",
       message: "Profile saved.",
     });
-    expect(update).toHaveBeenCalledWith({ display_name: "Elumi" });
+    expect(update).toHaveBeenCalledWith({
+      display_name: "Elumi",
+      contact_phone: "",
+      preferred_language: "en",
+      timezone: "UTC",
+    });
     expect(eq).toHaveBeenCalledWith("id", "user-1");
     expect(revalidatePathMock).toHaveBeenCalledWith("/account/profile");
   });

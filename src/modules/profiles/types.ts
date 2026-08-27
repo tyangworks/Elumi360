@@ -1,11 +1,17 @@
 export type Profile = {
   id: string;
   display_name: string | null;
+  contact_phone: string | null;
+  preferred_language: string;
+  timezone: string;
   created_at: string;
   updated_at: string;
 };
 
-export type ProfileUpdate = Pick<Profile, "display_name">;
+export type ProfileUpdate = Pick<
+  Profile,
+  "display_name" | "contact_phone" | "preferred_language" | "timezone"
+>;
 
 type QueryResult<T> = Promise<{
   data: T;
