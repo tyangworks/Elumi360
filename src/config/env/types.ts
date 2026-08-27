@@ -17,6 +17,7 @@ export type RawEnvironment = {
   APP_BASE_URL?: string;
   LOG_LEVEL?: string;
   GOOGLE_OAUTH_ENABLED?: string;
+  ELUMI_RUNTIME_ID?: string;
   NODE_ENV?: string;
   PORT?: string;
   VERCEL_ENV?: string;
@@ -29,4 +30,5 @@ export type ResolvedEnvironment = Readonly<{
   baseUrl: URL;
   logLevel: LogLevel;
   googleOAuthEnabled: boolean;
+  runtimeId?: string;
 }>;

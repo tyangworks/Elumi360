@@ -132,11 +132,13 @@ export function resolveEnvironmentConfig(input: RawEnvironment): Readonly<{
   baseUrl: URL;
   logLevel: LogLevel;
   googleOAuthEnabled: boolean;
+  runtimeId?: string;
 }> {
   return Object.freeze({
     environment: resolveEnvironment(input),
     baseUrl: resolveBaseUrl(input),
     logLevel: resolveLogLevel(input),
     googleOAuthEnabled: resolveGoogleOAuthEnabled(input),
+    runtimeId: parseInput(input).ELUMI_RUNTIME_ID,
   });
 }

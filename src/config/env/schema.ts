@@ -23,6 +23,11 @@ export const rawServerEnvSchema = z.object({
   APP_BASE_URL: httpUrlSchema.optional(),
   LOG_LEVEL: z.enum(logLevels).optional(),
   GOOGLE_OAUTH_ENABLED: z.enum(["true", "false"]).optional(),
+  ELUMI_RUNTIME_ID: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9._-]{1,128}$/u, "must be a safe runtime identifier")
+    .optional(),
   NODE_ENV: z.string().optional(),
   PORT: z.string().optional(),
   VERCEL_ENV: z.string().optional(),

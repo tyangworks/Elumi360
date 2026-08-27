@@ -43,4 +43,15 @@ describe("environment schema", () => {
       /GOOGLE_OAUTH_ENABLED/,
     );
   });
+
+  it("accepts a bounded non-secret runtime identifier", () => {
+    expect(
+      parseRawEnvironment({ ELUMI_RUNTIME_ID: "task-054-candidate" }),
+    ).toMatchObject({
+      ELUMI_RUNTIME_ID: "task-054-candidate",
+    });
+    expect(() =>
+      parseRawEnvironment({ ELUMI_RUNTIME_ID: "secret value" }),
+    ).toThrow(/ELUMI_RUNTIME_ID/);
+  });
 });
