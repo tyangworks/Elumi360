@@ -6,6 +6,20 @@ Session, Occurrence, and Inventory domains already implemented in Elumi360.
 
 ## Account and Provider context
 
+The account center is independent of Provider count. `/account` and
+`/account/profile` remain personal account surfaces even when the user has no
+manageable Provider. Profile data includes display name, read-only login
+email, optional contact phone, preferred language, timezone, an explicit
+Account Security route, and logout; Provider business fields are never copied
+into this profile. `/account/security` links to the existing password
+recovery surface.
+
+Authenticated `/for-providers` enters the server-authorized Provider
+workspace: zero Providers shows Create, Claim, and Applications; one Provider
+may enter its dashboard directly; multiple Providers show the account-level
+chooser. Client-supplied Provider IDs, cookies, or local storage never grant
+management access.
+
 - `/provider` is the account-level workspace. It shows manageable Providers,
   pending or decided Claim items, and actionable Create/Claim entry points.
 - A Claim applicant is not a manager. Pending, needs-information, and rejected

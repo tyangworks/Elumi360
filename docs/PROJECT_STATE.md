@@ -230,11 +230,11 @@ Developer-ready state. TASK-032 remains blocked.
 - TASK-032 through TASK-036 are complete history with four normal review
   cycles available per task. TASK-036 is the completed Admin Console Shell &
   Operations UX task.
-- TASK-036 through TASK-039 are complete history. The current authorized
-  ordered wave is TASK-049 through TASK-052. TASK-045 through TASK-048 are
-  completed Provider account and Claim history. TASK-049 through TASK-052 are
-  the Provider Portal hardening wave; the controller stops before TASK-053 and
-  TASK-053 and later remain unauthorized.
+- TASK-036 through TASK-053 are complete history. TASK-054 through TASK-058
+  are the current authorized Provider product quality reset wave, with all
+  five canonical specifications persisted before activation. The controller
+  advances one task at a time from fresh post-closure baselines and stops
+  before TASK-059. TASK-059 and later remain unauthorized.
 
 ## Technical baseline
 

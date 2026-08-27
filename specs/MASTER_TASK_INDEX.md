@@ -369,20 +369,37 @@ module settlement, Create→portfolio integrity, coherent shells, visual
 normalization, and real-host reviewer evidence. TASK-054 and later remain
 unauthorized.
 
-## TASK-049–053 authorized operations wave
+## TASK-049–053 authorized operations wave (closed history)
 
 TASK-052 — Provider Portal Product Experience Consolidation & Acceptance;
 TASK-053 — Provider Portal Post-Closure Acceptance Corrections.
 
 Canonical specifications are in `specs/phase-00/TASK-049.md` through
-`TASK-053.md`. They activate one at a time from a fresh post-closure baseline:
-`TASK-049 → TASK-050 → TASK-051 → TASK-052 → TASK-053 → STOP before TASK-054`.
+`TASK-053.md`. This wave is closed history.
+
+## TASK-054–058 Provider product quality reset wave
+
+The authorized ordered wave is exactly:
+
+`TASK-054 Provider Product Blueprint & UX Acceptance Contract → TASK-055
+Provider Design System & Unified Application Shell → TASK-056 Account,
+Authentication & Provider Entry Rebuild → TASK-057 Provider Management UX
+Rebuild → TASK-058 Provider Golden Journey, Visual QA & Release Gate`.
+
+All five canonical specifications are persisted in `specs/phase-00/` before
+TASK-054 activation. Each task receives a fresh baseline after the prior task
+closes, requires repository, authoritative runtime, product journey, and
+visual/interaction evidence where applicable, and is reviewed by Worker B.
+The controller hard-stops before TASK-059; TASK-059 and later are not
+authorized. This wave raises the existing Provider Portal to product quality
+and does not add CRM, enrollment, payments, messaging, staffing, new roles,
+ownership, or other later business domains.
 
 ## Pilot operating rules
 
-- TASK-049 through TASK-053 are the active authorized autonomous range.
-  TASK-048 is closed history and must not be reopened. The controller must
-  stop before TASK-054.
+- TASK-054 through TASK-058 are the active authorized autonomous range.
+  TASK-049 through TASK-053 are closed history. The controller must stop
+  before TASK-059.
 - Each task requires its canonical specification before implementation starts.
 - Only one task may be active at a time.
 - Each task requires specification → Developer → full local validation → Independent Reviewer → fixes/re-review if required → APPROVE → closure commit/tag → `PROJECT_STATE.md` update.
@@ -397,7 +414,8 @@ Canonical specifications are in `specs/phase-00/TASK-049.md` through
 - Only `REVIEWER APPROVE` permits closure and advancement to the next task.
 - CRITICAL/HIGH findings or authoritative-host blockers stop automation; they
   must never be fabricated as PASS.
-- The controller must not advance beyond TASK-053.
+- The controller must mechanically verify all five TASK-054–058 specs before
+  activating TASK-054 and must not advance beyond TASK-058.
 
 ## Repository reconciliation note
 

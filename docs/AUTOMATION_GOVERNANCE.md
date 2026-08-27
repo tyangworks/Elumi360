@@ -138,12 +138,18 @@ browser clients, elevated `NEXT_PUBLIC_*` credentials, client-trusted identity,
 or unnecessary hosted Supabase mutation. Database-owned authorization and
 verified server identity remain authoritative.
 
-The completed prior wave is TASK-048. TASK-049 through TASK-052 are closed,
-and TASK-053 is the current authorized post-closure acceptance-correction
-task. The controller stops before TASK-054. TASK-054 and later are neither
-started nor authorized. Persistent Worker A/B contracts remain task-number
-agnostic; the deterministic controller is the sole executable authority for
-this range.
+TASK-049 through TASK-053 are closed history. TASK-054 through TASK-058 are
+the current authorized Provider product quality reset wave. All five
+canonical specifications must exist before TASK-054 activation; the
+deterministic controller stops before TASK-059. TASK-059 and later are not
+authorized. Persistent Worker A/B contracts remain task-number agnostic; the
+deterministic controller is the sole executable authority for this range.
+
+For UI-heavy tasks, PRE_REVIEW_GATE also requires the applicable repository,
+authoritative-runtime, product-journey, and visual/interaction evidence gates
+defined in `docs/PRODUCT_ACCEPTANCE_GATES.md`. Worker B must inspect actual
+host/browser behavior; repository test success alone cannot produce
+`APPROVE`.
 
 ### Worker Execution Continuity / Work-Conserving Execution
 
