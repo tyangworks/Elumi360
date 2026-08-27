@@ -9,6 +9,7 @@ import { getProviderLocations } from "@/modules/locations/server";
 import { getProviderPrograms } from "@/modules/programs/server";
 import { getProviderWorkspace } from "@/modules/providers/portal-server";
 import { getProviderSessions } from "@/modules/sessions/server";
+import { resolveProviderEntryDestination } from "@/modules/providers/portal";
 
 export default async function ProviderPortalPage({
   searchParams,
@@ -145,7 +146,13 @@ export default async function ProviderPortalPage({
   }
 
   const requestedProvider = (await searchParams)?.provider?.trim();
-  if (requestedProvider === "all") {
+  const entryDestination = resolveProviderEntryDestination(
+    result.providers.length,
+  );
+  if (
+    requestedProvider === "all" ||
+    (!requestedProvider && entryDestination === "workspace")
+  ) {
     return (
       <ProviderShell
         locale={locale}

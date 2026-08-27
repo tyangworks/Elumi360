@@ -3,6 +3,18 @@ import type { Database, Json } from "@/types/database.types";
 export type ManagedProvider = Database["public"]["Tables"]["providers"]["Row"];
 export type ProviderPortalPayload = Record<string, Json | undefined>;
 
+export type ProviderEntryDestination = "zero" | "dashboard" | "workspace";
+
+export function resolveProviderEntryDestination(
+  manageableProviderCount: number,
+  recentProviderIsManageable = false,
+): ProviderEntryDestination {
+  if (recentProviderIsManageable || manageableProviderCount === 1)
+    return "dashboard";
+  if (manageableProviderCount > 1) return "workspace";
+  return "zero";
+}
+
 function isValidInitialLocation(value: unknown) {
   if (value === undefined || value === null) return true;
   if (typeof value !== "object" || Array.isArray(value)) return false;
