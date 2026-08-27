@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import type { Messages } from "@/lib/i18n/messages";
+import { SectionCard } from "./provider-ui";
 
 type ProviderOption = { id: string; name: string };
 
@@ -14,8 +15,8 @@ export function ProviderContextSwitcher({
   selectedProviderId?: string;
 }) {
   return (
-    <section
-      className="border-border bg-surface rounded-xl border p-4"
+    <SectionCard
+      className="rounded-xl p-4"
       aria-labelledby="provider-context-title"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -57,6 +58,6 @@ export function ProviderContextSwitcher({
           {messages.providerWorkspaceSwitch}
         </button>
       </form>
-    </section>
+    </SectionCard>
   );
 }

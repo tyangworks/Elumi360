@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { Messages } from "@/lib/i18n/messages";
 
@@ -15,6 +15,13 @@ export function ProviderNavigation({
 }) {
   const pathname = usePathname() ?? "/provider";
   const [isOpen, setIsOpen] = useState(false);
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const updateHash = () => setHash(window.location.hash);
+    updateHash();
+    window.addEventListener("hashchange", updateHash);
+    return () => window.removeEventListener("hashchange", updateHash);
+  }, []);
   const base = `/provider/${provider.id}`;
   const publicHref =
     provider.status === "active"
@@ -83,10 +90,13 @@ export function ProviderNavigation({
               </p>
               {group.links.map((link) => {
                 const [path] = link.href.split("#");
+                const linkHash = link.href.includes("#")
+                  ? link.href.slice(link.href.indexOf("#"))
+                  : "";
                 const active =
                   path === "/provider"
-                    ? pathname === "/provider"
-                    : pathname === path;
+                    ? pathname === "/provider" && !hash
+                    : pathname === path && (!linkHash || hash === linkHash);
                 return (
                   <Link
                     aria-current={active ? "page" : undefined}

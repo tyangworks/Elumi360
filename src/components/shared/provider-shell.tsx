@@ -13,7 +13,7 @@ function ProviderWorkspaceNavigation({ messages }: { messages: Messages }) {
       aria-label={messages.providerNavigation}
       className="w-full lg:w-64 lg:shrink-0"
     >
-      <aside className="border-border bg-surface rounded-xl border p-4 lg:sticky lg:top-24">
+      <aside className="border-border bg-surface rounded-xl border p-4 shadow-sm lg:sticky lg:top-24">
         <p className="mb-4 font-semibold">{messages.providerPortal}</p>
         <div className="space-y-1">
           <Link
@@ -90,7 +90,7 @@ export function ProviderShell({
         ) : (
           <ProviderWorkspaceNavigation messages={messages} />
         )}
-        <main className="min-w-0 flex-1 space-y-6">
+        <main className="min-w-0 flex-1 space-y-8">
           {providers ? (
             <ProviderContextSwitcher
               messages={messages}

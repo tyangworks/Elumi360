@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { ProviderShell } from "@/components/shared/provider-shell";
+import { PageHeader } from "@/components/shared/provider-ui";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import { ProviderPortalForm } from "@/modules/providers/portal-form";
@@ -22,8 +23,10 @@ export default async function ProviderCreatePage() {
   return (
     <ProviderShell locale={locale} messages={messages}>
       <section className="mx-auto w-full max-w-4xl space-y-6">
-        <h1 className="text-4xl font-bold">{messages.providerPortalCreate}</h1>
-        <p className="text-muted">{messages.providerPortalDescription}</p>
+        <PageHeader
+          title={messages.providerPortalCreate}
+          description={messages.providerPortalDescription}
+        />
         <ProviderPortalForm messages={messages} taxonomy={taxonomy.options} />
       </section>
     </ProviderShell>
