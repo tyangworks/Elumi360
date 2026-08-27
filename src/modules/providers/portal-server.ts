@@ -73,6 +73,21 @@ export async function getManageableProviders(): Promise<PortalResult> {
   }
 }
 
+export async function getManageableProvider(providerId: string) {
+  if (!(await getVerifiedAuthClaims())) return null;
+  try {
+    const client = await createSupabaseServerClient();
+    const { data, error } = await client.rpc("provider_get_manageable", {
+      p_provider_id: providerId,
+    });
+    return !error && data && !Array.isArray(data) && typeof data.id === "string"
+      ? (data as ManagedProvider)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getProviderWorkspace(): Promise<ProviderWorkspaceResult> {
   if (!(await getVerifiedAuthClaims()))
     return { providers: [], claims: [], error: false };

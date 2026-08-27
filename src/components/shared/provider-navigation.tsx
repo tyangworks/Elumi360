@@ -40,22 +40,22 @@ export function ProviderNavigation({
     {
       label: messages.providerNavOrganization,
       links: [
-        { href: `${base}#profile`, label: messages.providerNavProfile },
-        { href: `${base}#locations`, label: messages.providerNavLocations },
+        { href: `${base}/profile`, label: messages.providerNavProfile },
+        { href: `${base}/locations`, label: messages.providerNavLocations },
       ],
     },
     {
       label: messages.providerNavCourses,
       links: [
-        { href: `${base}#programs`, label: messages.providerNavPrograms },
-        { href: `${base}#sessions`, label: messages.providerNavSessions },
+        { href: `${base}/programs`, label: messages.providerNavPrograms },
+        { href: `${base}/sessions`, label: messages.providerNavSessions },
       ],
     },
     {
       label: messages.providerNavOperations,
       links: [
-        { href: `${base}#occurrences`, label: messages.providerNavOccurrences },
-        { href: `${base}#inventory`, label: messages.providerNavInventory },
+        { href: `${base}/occurrences`, label: messages.providerNavOccurrences },
+        { href: `${base}/inventory`, label: messages.providerNavInventory },
       ],
     },
   ];

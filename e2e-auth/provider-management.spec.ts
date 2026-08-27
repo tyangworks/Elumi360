@@ -30,6 +30,7 @@ test("Provider marketing entry reflects the authenticated workspace state", asyn
 test("Provider management rejects malformed profile input and remains usable on mobile Chinese UI", async ({
   page,
 }) => {
+  test.setTimeout(60000);
   const email = `elumi-provider-management+${Date.now()}@example.com`;
   const password = "LocalProviderManagementPassphrase 123!";
   await page.goto("/provider/sign-up");
@@ -59,6 +60,10 @@ test("Provider management rejects malformed profile input and remains usable on 
   await page.getByRole("button", { name: "Menu" }).click();
   await expect(page.getByRole("link", { name: "Locations" })).toBeVisible();
   await page.getByRole("link", { name: "Profile" }).click();
+  await expect(page).toHaveURL(/\/profile$/);
+  await expect(
+    page.getByRole("heading", { name: "Profile", level: 1 }),
+  ).toBeVisible();
   await page.getByLabel("Social links JSON").fill("not-json");
   await page
     .locator("form")
@@ -73,7 +78,7 @@ test("Provider management rejects malformed profile input and remains usable on 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByLabel("Language").selectOption("zh");
   await expect(
-    page.getByRole("heading", { name: "编辑服务机构资料" }),
+    page.getByRole("heading", { name: "资料", level: 1 }),
   ).toBeVisible();
   const navigation = page.getByRole("navigation", {
     name: "服务机构管理导航",
@@ -87,8 +92,28 @@ test("Provider management rejects malformed profile input and remains usable on 
   await expect(
     navigation.getByRole("link", { name: "容量与名额" }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { name: "课程" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "容量与名额" })).toBeVisible();
+  for (const [name, path] of [
+    ["地点", "locations"],
+    ["课程", "programs"],
+    ["开课计划", "sessions"],
+    ["日程", "occurrences"],
+    ["容量与名额", "inventory"],
+  ] as const) {
+    const moduleLink = navigation.getByRole("link", { name });
+    if (!(await moduleLink.isVisible())) {
+      const menuButton = page.getByRole("button", {
+        name: /打开菜单|关闭菜单/,
+      });
+      await expect(menuButton).toBeVisible({ timeout: 15000 });
+      await menuButton.click();
+    }
+    await expect(moduleLink).toBeVisible();
+    const href = await moduleLink.getAttribute("href");
+    expect(href).toMatch(new RegExp(`/provider/[^/]+/${path}$`));
+    await page.goto(href ?? "");
+    await expect(page).toHaveURL(new RegExp(`/provider/[^/]+/${path}$`));
+    await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+  }
 });
 
 test("claim route preserves Provider context through safe sign-in redirect", async ({
