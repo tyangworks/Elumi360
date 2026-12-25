@@ -1,27 +1,23 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AccountDashboardLayout } from "@/components/shared/account-shell";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { requireVerifiedAuthClaims } from "@/modules/auth/server";
 import { getFamilyChildren, getFamilyFavorites } from "@/modules/families/server";
-import { getNotifications } from "@/modules/inquiries/server";
 import { FamilyChildrenManager } from "@/modules/families/components/family-manager";
 
 export default async function FamilyPage() {
   const claims = await requireVerifiedAuthClaims();
   if (!claims) redirect("/sign-in?next=%2Faccount%2Ffamily");
 
-  const [{ locale }, { children }, { favorites }, { unreadCount }] =
-    await Promise.all([
-      getRequestMessages(),
-      getFamilyChildren(),
-      getFamilyFavorites(),
-      getNotifications(),
-    ]);
+  const [{ locale }, { children }, { favorites }] = await Promise.all([
+    getRequestMessages(),
+    getFamilyChildren(),
+    getFamilyFavorites(),
+  ]);
   const isZh = locale === "zh";
 
   return (
-    <AccountDashboardLayout locale={locale} unreadCount={unreadCount}>
+    <div className="space-y-6">
       <div className="dashboard-card space-y-1 p-6">
         <h1 className="text-2xl font-bold sm:text-3xl">
           {isZh ? "家庭档案与收藏" : "Family & Saved Activities"}
@@ -67,6 +63,6 @@ export default async function FamilyPage() {
           </ul>
         )}
       </section>
-    </AccountDashboardLayout>
+    </div>
   );
 }

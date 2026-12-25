@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { requireVerifiedAuthClaims } from "@/modules/auth/server";
@@ -15,18 +14,15 @@ export default async function FamilyInquiriesPage() {
   const isZh = locale === "zh";
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-6">
-      <div className="space-y-2">
-        <Link className="text-muted text-sm underline" href="/account">
-          ← {isZh ? "返回账户" : "Back to Account"}
-        </Link>
-        <h1 className="text-3xl font-bold">
+    <section className="space-y-6">
+      <div className="dashboard-card space-y-1 p-6">
+        <h1 className="text-2xl font-bold sm:text-3xl">
           {isZh ? "我的咨询" : "My Inquiries"}
         </h1>
       </div>
 
       {inquiries.length === 0 ? (
-        <p className="text-muted text-sm">
+        <p className="dashboard-card text-muted p-6 text-sm">
           {isZh ? "暂无咨询记录。" : "No inquiries sent yet."}
         </p>
       ) : (

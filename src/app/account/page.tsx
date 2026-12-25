@@ -6,8 +6,7 @@ import { requireVerifiedAuthClaims } from "@/modules/auth/server";
 import { getCurrentProfile } from "@/modules/profiles/server";
 import { getFamilyChildren, getFamilyFavorites } from "@/modules/families/server";
 import { getFamilyEnrollments } from "@/modules/enrollments/server";
-import { getFamilyInquiries, getNotifications } from "@/modules/inquiries/server";
-import { AccountDashboardLayout } from "@/components/shared/account-shell";
+import { getFamilyInquiries } from "@/modules/inquiries/server";
 import { Button } from "@/components/ui/button";
 import { getRequestMessages } from "@/lib/i18n/server";
 
@@ -22,7 +21,6 @@ export default async function AccountPage() {
     favoritesData,
     enrollmentsData,
     inquiriesData,
-    notificationsData,
   ] = await Promise.all([
     getRequestMessages(),
     getCurrentProfile(),
@@ -30,15 +28,11 @@ export default async function AccountPage() {
     getFamilyFavorites(),
     getFamilyEnrollments(),
     getFamilyInquiries(),
-    getNotifications(),
   ]);
   const isZh = locale === "zh";
 
   return (
-    <AccountDashboardLayout
-      locale={locale}
-      unreadCount={notificationsData.unreadCount}
-    >
+    <div className="space-y-6">
       {/* Header Card */}
       <div className="dashboard-card flex flex-wrap items-center justify-between gap-4 p-6">
         <div className="space-y-1">
@@ -83,12 +77,12 @@ export default async function AccountPage() {
             {favoritesData.favorites.length}
           </p>
         </Link>
-        <Link href="/account/notifications" className="kpi-card hover:border-border-strong">
+        <Link href="/account/inquiries" className="kpi-card hover:border-border-strong">
           <p className="text-muted text-xs font-medium">
-            {isZh ? "未读通知" : "Unread"}
+            {isZh ? "我的咨询" : "Inquiries"}
           </p>
           <p className="text-accent tabular-nums mt-1.5 text-2xl font-bold">
-            {notificationsData.unreadCount}
+            {inquiriesData.inquiries.length}
           </p>
         </Link>
       </div>
@@ -131,6 +125,6 @@ export default async function AccountPage() {
           </nav>
         </div>
       </div>
-    </AccountDashboardLayout>
+    </div>
   );
 }

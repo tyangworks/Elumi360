@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { getSafeInternalRedirectPath } from "@/modules/auth/redirects";
@@ -17,27 +16,23 @@ export default async function ProfilePage() {
   const { messages } = await getRequestMessages();
 
   return (
-    <section
-      className="mx-auto w-full max-w-2xl space-y-6"
-      aria-labelledby="profile-title"
-    >
-      <div className="space-y-2">
-        <Link className="text-sm underline" href="/account">
-          {messages.backToAccount}
-        </Link>
-        <h1 className="text-3xl font-bold" id="profile-title">
+    <section className="space-y-6" aria-labelledby="profile-title">
+      <div className="dashboard-card space-y-1 p-6">
+        <h1 className="text-2xl font-bold sm:text-3xl" id="profile-title">
           {messages.profile}
         </h1>
-        <p className="text-muted">{messages.profileDescription}</p>
+        <p className="text-muted text-sm">{messages.profileDescription}</p>
       </div>
-      <ProfileForm
-        email={claims.email}
-        initialDisplayName={profile?.display_name ?? null}
-        initialContactPhone={profile?.contact_phone ?? null}
-        initialPreferredLanguage={profile?.preferred_language ?? "en"}
-        initialTimezone={profile?.timezone ?? "UTC"}
-        messages={messages}
-      />
+      <div className="dashboard-card p-6">
+        <ProfileForm
+          email={claims.email}
+          initialDisplayName={profile?.display_name ?? null}
+          initialContactPhone={profile?.contact_phone ?? null}
+          initialPreferredLanguage={profile?.preferred_language ?? "en"}
+          initialTimezone={profile?.timezone ?? "UTC"}
+          messages={messages}
+        />
+      </div>
     </section>
   );
 }

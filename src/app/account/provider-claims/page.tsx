@@ -11,7 +11,6 @@ import {
 } from "@/modules/providers/claim/components/claim-form";
 import { getCurrentProviderClaims } from "@/modules/providers/claim/server";
 import { parseProviderClaimProviderId } from "@/modules/providers/claim/types";
-import { ProviderShell } from "@/components/shared/provider-shell";
 
 export default async function ProviderClaimsPage({
   searchParams,
@@ -30,7 +29,7 @@ export default async function ProviderClaimsPage({
       `/sign-in?next=${encodeURIComponent(getSafeInternalRedirectPath(next, "/account"))}`,
     );
   }
-  const { locale, messages } = await getRequestMessages();
+  const { messages } = await getRequestMessages();
   const providerId = parseProviderClaimProviderId(
     (await searchParams).provider,
   );
@@ -44,77 +43,83 @@ export default async function ProviderClaimsPage({
   );
 
   return (
-    <ProviderShell locale={locale} messages={messages}>
-      <section
-        className="mx-auto w-full max-w-4xl space-y-8"
-        aria-labelledby="provider-claims-title"
-      >
-        <Link className="text-sm underline" href="/account">
-          {messages.backToAccount}
-        </Link>
-        <div className="space-y-2">
-          <p className="text-accent text-xs font-bold tracking-[0.16em] uppercase">
-            {messages.homeEyebrow}
-          </p>
-          <h1
-            className="mt-3 text-4xl font-medium sm:text-6xl"
-            id="provider-claims-title"
-          >
-            {messages.providerClaims}
-          </h1>
-          <p className="text-muted">{messages.providerClaimsDescription}</p>
+    <section
+      className="space-y-6"
+      aria-labelledby="provider-claims-title"
+    >
+      <div className="dashboard-card space-y-2 p-6">
+        <span className="status-pill status-pill-neutral">
+          {messages.homeEyebrow}
+        </span>
+        <h1 className="text-2xl font-bold sm:text-3xl" id="provider-claims-title">
+          {messages.providerClaims}
+        </h1>
+        <p className="text-muted text-sm">{messages.providerClaimsDescription}</p>
+      </div>
+
+      {provider?.status === "found" && provider.provider ? (
+        <div className="dashboard-card space-y-4 p-6">
+          <h2 className="text-xl font-bold">{provider.provider.name}</h2>
+          <ProviderClaimForm
+            messages={messages}
+            providerId={provider.provider.id}
+          />
         </div>
-        {provider?.status === "found" && provider.provider ? (
-          <div className="border-border bg-surface space-y-4 rounded-2xl border p-6 shadow-sm sm:p-8">
-            <h2 className="text-xl font-semibold">{provider.provider.name}</h2>
-            <ProviderClaimForm
-              messages={messages}
-              providerId={provider.provider.id}
-            />
-          </div>
-        ) : providerId ? (
-          <p className="text-danger" role="alert">
-            {messages.providerClaimUnavailable}
-          </p>
-        ) : null}
-        <section
-          aria-labelledby="provider-claims-history-title"
-          className="space-y-3"
+      ) : providerId ? (
+        <p className="text-danger text-sm" role="alert">
+          {messages.providerClaimUnavailable}
+        </p>
+      ) : null}
+
+      <section
+        aria-labelledby="provider-claims-history-title"
+        className="space-y-3"
+      >
+        <h2
+          className="text-lg font-bold"
+          id="provider-claims-history-title"
         >
-          <h2
-            className="text-xl font-semibold"
-            id="provider-claims-history-title"
+          {messages.providerClaimsHistory}
+        </h2>
+        {currentClaims.error ? (
+          <p className="text-danger text-sm" role="alert">
+            {messages.providerClaimsLoadError}
+          </p>
+        ) : claimProviders.length === 0 ? (
+          <p className="dashboard-card text-muted p-6 text-sm">
+            {messages.providerClaimsEmpty}
+          </p>
+        ) : (
+          <ul
+            className="space-y-3"
+            aria-label={messages.providerClaimsHistory}
           >
-            {messages.providerClaimsHistory}
-          </h2>
-          {currentClaims.error ? (
-            <p className="text-danger" role="alert">
-              {messages.providerClaimsLoadError}
-            </p>
-          ) : claimProviders.length === 0 ? (
-            <p className="text-muted">{messages.providerClaimsEmpty}</p>
-          ) : (
-            <ul
-              className="space-y-3"
-              aria-label={messages.providerClaimsHistory}
-            >
-              {claimProviders.map(({ claim, provider: claimProvider }) => (
-                <li
-                  className="border-border bg-surface rounded-xl border p-4"
-                  key={claim.id}
-                >
+            {claimProviders.map(({ claim, provider: claimProvider }) => (
+              <li
+                className="dashboard-card space-y-3 p-5"
+                key={claim.id}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   {claimProvider?.status === "found" &&
                   claimProvider.provider ? (
                     <Link
-                      className="font-medium underline"
+                      className="text-accent font-bold hover:underline"
                       href={`/providers/${claimProvider.provider.slug}`}
                     >
                       {claimProvider.provider.name}
                     </Link>
                   ) : (
-                    <span>{messages.providerClaimUnavailable}</span>
+                    <span className="font-semibold">
+                      {messages.providerClaimUnavailable}
+                    </span>
                   )}
-                  <p className="text-muted mt-3 inline-flex rounded-full bg-[#fff3d8] px-3 py-1 text-sm">
+                  <span
+                    className={`status-pill ${
+                      claim.status === "approved"
+                        ? "status-pill-success"
+                        : "status-pill-warning"
+                    }`}
+                  >
                     {claim.status === "approved"
                       ? messages.providerClaimApproved
                       : claim.status === "rejected"
@@ -124,37 +129,37 @@ export default async function ProviderClaimsPage({
                           : claim.status === "needs_information"
                             ? messages.providerClaimNeedsInformation
                             : messages.providerClaimPending}
-                  </p>
-                  <details className="mt-3 text-sm">
-                    <summary className="cursor-pointer underline">
-                      {messages.providerClaimTimeline}
-                    </summary>
-                    <ol className="text-muted mt-2 list-inside list-disc space-y-1">
-                      <li>{new Date(claim.created_at).toLocaleString()}</li>
-                      {claim.updated_at !== claim.created_at ? (
-                        <li>{new Date(claim.updated_at).toLocaleString()}</li>
-                      ) : null}
-                      {claim.decision_reason ? (
-                        <li>
-                          {messages.providerClaimDecisionReason}:{" "}
-                          {claim.decision_reason}
-                        </li>
-                      ) : null}
-                    </ol>
-                  </details>
-                  {claim.status === "needs_information" ? (
-                    <ProviderClaimResubmissionForm
-                      claimId={claim.id}
-                      declaration={claim.relationship_declaration}
-                      messages={messages}
-                    />
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+                  </span>
+                </div>
+                <details className="text-sm">
+                  <summary className="text-muted cursor-pointer hover:text-foreground">
+                    {messages.providerClaimTimeline}
+                  </summary>
+                  <ol className="text-muted mt-2 list-inside list-disc space-y-1">
+                    <li>{new Date(claim.created_at).toLocaleString()}</li>
+                    {claim.updated_at !== claim.created_at ? (
+                      <li>{new Date(claim.updated_at).toLocaleString()}</li>
+                    ) : null}
+                    {claim.decision_reason ? (
+                      <li>
+                        {messages.providerClaimDecisionReason}:{" "}
+                        {claim.decision_reason}
+                      </li>
+                    ) : null}
+                  </ol>
+                </details>
+                {claim.status === "needs_information" ? (
+                  <ProviderClaimResubmissionForm
+                    claimId={claim.id}
+                    declaration={claim.relationship_declaration}
+                    messages={messages}
+                  />
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
-    </ProviderShell>
+    </section>
   );
 }

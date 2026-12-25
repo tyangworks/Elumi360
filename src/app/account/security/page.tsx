@@ -10,24 +10,25 @@ export default async function AccountSecurityPage() {
   const { messages } = await getRequestMessages();
 
   return (
-    <section
-      className="mx-auto w-full max-w-2xl space-y-6"
-      aria-labelledby="account-security-title"
-    >
-      <Link className="text-sm underline" href="/account">
-        {messages.backToAccount}
-      </Link>
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold" id="account-security-title">
+    <section className="space-y-6" aria-labelledby="account-security-title">
+      <div className="dashboard-card space-y-1 p-6">
+        <h1
+          className="text-2xl font-bold sm:text-3xl"
+          id="account-security-title"
+        >
           {messages.accountSecurity}
         </h1>
-        <p className="text-muted">{messages.accountSecurityDescription}</p>
-      </header>
-      <div className="border-border bg-surface space-y-4 rounded-xl border p-6">
-        <h2 className="text-xl font-semibold">{messages.passwordRecovery}</h2>
-        <p className="text-muted">{messages.passwordRecoveryDescription}</p>
+        <p className="text-muted text-sm">
+          {messages.accountSecurityDescription}
+        </p>
+      </div>
+      <div className="dashboard-card space-y-4 p-6">
+        <h2 className="text-lg font-bold">{messages.passwordRecovery}</h2>
+        <p className="text-muted text-sm">
+          {messages.passwordRecoveryDescription}
+        </p>
         <Link
-          className="bg-accent inline-flex rounded-md px-4 py-3 font-semibold text-white"
+          className="bg-accent hover:bg-accent-strong inline-flex min-h-10 items-center rounded-lg px-4 py-2 text-sm font-semibold text-white"
           href="/auth/recovery"
         >
           {messages.passwordRecovery}

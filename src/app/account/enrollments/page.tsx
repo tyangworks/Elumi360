@@ -17,12 +17,9 @@ export default async function FamilyEnrollmentsPage() {
   const isZh = locale === "zh";
 
   return (
-    <section className="mx-auto w-full max-w-4xl space-y-6">
-      <div className="space-y-2">
-        <Link className="text-muted text-sm underline" href="/account">
-          ← {isZh ? "返回账户" : "Back to Account"}
-        </Link>
-        <h1 className="text-3xl font-bold">
+    <section className="space-y-6">
+      <div className="dashboard-card space-y-1 p-6">
+        <h1 className="text-2xl font-bold sm:text-3xl">
           {isZh ? "我的报名与订单" : "My Enrollments"}
         </h1>
         <p className="text-muted text-sm">

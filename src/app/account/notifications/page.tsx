@@ -17,12 +17,9 @@ export default async function NotificationsPage() {
   const isZh = locale === "zh";
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-6">
-      <div className="space-y-2">
-        <Link className="text-muted text-sm underline" href="/account">
-          ← {isZh ? "返回账户" : "Back to Account"}
-        </Link>
-        <h1 className="text-3xl font-bold">
+    <section className="space-y-6">
+      <div className="dashboard-card space-y-1 p-6">
+        <h1 className="text-2xl font-bold sm:text-3xl">
           {isZh ? "消息通知" : "Notifications"}
           {unreadCount > 0 ? (
             <span className="bg-accent ml-2 rounded-full px-2.5 py-0.5 text-sm text-white">
