@@ -10,6 +10,7 @@ import {
   getDiscoveryPrograms,
   getDiscoveryResults,
 } from "@/modules/discovery/server";
+import { DiscoverNearbyMapView } from "@/modules/discovery/components/nearby-map-view";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { messages } = await getRequestMessages();
@@ -268,43 +269,11 @@ export default async function DiscoverPage({
               description={messages.discoverActivitiesDescription}
             />
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {discovery.cards.map((card) => (
-                <Link
-                  key={card.id}
-                  href={card.href}
-                  className="dashboard-card-hover flex h-full flex-col p-5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="status-pill status-pill-neutral">
-                      {isZh
-                        ? (card.categoryZh ?? messages.providers)
-                        : (card.categoryEn ?? messages.providers)}
-                    </span>
-                    {card.locality ? (
-                      <span className="text-muted text-xs">{card.locality}</span>
-                    ) : null}
-                  </div>
-                  <h3 className="mt-3 text-lg font-bold">
-                    {isZh ? (card.titleZh ?? card.titleEn) : card.titleEn}
-                  </h3>
-                  {(
-                    isZh
-                      ? (card.descriptionZh ?? card.descriptionEn)
-                      : card.descriptionEn
-                  ) ? (
-                    <p className="text-muted mt-2 line-clamp-2 text-sm leading-6">
-                      {isZh
-                        ? (card.descriptionZh ?? card.descriptionEn)
-                        : card.descriptionEn}
-                    </p>
-                  ) : null}
-                  <span className="text-accent mt-auto pt-4 text-sm font-semibold">
-                    {messages.providerExploreAction} →
-                  </span>
-                </Link>
-              ))}
-            </div>
+            <DiscoverNearbyMapView
+              cards={discovery.cards}
+              locale={locale}
+              exploreLabel={messages.providerExploreAction}
+            />
           )}
 
           {!discovery.error && (page > 1 || discovery.hasNextPage) ? (

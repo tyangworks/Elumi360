@@ -40,6 +40,43 @@ export async function addFamilyChildAction(
   return { ok: true };
 }
 
+export async function updateFamilyChildAction(
+  childId: string,
+  formData: FormData,
+): Promise<{ ok: boolean; error?: string }> {
+  const claims = await requireVerifiedAuthClaims();
+  if (!claims || !childId) return { ok: false, error: "unauthorized" };
+
+  const parsed = familyChildSchema.safeParse({
+    display_name: formData.get("display_name") ?? "",
+    birth_year: formData.get("birth_year") ?? "",
+    allergies_notes: formData.get("allergies_notes") ?? "",
+    emergency_contact_name: formData.get("emergency_contact_name") ?? "",
+    emergency_contact_phone: formData.get("emergency_contact_phone") ?? "",
+  });
+
+  if (!parsed.success) {
+    return { ok: false, error: "invalid_input" };
+  }
+
+  const client = await createSupabaseServerClient();
+  const { error } = await (client as unknown as FamilyUpdateClient)
+    .from("family_children")
+    .update({
+      display_name: parsed.data.display_name,
+      birth_year: parsed.data.birth_year ?? null,
+      allergies_notes: parsed.data.allergies_notes,
+      emergency_contact_name: parsed.data.emergency_contact_name,
+      emergency_contact_phone: parsed.data.emergency_contact_phone,
+    })
+    .eq("id", childId)
+    .eq("profile_id", claims.sub);
+
+  if (error) return { ok: false, error: "save_failed" };
+  revalidatePath("/account/family");
+  return { ok: true };
+}
+
 export async function deleteFamilyChildAction(
   childId: string,
 ): Promise<{ ok: boolean }> {
@@ -96,6 +133,19 @@ export async function toggleFavoriteAction(
   if (revalidateSlug) revalidatePath(`/providers/${revalidateSlug}`);
   return { ok: !error, favorited: !error };
 }
+
+type FamilyUpdateClient = {
+  from: (table: string) => {
+    update: (values: Record<string, unknown>) => {
+      eq: (
+        col: string,
+        val: string,
+      ) => {
+        eq: (col2: string, val2: string) => Promise<{ error: unknown }>;
+      };
+    };
+  };
+};
 
 type FamilyMutationClient = {
   from: (table: string) => {
