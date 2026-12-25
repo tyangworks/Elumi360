@@ -92,12 +92,18 @@ function Footer({ messages }: { messages: Messages }) {
     <footer className="border-border bg-surface border-t">
       <div className="text-muted mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <span>{messages.brand}</span>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           <Link className="underline" href="/discover">
             {messages.discoverFooterFamilies}
           </Link>
           <Link className="underline" href="/for-providers">
             {messages.forProviders}
+          </Link>
+          <Link className="underline" href="/privacy">
+            Privacy
+          </Link>
+          <Link className="underline" href="/terms">
+            Terms
           </Link>
         </div>
       </div>

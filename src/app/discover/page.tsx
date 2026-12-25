@@ -168,7 +168,7 @@ export default async function DiscoverPage({
           className="space-y-5"
         >
           <h2 id="discover-programs-title" className="text-2xl font-semibold">
-            {locale === "zh" ? "项目" : "Programs"}
+            {locale === "zh" ? "课程" : "Programs"}
           </h2>
           {programs.error ? (
             <ErrorState
@@ -178,7 +178,7 @@ export default async function DiscoverPage({
           ) : programs.programs.length === 0 ? (
             <p className="text-muted">
               {locale === "zh"
-                ? "暂无匹配的已发布项目。"
+                ? "暂无匹配的已发布课程。"
                 : "No matching published programs yet."}
             </p>
           ) : (

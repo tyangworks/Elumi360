@@ -56,6 +56,10 @@ export function ProviderNavigation({
       links: [
         { href: `${base}/occurrences`, label: messages.providerNavOccurrences },
         { href: `${base}/inventory`, label: messages.providerNavInventory },
+        { href: `${base}/enrollments`, label: "Enrollments / 报名名单" },
+        { href: `${base}/inquiries`, label: "Inquiries / 家长咨询" },
+        { href: `${base}/payments`, label: "Payments / 收款与佣金" },
+        { href: `${base}/team`, label: "Team / 团队邀请" },
       ],
     },
   ];

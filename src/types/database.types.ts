@@ -135,6 +135,214 @@ export type Database = {
           },
         ];
       };
+      enrollments: {
+        Row: {
+          cancelled_at: string | null;
+          checkout_session_id: string | null;
+          child_id: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          currency: string;
+          family_profile_id: string;
+          id: string;
+          notes: string | null;
+          occurrence_id: string;
+          payment_intent_id: string | null;
+          payment_mode: string;
+          platform_fee_cents: number;
+          program_id: string;
+          provider_id: string;
+          provider_payout_cents: number;
+          quantity: number;
+          session_id: string;
+          status: string;
+          subtotal_cents: number;
+          unit_price_cents: number;
+          updated_at: string;
+        };
+        Insert: {
+          cancelled_at?: string | null;
+          checkout_session_id?: string | null;
+          child_id?: string | null;
+          confirmed_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          family_profile_id: string;
+          id?: string;
+          notes?: string | null;
+          occurrence_id: string;
+          payment_intent_id?: string | null;
+          payment_mode?: string;
+          platform_fee_cents?: number;
+          program_id: string;
+          provider_id: string;
+          provider_payout_cents?: number;
+          quantity?: number;
+          session_id: string;
+          status?: string;
+          subtotal_cents?: number;
+          unit_price_cents?: number;
+          updated_at?: string;
+        };
+        Update: {
+          cancelled_at?: string | null;
+          checkout_session_id?: string | null;
+          child_id?: string | null;
+          confirmed_at?: string | null;
+          created_at?: string;
+          currency?: string;
+          family_profile_id?: string;
+          id?: string;
+          notes?: string | null;
+          occurrence_id?: string;
+          payment_intent_id?: string | null;
+          payment_mode?: string;
+          platform_fee_cents?: number;
+          program_id?: string;
+          provider_id?: string;
+          provider_payout_cents?: number;
+          quantity?: number;
+          session_id?: string;
+          status?: string;
+          subtotal_cents?: number;
+          unit_price_cents?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "enrollments_child_id_fkey";
+            columns: ["child_id"];
+            isOneToOne: false;
+            referencedRelation: "family_children";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "enrollments_family_profile_id_fkey";
+            columns: ["family_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "enrollments_occurrence_id_fkey";
+            columns: ["occurrence_id"];
+            isOneToOne: false;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "enrollments_program_id_fkey";
+            columns: ["program_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "enrollments_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "enrollments_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      family_children: {
+        Row: {
+          allergies_notes: string | null;
+          birth_year: number | null;
+          created_at: string;
+          display_name: string;
+          emergency_contact_name: string | null;
+          emergency_contact_phone: string | null;
+          id: string;
+          profile_id: string;
+          updated_at: string;
+        };
+        Insert: {
+          allergies_notes?: string | null;
+          birth_year?: number | null;
+          created_at?: string;
+          display_name: string;
+          emergency_contact_name?: string | null;
+          emergency_contact_phone?: string | null;
+          id?: string;
+          profile_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          allergies_notes?: string | null;
+          birth_year?: number | null;
+          created_at?: string;
+          display_name?: string;
+          emergency_contact_name?: string | null;
+          emergency_contact_phone?: string | null;
+          id?: string;
+          profile_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "family_children_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      family_favorites: {
+        Row: {
+          created_at: string;
+          id: string;
+          profile_id: string;
+          program_id: string | null;
+          provider_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          id?: string;
+          profile_id: string;
+          program_id?: string | null;
+          provider_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          profile_id?: string;
+          program_id?: string | null;
+          provider_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "family_favorites_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "family_favorites_program_id_fkey";
+            columns: ["program_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "family_favorites_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       locations: {
         Row: {
           address_line1: string | null;
@@ -190,6 +398,53 @@ export type Database = {
             columns: ["provider_id"];
             isOneToOne: false;
             referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          body_en: string;
+          body_zh: string;
+          created_at: string;
+          href: string | null;
+          id: string;
+          profile_id: string;
+          read_at: string | null;
+          title_en: string;
+          title_zh: string;
+          type: string;
+        };
+        Insert: {
+          body_en: string;
+          body_zh: string;
+          created_at?: string;
+          href?: string | null;
+          id?: string;
+          profile_id: string;
+          read_at?: string | null;
+          title_en: string;
+          title_zh: string;
+          type: string;
+        };
+        Update: {
+          body_en?: string;
+          body_zh?: string;
+          created_at?: string;
+          href?: string | null;
+          id?: string;
+          profile_id?: string;
+          read_at?: string | null;
+          title_en?: string;
+          title_zh?: string;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "notifications_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -295,6 +550,76 @@ export type Database = {
           },
         ];
       };
+      payment_records: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          currency: string;
+          enrollment_id: string;
+          external_reference: string | null;
+          family_profile_id: string;
+          id: string;
+          kind: string;
+          payment_mode: string;
+          platform_fee_cents: number;
+          provider_id: string;
+          provider_payout_cents: number;
+          status: string;
+        };
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          currency?: string;
+          enrollment_id: string;
+          external_reference?: string | null;
+          family_profile_id: string;
+          id?: string;
+          kind: string;
+          payment_mode: string;
+          platform_fee_cents?: number;
+          provider_id: string;
+          provider_payout_cents?: number;
+          status: string;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          currency?: string;
+          enrollment_id?: string;
+          external_reference?: string | null;
+          family_profile_id?: string;
+          id?: string;
+          kind?: string;
+          payment_mode?: string;
+          platform_fee_cents?: number;
+          provider_id?: string;
+          provider_payout_cents?: number;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payment_records_enrollment_id_fkey";
+            columns: ["enrollment_id"];
+            isOneToOne: false;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_records_family_profile_id_fkey";
+            columns: ["family_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payment_records_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       platform_role_assignments: {
         Row: {
           created_at: string;
@@ -390,10 +715,12 @@ export type Database = {
           age_max: number | null;
           age_min: number | null;
           created_at: string;
+          currency: string;
           description_en: string | null;
           description_zh: string | null;
           id: string;
           media: Json;
+          price_cents: number | null;
           provider_id: string;
           short_description_en: string | null;
           short_description_zh: string | null;
@@ -409,10 +736,12 @@ export type Database = {
           age_max?: number | null;
           age_min?: number | null;
           created_at?: string;
+          currency?: string;
           description_en?: string | null;
           description_zh?: string | null;
           id?: string;
           media?: Json;
+          price_cents?: number | null;
           provider_id: string;
           short_description_en?: string | null;
           short_description_zh?: string | null;
@@ -428,10 +757,12 @@ export type Database = {
           age_max?: number | null;
           age_min?: number | null;
           created_at?: string;
+          currency?: string;
           description_en?: string | null;
           description_zh?: string | null;
           id?: string;
           media?: Json;
+          price_cents?: number | null;
           provider_id?: string;
           short_description_en?: string | null;
           short_description_zh?: string | null;
@@ -793,6 +1124,144 @@ export type Database = {
           },
         ];
       };
+      provider_inquiries: {
+        Row: {
+          created_at: string;
+          family_profile_id: string;
+          id: string;
+          message: string;
+          program_id: string | null;
+          provider_id: string;
+          replied_at: string | null;
+          replied_by_profile_id: string | null;
+          reply_message: string | null;
+          status: string;
+          subject: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          family_profile_id: string;
+          id?: string;
+          message: string;
+          program_id?: string | null;
+          provider_id: string;
+          replied_at?: string | null;
+          replied_by_profile_id?: string | null;
+          reply_message?: string | null;
+          status?: string;
+          subject: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          family_profile_id?: string;
+          id?: string;
+          message?: string;
+          program_id?: string | null;
+          provider_id?: string;
+          replied_at?: string | null;
+          replied_by_profile_id?: string | null;
+          reply_message?: string | null;
+          status?: string;
+          subject?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_inquiries_family_profile_id_fkey";
+            columns: ["family_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_inquiries_program_id_fkey";
+            columns: ["program_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_inquiries_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_inquiries_replied_by_profile_id_fkey";
+            columns: ["replied_by_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      provider_invitations: {
+        Row: {
+          accepted_by_profile_id: string | null;
+          created_at: string;
+          email: string;
+          expires_at: string;
+          id: string;
+          invited_by_profile_id: string;
+          provider_id: string;
+          role: Database["public"]["Enums"]["provider_membership_role"];
+          status: string;
+          token: string;
+          updated_at: string;
+        };
+        Insert: {
+          accepted_by_profile_id?: string | null;
+          created_at?: string;
+          email: string;
+          expires_at?: string;
+          id?: string;
+          invited_by_profile_id: string;
+          provider_id: string;
+          role?: Database["public"]["Enums"]["provider_membership_role"];
+          status?: string;
+          token: string;
+          updated_at?: string;
+        };
+        Update: {
+          accepted_by_profile_id?: string | null;
+          created_at?: string;
+          email?: string;
+          expires_at?: string;
+          id?: string;
+          invited_by_profile_id?: string;
+          provider_id?: string;
+          role?: Database["public"]["Enums"]["provider_membership_role"];
+          status?: string;
+          token?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_invitations_accepted_by_profile_id_fkey";
+            columns: ["accepted_by_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_invitations_invited_by_profile_id_fkey";
+            columns: ["invited_by_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_invitations_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       provider_memberships: {
         Row: {
           created_at: string;
@@ -835,6 +1304,50 @@ export type Database = {
           },
         ];
       };
+      provider_payment_accounts: {
+        Row: {
+          charges_enabled: boolean;
+          created_at: string;
+          currency: string;
+          onboarding_status: string;
+          payouts_enabled: boolean;
+          platform_fee_bps: number;
+          provider_id: string;
+          stripe_connect_account_id: string | null;
+          updated_at: string;
+        };
+        Insert: {
+          charges_enabled?: boolean;
+          created_at?: string;
+          currency?: string;
+          onboarding_status?: string;
+          payouts_enabled?: boolean;
+          platform_fee_bps?: number;
+          provider_id: string;
+          stripe_connect_account_id?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          charges_enabled?: boolean;
+          created_at?: string;
+          currency?: string;
+          onboarding_status?: string;
+          payouts_enabled?: boolean;
+          platform_fee_bps?: number;
+          provider_id?: string;
+          stripe_connect_account_id?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_payment_accounts_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: true;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       provider_provider_types: {
         Row: {
           created_at: string;
@@ -864,6 +1377,70 @@ export type Database = {
             columns: ["provider_type_id"];
             isOneToOne: false;
             referencedRelation: "provider_types";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      provider_reviews: {
+        Row: {
+          author_profile_id: string;
+          body: string;
+          created_at: string;
+          id: string;
+          program_id: string | null;
+          provider_id: string;
+          rating: number;
+          status: string;
+          title: string;
+          updated_at: string;
+          verified_enrollment: boolean;
+        };
+        Insert: {
+          author_profile_id: string;
+          body: string;
+          created_at?: string;
+          id?: string;
+          program_id?: string | null;
+          provider_id: string;
+          rating: number;
+          status?: string;
+          title: string;
+          updated_at?: string;
+          verified_enrollment?: boolean;
+        };
+        Update: {
+          author_profile_id?: string;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          program_id?: string | null;
+          provider_id?: string;
+          rating?: number;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+          verified_enrollment?: boolean;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_reviews_author_profile_id_fkey";
+            columns: ["author_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_reviews_program_id_fkey";
+            columns: ["program_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_reviews_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
             referencedColumns: ["id"];
           },
         ];
@@ -1070,8 +1647,10 @@ export type Database = {
       sessions: {
         Row: {
           created_at: string;
+          currency: string;
           ends_on: string | null;
           id: string;
+          price_cents: number | null;
           program_id: string;
           recurrence: Json;
           slug: string;
@@ -1085,8 +1664,10 @@ export type Database = {
         };
         Insert: {
           created_at?: string;
+          currency?: string;
           ends_on?: string | null;
           id?: string;
+          price_cents?: number | null;
           program_id: string;
           recurrence?: Json;
           slug: string;
@@ -1100,8 +1681,10 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          currency?: string;
           ends_on?: string | null;
           id?: string;
+          price_cents?: number | null;
           program_id?: string;
           recurrence?: Json;
           slug?: string;
@@ -1170,6 +1753,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      accept_provider_invitation: {
+        Args: { p_token: string };
+        Returns: string;
+      };
       admin_apply_activity_category_match: {
         Args: { p_category_id: string };
         Returns: number;
@@ -1301,10 +1888,12 @@ export type Database = {
           age_max: number | null;
           age_min: number | null;
           created_at: string;
+          currency: string;
           description_en: string | null;
           description_zh: string | null;
           id: string;
           media: Json;
+          price_cents: number | null;
           provider_id: string;
           short_description_en: string | null;
           short_description_zh: string | null;
@@ -1390,8 +1979,10 @@ export type Database = {
         Args: { p_provider_id: string };
         Returns: {
           created_at: string;
+          currency: string;
           ends_on: string | null;
           id: string;
+          price_cents: number | null;
           program_id: string;
           recurrence: Json;
           slug: string;
@@ -1477,6 +2068,39 @@ export type Database = {
         Args: { p_locations: Json; p_provider_id: string };
         Returns: number;
       };
+      cancel_enrollment: {
+        Args: { p_enrollment_id: string };
+        Returns: {
+          cancelled_at: string | null;
+          checkout_session_id: string | null;
+          child_id: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          currency: string;
+          family_profile_id: string;
+          id: string;
+          notes: string | null;
+          occurrence_id: string;
+          payment_intent_id: string | null;
+          payment_mode: string;
+          platform_fee_cents: number;
+          program_id: string;
+          provider_id: string;
+          provider_payout_cents: number;
+          quantity: number;
+          session_id: string;
+          status: string;
+          subtotal_cents: number;
+          unit_price_cents: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "enrollments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       claim_evidence_storage_insert_allowed: {
         Args: { p_name: string };
         Returns: boolean;
@@ -1484,6 +2108,82 @@ export type Database = {
       cleanup_provider_claim_evidence: {
         Args: { p_claim_id: string; p_storage_path: string };
         Returns: boolean;
+      };
+      confirm_enrollment_payment: {
+        Args: {
+          p_checkout_session_id?: string;
+          p_enrollment_id: string;
+          p_payment_intent_id?: string;
+        };
+        Returns: {
+          cancelled_at: string | null;
+          checkout_session_id: string | null;
+          child_id: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          currency: string;
+          family_profile_id: string;
+          id: string;
+          notes: string | null;
+          occurrence_id: string;
+          payment_intent_id: string | null;
+          payment_mode: string;
+          platform_fee_cents: number;
+          program_id: string;
+          provider_id: string;
+          provider_payout_cents: number;
+          quantity: number;
+          session_id: string;
+          status: string;
+          subtotal_cents: number;
+          unit_price_cents: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "enrollments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      create_enrollment_hold: {
+        Args: {
+          p_child_id?: string;
+          p_notes?: string;
+          p_occurrence_id: string;
+          p_payment_mode?: string;
+          p_quantity?: number;
+        };
+        Returns: {
+          cancelled_at: string | null;
+          checkout_session_id: string | null;
+          child_id: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          currency: string;
+          family_profile_id: string;
+          id: string;
+          notes: string | null;
+          occurrence_id: string;
+          payment_intent_id: string | null;
+          payment_mode: string;
+          platform_fee_cents: number;
+          program_id: string;
+          provider_id: string;
+          provider_payout_cents: number;
+          quantity: number;
+          session_id: string;
+          status: string;
+          subtotal_cents: number;
+          unit_price_cents: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "enrollments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       get_admin_audit_events: {
         Args: {
@@ -1896,10 +2596,12 @@ export type Database = {
           age_max: number | null;
           age_min: number | null;
           created_at: string;
+          currency: string;
           description_en: string | null;
           description_zh: string | null;
           id: string;
           media: Json;
+          price_cents: number | null;
           provider_id: string;
           short_description_en: string | null;
           short_description_zh: string | null;
@@ -1921,8 +2623,10 @@ export type Database = {
         Args: { p_provider_id: string };
         Returns: {
           created_at: string;
+          currency: string;
           ends_on: string | null;
           id: string;
+          price_cents: number | null;
           program_id: string;
           recurrence: Json;
           slug: string;
@@ -2108,10 +2812,12 @@ export type Database = {
           age_max: number | null;
           age_min: number | null;
           created_at: string;
+          currency: string;
           description_en: string | null;
           description_zh: string | null;
           id: string;
           media: Json;
+          price_cents: number | null;
           provider_id: string;
           short_description_en: string | null;
           short_description_zh: string | null;
@@ -2133,8 +2839,10 @@ export type Database = {
         Args: { p_provider_id: string };
         Returns: {
           created_at: string;
+          currency: string;
           ends_on: string | null;
           id: string;
+          price_cents: number | null;
           program_id: string;
           recurrence: Json;
           slug: string;

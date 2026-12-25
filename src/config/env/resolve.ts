@@ -133,12 +133,17 @@ export function resolveEnvironmentConfig(input: RawEnvironment): Readonly<{
   logLevel: LogLevel;
   googleOAuthEnabled: boolean;
   runtimeId?: string;
+  stripeSecretKey?: string;
+  stripeWebhookSecret?: string;
 }> {
+  const parsed = parseInput(input);
   return Object.freeze({
     environment: resolveEnvironment(input),
     baseUrl: resolveBaseUrl(input),
     logLevel: resolveLogLevel(input),
     googleOAuthEnabled: resolveGoogleOAuthEnabled(input),
-    runtimeId: parseInput(input).ELUMI_RUNTIME_ID,
+    runtimeId: parsed.ELUMI_RUNTIME_ID,
+    stripeSecretKey: parsed.STRIPE_SECRET_KEY,
+    stripeWebhookSecret: parsed.STRIPE_WEBHOOK_SECRET,
   });
 }

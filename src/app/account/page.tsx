@@ -11,7 +11,8 @@ export default async function AccountPage() {
   const claims = await requireVerifiedAuthClaims();
   if (!claims) redirect("/sign-in?next=%2Faccount");
   const { profile } = await getCurrentProfile();
-  const { messages } = await getRequestMessages();
+  const { locale, messages } = await getRequestMessages();
+  const isZh = locale === "zh";
 
   return (
     <section
@@ -25,6 +26,18 @@ export default async function AccountPage() {
       {profile?.display_name ? <p>{profile.display_name}</p> : null}
       {claims.email ? <p className="text-muted">{claims.email}</p> : null}
       <nav aria-label={messages.providerNavigation} className="grid gap-3">
+        <Link className="underline" href="/account/family">
+          {isZh ? "家庭档案与收藏" : "Family & Saved Activities"}
+        </Link>
+        <Link className="underline" href="/account/enrollments">
+          {isZh ? "我的报名与订单" : "My Enrollments"}
+        </Link>
+        <Link className="underline" href="/account/inquiries">
+          {isZh ? "我的咨询" : "My Inquiries"}
+        </Link>
+        <Link className="underline" href="/account/notifications">
+          {isZh ? "消息通知" : "Notifications"}
+        </Link>
         <Link className="underline" href="/provider?provider=all">
           {messages.providerPortalMyProviders}
         </Link>

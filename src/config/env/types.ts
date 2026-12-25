@@ -23,6 +23,8 @@ export type RawEnvironment = {
   VERCEL_ENV?: string;
   VERCEL_URL?: string;
   VERCEL_PROJECT_PRODUCTION_URL?: string;
+  STRIPE_SECRET_KEY?: string;
+  STRIPE_WEBHOOK_SECRET?: string;
 };
 
 export type ResolvedEnvironment = Readonly<{
@@ -31,4 +33,6 @@ export type ResolvedEnvironment = Readonly<{
   logLevel: LogLevel;
   googleOAuthEnabled: boolean;
   runtimeId?: string;
+  stripeSecretKey?: string;
+  stripeWebhookSecret?: string;
 }>;

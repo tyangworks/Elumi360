@@ -44,6 +44,29 @@ vi.mock("@/modules/inventory/server", () => ({ getPublicOccurrenceInventory }));
 vi.mock("@/modules/providers/server/membership", () => ({
   hasCurrentProviderMembership,
 }));
+vi.mock("@/modules/families/server", () => ({
+  getFamilyChildren: vi.fn(async () => ({ children: [], error: false })),
+  isProviderFavorited: vi.fn(async () => false),
+}));
+vi.mock("@/modules/reviews/server", () => ({
+  getPublicProviderReviews: vi.fn(async () => ({
+    reviews: [],
+    summary: { averageRating: null, reviewCount: 0 },
+    error: false,
+  })),
+}));
+vi.mock("@/modules/families/components/favorite-button", () => ({
+  FavoriteButton: () => <button type="button">Save</button>,
+}));
+vi.mock("@/modules/enrollments/components/enroll-form", () => ({
+  EnrollButtonForm: () => <button type="button">Enroll</button>,
+}));
+vi.mock("@/modules/reviews/components/review-form", () => ({
+  ReviewForm: () => <form aria-label="Review form" />,
+}));
+vi.mock("@/modules/inquiries/components/inquiry-form", () => ({
+  InquiryForm: () => <form aria-label="Inquiry form" />,
+}));
 
 describe("Provider detail claim CTA", () => {
   afterEach(() => cleanup());

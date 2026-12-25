@@ -33,6 +33,8 @@ export const rawServerEnvSchema = z.object({
   VERCEL_ENV: z.string().optional(),
   VERCEL_URL: z.string().optional(),
   VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
+  STRIPE_SECRET_KEY: z.string().trim().min(1).optional(),
+  STRIPE_WEBHOOK_SECRET: z.string().trim().min(1).optional(),
 });
 
 export type ParsedEnvironment = z.infer<typeof rawServerEnvSchema>;

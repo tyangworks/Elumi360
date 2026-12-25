@@ -19,6 +19,15 @@ import { getPublicSessions } from "@/modules/sessions/server";
 import { getPublicOccurrences } from "@/modules/occurrences/server";
 import { getPublicOccurrenceInventory } from "@/modules/inventory/server";
 import { hasCurrentProviderMembership } from "@/modules/providers/server/membership";
+import {
+  getFamilyChildren,
+  isProviderFavorited,
+} from "@/modules/families/server";
+import { FavoriteButton } from "@/modules/families/components/favorite-button";
+import { EnrollButtonForm } from "@/modules/enrollments/components/enroll-form";
+import { getPublicProviderReviews } from "@/modules/reviews/server";
+import { ReviewForm } from "@/modules/reviews/components/review-form";
+import { InquiryForm } from "@/modules/inquiries/components/inquiry-form";
 
 const socialLabels: Record<string, string> = {
   facebook: "Facebook",
@@ -81,12 +90,27 @@ export default async function ProviderDetailPage({
   }
 
   const provider = result.provider;
-  const locations = await getPublicLocations(provider.id);
-  const programs = await getPublicPrograms(provider.id);
-  const sessions = await getPublicSessions(provider.id);
-  const occurrences = await getPublicOccurrences(provider.id);
-  const publicInventory = await getPublicOccurrenceInventory(provider.id);
-  const claims = await getVerifiedAuthClaims();
+  const [
+    locations,
+    programs,
+    sessions,
+    occurrences,
+    publicInventory,
+    claims,
+    reviewsData,
+    favorited,
+    familyChildrenData,
+  ] = await Promise.all([
+    getPublicLocations(provider.id),
+    getPublicPrograms(provider.id),
+    getPublicSessions(provider.id),
+    getPublicOccurrences(provider.id),
+    getPublicOccurrenceInventory(provider.id),
+    getVerifiedAuthClaims(),
+    getPublicProviderReviews(provider.id),
+    isProviderFavorited(provider.id),
+    getFamilyChildren(),
+  ]);
   let currentViewerIsProviderMember = false;
   try {
     currentViewerIsProviderMember = await hasCurrentProviderMembership(
@@ -348,9 +372,14 @@ export default async function ProviderDetailPage({
                           className="border-border rounded-md border p-4"
                         >
                           <p className="font-semibold">
-                            {new Date(occurrence.starts_at).toLocaleString(
-                              locale,
-                            )}
+                            {new Intl.DateTimeFormat(
+                              locale === "zh" ? "zh-CN" : "en-CA",
+                              {
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                                timeZone: occurrence.timezone,
+                              },
+                            ).format(new Date(occurrence.starts_at))}
                           </p>
                           <p className="text-muted mt-2 text-sm">
                             {occurrence.timezone}
@@ -390,12 +419,31 @@ export default async function ProviderDetailPage({
                           key={item.occurrence_id}
                         >
                           <p className="font-semibold">
-                            {new Date(item.starts_at).toLocaleString(locale)}
+                            {new Intl.DateTimeFormat(
+                              locale === "zh" ? "zh-CN" : "en-CA",
+                              {
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                                timeZone: item.timezone,
+                              },
+                            ).format(new Date(item.starts_at))}
                           </p>
                           <p className="text-muted mt-2 text-sm">
                             {locale === "zh" ? "剩余" : "Remaining"}:{" "}
                             {item.remaining_capacity} / {item.capacity}
                           </p>
+                          {claims ? (
+                            <EnrollButtonForm
+                              occurrenceId={item.occurrence_id}
+                              locale={locale}
+                              childrenOptions={familyChildrenData.children.map(
+                                (c) => ({
+                                  id: c.id,
+                                  display_name: c.display_name,
+                                }),
+                              )}
+                            />
+                          ) : null}
                         </li>
                       ))}
                     </ul>
@@ -464,7 +512,7 @@ export default async function ProviderDetailPage({
                   aria-labelledby="provider-programs"
                 >
                   <h2 id="provider-programs" className="text-lg font-semibold">
-                    {locale === "zh" ? "项目" : "Programs"}
+                    {locale === "zh" ? "课程" : "Programs"}
                   </h2>
                   {programs.error ? (
                     <p className="text-danger text-sm" role="alert">
@@ -473,7 +521,7 @@ export default async function ProviderDetailPage({
                   ) : programs.programs.length === 0 ? (
                     <p className="text-muted text-sm">
                       {locale === "zh"
-                        ? "暂无已发布项目。"
+                        ? "暂无已发布课程。"
                         : "No published programs yet."}
                     </p>
                   ) : (
@@ -556,6 +604,64 @@ export default async function ProviderDetailPage({
                     ).format(new Date(provider.updated_at))}
                   </p>
                 ) : null}
+                <section
+                  className="mt-8 space-y-4"
+                  aria-labelledby="provider-reviews"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 id="provider-reviews" className="text-lg font-semibold">
+                      {locale === "zh" ? "家长评价" : "Reviews"}
+                    </h2>
+                    {reviewsData.summary.reviewCount > 0 ? (
+                      <span className="text-accent text-sm font-semibold">
+                        ★ {reviewsData.summary.averageRating} (
+                        {reviewsData.summary.reviewCount})
+                      </span>
+                    ) : null}
+                  </div>
+                  {reviewsData.reviews.length === 0 ? (
+                    <p className="text-muted text-sm">
+                      {locale === "zh"
+                        ? "暂无评价，欢迎分享您的真实体验。"
+                        : "No reviews yet."}
+                    </p>
+                  ) : (
+                    <ul className="space-y-3">
+                      {reviewsData.reviews.map((rev) => (
+                        <li
+                          key={rev.id}
+                          className="border-border rounded-md border p-4 text-sm"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <strong>{rev.title}</strong>
+                            <span className="text-accent font-semibold">
+                              {"★".repeat(rev.rating)}
+                            </span>
+                          </div>
+                          <p className="text-muted mt-1">{rev.body}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {claims ? (
+                    <ReviewForm
+                      providerId={provider.id}
+                      providerSlug={provider.slug}
+                      locale={locale}
+                    />
+                  ) : null}
+                </section>
+                {claims && !currentViewerIsProviderMember ? (
+                  <section
+                    className="mt-8 space-y-3"
+                    aria-labelledby="provider-inquiry"
+                  >
+                    <h2 id="provider-inquiry" className="text-lg font-semibold">
+                      {locale === "zh" ? "在线咨询机构" : "Ask this Provider"}
+                    </h2>
+                    <InquiryForm providerId={provider.id} locale={locale} />
+                  </section>
+                ) : null}
                 {!currentViewerIsProviderMember ? (
                   <div className="bg-surface-muted mt-8 rounded-xl border-l-4 border-[#e5b34f] p-4">
                     <h2 className="text-base font-semibold">
@@ -582,7 +688,7 @@ export default async function ProviderDetailPage({
                 ) : null}
               </div>
               {!currentViewerIsProviderMember ? (
-                <div className="lg:min-w-48">
+                <div className="flex flex-col gap-3 lg:min-w-48">
                   <Link
                     className="bg-accent hover:bg-accent-strong inline-flex min-h-11 w-full items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white"
                     href={
@@ -593,6 +699,14 @@ export default async function ProviderDetailPage({
                   >
                     {messages.providerClaimAction}
                   </Link>
+                  {claims ? (
+                    <FavoriteButton
+                      providerId={provider.id}
+                      providerSlug={provider.slug}
+                      initialFavorited={favorited}
+                      locale={locale}
+                    />
+                  ) : null}
                 </div>
               ) : null}
             </div>
