@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import type { Messages } from "@/lib/i18n/messages";
 import type { LocationRow } from "@/modules/locations/types";
@@ -26,12 +27,12 @@ export function OccurrenceManager({
   occurrences,
   locations,
   locale,
-  messages,
   error,
 }: Props) {
   const zh = locale === "zh";
   const [pending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [cancelId, setCancelId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const label = (en: string, cn: string) => (zh ? cn : en);
   const bySession = new Map<string, OccurrenceRow[]>();
@@ -54,13 +55,29 @@ export function OccurrenceManager({
       parts.find((part) => part.type === name)?.value ?? "";
     return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
   };
+  const run = (work: () => Promise<void>) => {
+    if (pending || error) return;
+    startTransition(async () => {
+      try {
+        await work();
+      } catch {
+        setFeedback(
+          label(
+            "Connection interrupted. Check the list before retrying.",
+            "连接中断，请核对列表后再重试。",
+          ),
+        );
+      }
+    });
+  };
   const submit = (
     sessionId: string,
     formData: FormData,
+    form: HTMLFormElement,
     occurrence?: OccurrenceRow,
   ) => {
     setFeedback(null);
-    startTransition(async () => {
+    run(async () => {
       const result = occurrence
         ? await updateOccurrence(
             occurrence.id,
@@ -71,7 +88,7 @@ export function OccurrenceManager({
         : await createOccurrence(sessionId, providerId, formData);
       setFeedback(
         result.status === "success"
-          ? messages.providerLocationSaved
+          ? label("Class date saved.", "上课场次已保存。")
           : result.status === "conflict"
             ? label(
                 "This occurrence changed. Reload before saving.",
@@ -79,7 +96,10 @@ export function OccurrenceManager({
               )
             : label("Occurrence could not be saved.", "无法保存日程。"),
       );
-      if (result.status === "success") setEditingId(null);
+      if (result.status === "success") {
+        if (!occurrence) form.reset();
+        setEditingId(null);
+      }
     });
   };
   const fields = (occurrence?: OccurrenceRow, allowedLocations = locations) => (
@@ -148,8 +168,8 @@ export function OccurrenceManager({
       </h2>
       <p className="text-muted mt-1 text-sm">
         {label(
-          "Dated events with explicit timezone. No capacity, booking, attendance, or payment is represented.",
-          "带有明确时区的日程。不代表容量、预订、出席或付款。",
+          "Enter local times at the teaching location. Set capacity after saving each class date.",
+          "请按上课地点的时区填写起止时间。保存场次后，请继续设置名额。",
         )}
       </p>
       {error ? (
@@ -163,8 +183,20 @@ export function OccurrenceManager({
         </p>
       ) : null}
       <div className="mt-4 grid gap-4">
+        {!error && !sessions.length ? (
+          <Link
+            className="text-accent underline"
+            href={"/provider/" + providerId + "/sessions"}
+          >
+            {label("Create a session first", "请先创建开课计划")} →
+          </Link>
+        ) : null}
         {sessions.map((session) => (
-          <div className="border-border rounded-md border p-4" key={session.id}>
+          <div
+            className="border-border rounded-md border p-4"
+            key={session.id}
+            id={"session-" + session.id}
+          >
             <h3 className="font-semibold">
               {zh ? session.title_zh : session.title_en}
             </h3>
@@ -175,39 +207,95 @@ export function OccurrenceManager({
                   key={occurrence.id}
                 >
                   <span>
-                    {new Date(occurrence.starts_at).toLocaleString(locale)} ·{" "}
-                    {occurrence.timezone} · {occurrence.status}
+                    {new Date(occurrence.starts_at).toLocaleString(locale, {
+                      timeZone: occurrence.timezone,
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}{" "}
+                    {label(" to ", " 至 ")}
+                    {new Date(occurrence.ends_at).toLocaleString(locale, {
+                      timeZone: occurrence.timezone,
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    })}{" "}
+                    · {occurrence.timezone} · {occurrence.status}
                   </span>
-                  <div className="flex gap-3">
+                  <div className="flex flex-wrap gap-3">
+                    {occurrence.status === "scheduled" ? (
+                      <Link
+                        className="text-accent underline"
+                        href={
+                          "/provider/" +
+                          providerId +
+                          "/inventory#slot-" +
+                          occurrence.id
+                        }
+                      >
+                        {label("Manage capacity", "设置名额")} →
+                      </Link>
+                    ) : null}
                     <button
                       type="button"
                       className="underline"
+                      disabled={
+                        pending ||
+                        error ||
+                        !!cancelId ||
+                        (!!editingId && editingId !== occurrence.id)
+                      }
                       onClick={() =>
                         setEditingId(
                           editingId === occurrence.id ? null : occurrence.id,
                         )
                       }
                     >
-                      {label("Edit", "编辑")}
+                      {editingId === occurrence.id
+                        ? label("Close editor", "关闭编辑")
+                        : label("Edit", "编辑")}
                     </button>
                     {occurrence.status === "scheduled" ? (
                       <button
                         type="button"
                         className="underline"
-                        disabled={pending}
+                        disabled={pending || error || !!editingId}
                         onClick={() =>
-                          startTransition(async () => {
-                            await changeOccurrenceStatus(
-                              occurrence.id,
-                              providerId,
-                              occurrence.updated_at,
-                              "cancelled",
-                              label("Cancelled by provider", "提供方取消"),
-                            );
-                          })
+                          cancelId !== occurrence.id
+                            ? setCancelId(occurrence.id)
+                            : run(async () => {
+                                const result = await changeOccurrenceStatus(
+                                  occurrence.id,
+                                  providerId,
+                                  occurrence.updated_at,
+                                  "cancelled",
+                                  label("Cancelled by provider", "提供方取消"),
+                                );
+                                setFeedback(
+                                  result.status === "success"
+                                    ? label(
+                                        "Class date cancelled. Check affected enrollments.",
+                                        "场次已取消，请核对受影响的报名。",
+                                      )
+                                    : label(
+                                        "Cancellation failed. Check the current status.",
+                                        "取消失败，请核对最新状态。",
+                                      ),
+                                );
+                                setCancelId(null);
+                              })
                         }
                       >
-                        {label("Cancel", "取消")}
+                        {cancelId === occurrence.id
+                          ? label("Confirm cancellation", "确认取消此场次")
+                          : label("Cancel class", "取消场次")}
+                      </button>
+                    ) : null}
+                    {cancelId === occurrence.id ? (
+                      <button
+                        type="button"
+                        disabled={pending}
+                        onClick={() => setCancelId(null)}
+                      >
+                        {label("Keep class", "保留场次")}
                       </button>
                     ) : null}
                   </div>
@@ -215,7 +303,15 @@ export function OccurrenceManager({
               ))}
             </ul>
             <form
-              action={(formData) => submit(session.id, formData)}
+              hidden={!!editingId}
+              onSubmit={(e) => {
+                e.preventDefault();
+                submit(
+                  session.id,
+                  new FormData(e.currentTarget),
+                  e.currentTarget,
+                );
+              }}
               className="mt-3 grid gap-2 sm:grid-cols-2"
             >
               {fields(
@@ -227,7 +323,7 @@ export function OccurrenceManager({
               <button
                 className="border-border rounded-md border px-3 py-2 text-sm underline sm:col-span-2"
                 type="submit"
-                disabled={pending}
+                disabled={pending || error}
               >
                 {label("Add occurrence", "添加日程")}
               </button>
@@ -236,9 +332,15 @@ export function OccurrenceManager({
               editingId === occurrence.id ? (
                 <form
                   key={`${occurrence.id}-edit`}
-                  action={(formData) =>
-                    submit(session.id, formData, occurrence)
-                  }
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    submit(
+                      session.id,
+                      new FormData(e.currentTarget),
+                      e.currentTarget,
+                      occurrence,
+                    );
+                  }}
                   className="border-border mt-3 grid gap-2 rounded-md border p-3 sm:grid-cols-2"
                 >
                   {fields(
@@ -250,7 +352,7 @@ export function OccurrenceManager({
                   <button
                     className="border-border rounded-md border px-3 py-2 text-sm underline sm:col-span-2"
                     type="submit"
-                    disabled={pending}
+                    disabled={pending || error}
                   >
                     {label("Save occurrence", "保存日程")}
                   </button>

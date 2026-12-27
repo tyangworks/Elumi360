@@ -1,5 +1,11 @@
 # Elumi360 Agent Guide
 
+## Release evidence
+
+The project uses hosted Supabase with GitHub integration. Local stack availability does not establish hosted status. Parents pay providers via Stripe. Elumi360 charges commission under its standard model. The introductory promotion waives platform commission for eligible orders to encourage provider onboarding and trials. Preserve commission support. The 10% code default is not an approved rate. See docs/DECISIONS.md for open terms.
+
+Read docs/PROJECT_OVERVIEW.md and the applicable specification before release work. Track findings in tasks/BACKLOG.md and unresolved product choices as TODO-BUSINESS-RULE in docs/DECISIONS.md. Keep reports tied to a candidate revision. Separate static findings, local runs, CI and owner sign-off. Roadmap entries do not authorize implementation.
+
 ## Project Identity
 
 - Project: Elumi360

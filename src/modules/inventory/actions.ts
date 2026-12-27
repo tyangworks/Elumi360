@@ -27,7 +27,8 @@ export async function createInventory(
     providerId,
     payload,
   );
-  if (result.status === "success") revalidatePath(`/provider/${providerId}`);
+  if (result.status === "success")
+    revalidatePath(`/provider/${providerId}`, "layout");
   return result;
 }
 
@@ -53,6 +54,7 @@ export async function updateInventory(
     payload,
     expected,
   );
-  if (result.status === "success") revalidatePath(`/provider/${providerId}`);
+  if (result.status === "success")
+    revalidatePath(`/provider/${providerId}`, "layout");
   return result;
 }

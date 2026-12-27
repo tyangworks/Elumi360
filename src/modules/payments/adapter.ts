@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { serverEnv } from "@/config/env/server";
+import { getSupabasePublicConfig } from "@/config/env/public";
 import type { CheckoutRequest, CheckoutResult, PaymentAdapter } from "./types";
 
 /**
@@ -27,7 +28,7 @@ export class MockPaymentAdapter implements PaymentAdapter {
 }
 
 /**
- * Production Stripe Connect (Destination Charges) adapter.
+ * Stripe Connect direct charges with the connected account paying processing fees.
  * Activated only when STRIPE_SECRET_KEY is configured in the server environment.
  * Uses Stripe's REST API directly so no extra third-party SDK bundle is needed.
  */
@@ -39,7 +40,10 @@ export class StripeConnectAdapter implements PaymentAdapter {
   async createCheckoutSession(
     request: CheckoutRequest,
   ): Promise<CheckoutResult> {
-    if (!request.connectedAccountId) {
+    if (
+      !request.connectedAccountId ||
+      !/^acct_[a-zA-Z0-9]+$/.test(request.connectedAccountId)
+    ) {
       throw new Error("Provider Stripe Connect account is not configured.");
     }
 
@@ -51,25 +55,58 @@ export class StripeConnectAdapter implements PaymentAdapter {
       "line_items[0][price_data][currency]": request.currency.toLowerCase(),
       "line_items[0][price_data][unit_amount]": String(request.subtotalCents),
       "line_items[0][price_data][product_data][name]": request.title,
-      "payment_intent_data[application_fee_amount]": String(
-        request.platformFeeCents,
-      ),
-      "payment_intent_data[transfer_data][destination]":
-        request.connectedAccountId,
       "metadata[enrollment_id]": request.enrollmentId,
       "metadata[provider_id]": request.providerId,
     });
 
+    if (
+      !Number.isSafeInteger(request.platformFeeCents) ||
+      request.platformFeeCents < 0 ||
+      request.platformFeeCents > request.subtotalCents
+    ) {
+      throw new Error("Invalid order fee.");
+    }
+    if (request.platformFeeCents > 0) {
+      body.set(
+        "payment_intent_data[application_fee_amount]",
+        String(request.platformFeeCents),
+      );
+    }
     if (request.customerEmail) {
       body.set("customer_email", request.customerEmail);
     }
 
+    const accountResponse = await fetch(
+      `https://api.stripe.com/v1/accounts/${request.connectedAccountId}`,
+      {
+        headers: { Authorization: `Bearer ${this.secretKey}` },
+        cache: "no-store",
+      },
+    );
+    if (!accountResponse.ok)
+      throw new Error("Unable to verify provider account.");
+    const account = (await accountResponse.json()) as {
+      id?: string;
+      charges_enabled?: boolean;
+      payouts_enabled?: boolean;
+      controller?: { fees?: { payer?: string } };
+    };
+    if (
+      account.id !== request.connectedAccountId ||
+      account.charges_enabled !== true ||
+      account.payouts_enabled !== true ||
+      account.controller?.fees?.payer !== "account"
+    ) {
+      throw new Error("Provider account is not eligible for direct charges.");
+    }
     const response = await fetch(
       "https://api.stripe.com/v1/checkout/sessions",
       {
         method: "POST",
         headers: {
           Authorization: `Bearer ${this.secretKey}`,
+          "Stripe-Account": request.connectedAccountId,
+          "Idempotency-Key": `enrollment-${request.enrollmentId}`,
           "Content-Type": "application/x-www-form-urlencoded",
         },
         body,
@@ -100,10 +137,20 @@ export function isStripeConfigured(): boolean {
   return Boolean(serverEnv.stripeSecretKey);
 }
 
-export function getPaymentAdapter(): PaymentAdapter {
+export function canSimulatePayments(): boolean {
+  const localHosts = ["localhost", "127.0.0.1", "[::1]"];
+  return (
+    !isStripeConfigured() &&
+    (serverEnv.environment === "local" || serverEnv.environment === "test") &&
+    localHosts.includes(serverEnv.baseUrl.hostname) &&
+    localHosts.includes(new URL(getSupabasePublicConfig().url).hostname)
+  );
+}
+
+export function getPaymentAdapter(): PaymentAdapter | null {
   const secretKey = serverEnv.stripeSecretKey;
   if (secretKey) {
     return new StripeConnectAdapter(secretKey);
   }
-  return new MockPaymentAdapter();
+  return canSimulatePayments() ? new MockPaymentAdapter() : null;
 }

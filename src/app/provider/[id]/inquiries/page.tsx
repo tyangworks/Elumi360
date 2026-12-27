@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { InboxError } from "@/modules/inquiries/components/inbox-feedback";
 import { ProviderShell } from "@/components/shared/provider-shell";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { requireVerifiedAuthClaims } from "@/modules/auth/server";
@@ -13,13 +14,15 @@ export default async function ProviderInquiriesPage({
 }) {
   const claims = await requireVerifiedAuthClaims();
   const { id } = await params;
-  if (!claims) redirect(`/provider/sign-in?next=%2Fprovider%2F${id}%2Finquiries`);
+  if (!claims)
+    redirect(`/provider/sign-in?next=%2Fprovider%2F${id}%2Finquiries`);
 
-  const [{ locale, messages }, portfolio, { inquiries }] = await Promise.all([
-    getRequestMessages(),
-    getManageableProviders(),
-    getProviderInquiries(id),
-  ]);
+  const [{ locale, messages }, portfolio, { inquiries, error }] =
+    await Promise.all([
+      getRequestMessages(),
+      getManageableProviders(),
+      getProviderInquiries(id),
+    ]);
   const provider = portfolio.providers.find((p) => p.id === id);
   if (!provider) redirect("/provider?provider=all");
   const isZh = locale === "zh";
@@ -36,7 +39,9 @@ export default async function ProviderInquiriesPage({
           {isZh ? "家长咨询收件箱" : "Parent Inquiries"}
         </h1>
 
-        {inquiries.length === 0 ? (
+        {error ? (
+          <InboxError locale={locale} />
+        ) : inquiries.length === 0 ? (
           <p className="border-border bg-surface text-muted rounded-xl border p-6 text-sm">
             {isZh ? "暂无家长咨询。" : "No parent inquiries yet."}
           </p>
@@ -56,7 +61,9 @@ export default async function ProviderInquiriesPage({
                 <p className="text-sm">{inq.message}</p>
                 {inq.reply_message ? (
                   <p className="bg-surface-muted rounded-lg p-3 text-sm">
-                    <strong className="mr-1">{isZh ? "已回复：" : "Replied:"}</strong>
+                    <strong className="mr-1">
+                      {isZh ? "已回复：" : "Replied:"}
+                    </strong>
                     {inq.reply_message}
                   </p>
                 ) : (

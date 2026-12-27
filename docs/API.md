@@ -1,0 +1,21 @@
+# HTTP 与服务端写入
+
+报名已占位但无法发起结账时，createEnrollmentAction 返回 ok=false、error=checkout_unavailable、enrollmentId 及 status。调用端应提示已有订单，避免盲目重试。模拟确认和开户在不允许的环境返回 simulation_disabled。以上为应用边界，数据库 RPC 权限仍待独立验收。
+
+| 入口                              | 用途与边界                                           |
+| --------------------------------- | ---------------------------------------------------- |
+| GET /api/health                   | 静态 ok，no-store，仅证明进程响应                    |
+| GET /api/runtime-identity         | 核对候选构建，production 返回 404                    |
+| GET /api/admin/providers/export   | 平台角色检查、CSV 序列化、审计                       |
+| GET /auth/callback、/auth/confirm | 认证回调与验证，回跳和错误处理见 AUTHENTICATION.md   |
+| POST /api/webhooks/stripe         | 未配置返回 503，签名或 JSON 异常 400，目前成功只回执 |
+
+对应文件为 src/app 下同路径的 route.ts。业务表单主要走 src/modules 下的 Server Actions。inquiries/actions.ts 接收机构、可选课程、主题及正文，返回 ok 或错误码。enrollments/actions.ts 接收场次、可选儿童、数量和备注，经 create_enrollment_hold 返回订单、状态及可选跳转。invitations 通过 accept_provider_invitation 接受邀请。调用方不得把 ok 解释为已收款。
+
+## REL-15 报名流程更新（未发布）
+
+登录用户通过 enrollment_quote(uuid) 获取场次报价。submit_reviewed_enrollment 提交请求标识、场次、学员、数量、备注、单价、币种、起止时间及候补意愿。P0001 重新核对，P0002 结算不可用。旧 create_enrollment_hold 不再给普通客户端直接调用。
+
+## REL-16E 机构实测（未发布）
+
+已登录机构成员可调用 provider_set_free_enrollment(p_program_id, p_provider_id, p_expected_updated_at, p_free)。无权限返回 42501，版本冲突、已定正价或无效状态转换返回 40001。仅设置课程默认值，单独定价的开课计划按原规则优先。

@@ -92,6 +92,30 @@ describe("Provider detail claim CTA", () => {
     });
   });
 
+  it("links a guest to the selected enrollment instead of creating a hold", async () => {
+    getVerifiedAuthClaims.mockResolvedValue(null);
+    getPublicOccurrenceInventory.mockResolvedValue({
+      inventory: [
+        {
+          occurrence_id: "slot",
+          status: "scheduled",
+          starts_at: "2099-01-02T15:00:00Z",
+          ends_at: "2099-01-02T16:00:00Z",
+          timezone: "UTC",
+          remaining_capacity: 3,
+          capacity: 5,
+        },
+      ],
+      error: false,
+    });
+    const { default: Page } = await import("./page");
+    render(await Page({ params: Promise.resolve({ slug: "north-star" }) }));
+    expect(screen.getByRole("link", { name: "Enroll" })).toHaveAttribute(
+      "href",
+      "/enroll/slot",
+    );
+  });
+
   it("redirects anonymous users to sign in with a safe return path", async () => {
     getVerifiedAuthClaims.mockResolvedValue(null);
     const { default: ProviderDetailPage } = await import("./page");
@@ -102,7 +126,10 @@ describe("Provider detail claim CTA", () => {
     );
     expect(
       screen.getByRole("link", { name: "Claim this provider" }),
-    ).toHaveAttribute("href", "/sign-in?next=%2Fproviders%2Fnorth-star");
+    ).toHaveAttribute(
+      "href",
+      "/sign-in?next=%2Faccount%2Fprovider-claims%3Fprovider%3D123e4567-e89b-12d3-a456-426614174000",
+    );
   });
 
   it("sends authenticated users to the protected claim form", async () => {

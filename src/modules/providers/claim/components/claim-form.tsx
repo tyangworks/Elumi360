@@ -35,6 +35,12 @@ export function ProviderClaimForm({
     <form
       onSubmit={(event) => {
         event.preventDefault();
+        if (
+          pending ||
+          state.status === "success" ||
+          state.status === "duplicate"
+        )
+          return;
         const form = new FormData(event.currentTarget);
         const declaration = String(
           form.get("relationship_explanation") ?? "",
@@ -44,15 +50,22 @@ export function ProviderClaimForm({
           return;
         }
         setClientError("");
-        startTransition(async () =>
-          setState(
-            await submitProviderClaim(
-              providerId,
-              `${relationship}: ${declaration}`,
-              evidence,
-            ),
-          ),
-        );
+        startTransition(async () => {
+          try {
+            setState(
+              await submitProviderClaim(
+                providerId,
+                `${relationship}: ${declaration}`,
+                evidence,
+              ),
+            );
+          } catch {
+            setState({
+              status: "error",
+              message: "We could not submit the Provider claim.",
+            });
+          }
+        });
       }}
     >
       <p className="text-muted text-sm">{messages.providerClaimRequirements}</p>
@@ -162,7 +175,12 @@ export function ProviderClaimForm({
           {localizeMessage(state.message, messages)}
         </p>
       ) : null}
-      <Button disabled={pending || state.status === "success"} type="submit">
+      <Button
+        disabled={
+          pending || state.status === "success" || state.status === "duplicate"
+        }
+        type="submit"
+      >
         {pending ? messages.saving : messages.providerClaimAction}
       </Button>
       <p className="text-muted mt-3 text-sm">
@@ -191,18 +209,31 @@ export function ProviderClaimResubmissionForm({
       data-testid={`provider-claim-resubmission-${claimId}`}
       onSubmit={(event) => {
         event.preventDefault();
+        if (
+          pending ||
+          state.status === "success" ||
+          state.status === "duplicate"
+        )
+          return;
         const form = new FormData(event.currentTarget);
         const file = form.get("evidence");
-        startTransition(async () =>
-          setState(
-            await resubmitProviderClaim(
-              claimId,
-              form.get("relationship_declaration"),
-              form.get("applicant_note"),
-              file instanceof File && file.size > 0 ? file : null,
-            ),
-          ),
-        );
+        startTransition(async () => {
+          try {
+            setState(
+              await resubmitProviderClaim(
+                claimId,
+                form.get("relationship_declaration"),
+                form.get("applicant_note"),
+                file instanceof File && file.size > 0 ? file : null,
+              ),
+            );
+          } catch {
+            setState({
+              status: "error",
+              message: "We could not submit the Provider claim.",
+            });
+          }
+        });
       }}
     >
       <p className="font-medium">{messages.providerClaimResubmit}</p>
@@ -250,7 +281,12 @@ export function ProviderClaimResubmissionForm({
           {localizeMessage(state.message, messages)}
         </p>
       ) : null}
-      <Button disabled={pending || state.status === "success"} type="submit">
+      <Button
+        disabled={
+          pending || state.status === "success" || state.status === "duplicate"
+        }
+        type="submit"
+      >
         {pending ? messages.saving : messages.providerClaimResubmit}
       </Button>
     </form>

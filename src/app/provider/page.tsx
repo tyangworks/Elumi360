@@ -49,9 +49,9 @@ export default async function ProviderPortalPage({
             </Link>
             <Link
               className="border-border rounded-md border px-4 py-3 font-semibold underline"
-              href="/claim"
+              href="/provider/create"
             >
-              {messages.providerClaimAction}
+              {messages.providerPortalCreate}
             </Link>
           </div>
         </main>
@@ -112,10 +112,22 @@ export default async function ProviderPortalPage({
                   ? messages.providerClaimRejected
                   : claim.status === "withdrawn"
                     ? messages.providerClaimWithdrawn
-                    : messages.providerClaimPending}
+                    : claim.status === "needs_information"
+                      ? messages.providerClaimNeedsInformation
+                      : claim.status === "under_review"
+                        ? messages.providerClaimUnderReview
+                        : messages.providerClaimPending}
             </span>
             <p className="text-muted mt-3 text-sm">
-              {messages.providerWorkspaceClaimHint}
+              <Link
+                className="text-accent underline"
+                href={"/account/provider-claims#claim-" + claim.id}
+              >
+                {claim.status === "needs_information"
+                  ? messages.providerClaimNeedsInformation
+                  : messages.providerClaimsHistory}{" "}
+                →
+              </Link>
             </p>
           </article>
         ))}

@@ -11,7 +11,14 @@ function NavIcon({ name }: { name: string }) {
   switch (name) {
     case "overview":
       return (
-        <svg className={cls} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
+        <svg
+          className={cls}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <rect x="3" y="3" width="7" height="7" rx="1.5" />
           <rect x="14" y="3" width="7" height="7" rx="1.5" />
           <rect x="3" y="14" width="7" height="7" rx="1.5" />
@@ -20,53 +27,128 @@ function NavIcon({ name }: { name: string }) {
       );
     case "profile":
       return (
-        <svg className={cls} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14" />
+        <svg
+          className={cls}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 21h18M5 21V7l7-4 7 4v14"
+          />
         </svg>
       );
     case "locations":
       return (
-        <svg className={cls} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z" />
+        <svg
+          className={cls}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M12 21s7-5.5 7-11a7 7 0 10-14 0c0 5.5 7 11 7 11z"
+          />
           <circle cx="12" cy="10" r="2.5" />
         </svg>
       );
     case "programs":
       return (
-        <svg className={cls} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+        <svg
+          className={cls}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M4 6h16M4 12h16M4 18h10"
+          />
         </svg>
       );
     case "calendar":
       return (
-        <svg className={cls} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
+        <svg
+          className={cls}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <rect x="3" y="5" width="18" height="16" rx="2" />
           <path strokeLinecap="round" d="M8 3v4M16 3v4M3 10h18" />
         </svg>
       );
     case "users":
       return (
-        <svg className={cls} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
+        <svg
+          className={cls}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <circle cx="9" cy="8" r="3" />
-          <path strokeLinecap="round" d="M3 19c1-3 11-3 12 0M16 11a2.5 2.5 0 100-5M21 19c-.5-2-2.5-3-4-3" />
+          <path
+            strokeLinecap="round"
+            d="M3 19c1-3 11-3 12 0M16 11a2.5 2.5 0 100-5M21 19c-.5-2-2.5-3-4-3"
+          />
         </svg>
       );
     case "wallet":
       return (
-        <svg className={cls} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
+        <svg
+          className={cls}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <rect x="2" y="5" width="20" height="14" rx="2" />
           <path strokeLinecap="round" d="M2 10h20M16 14h2" />
         </svg>
       );
     case "chat":
       return (
-        <svg className={cls} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.8A8 8 0 1121 12z" />
+        <svg
+          className={cls}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.8A8 8 0 1121 12z"
+          />
         </svg>
       );
     default:
       return (
-        <svg className={cls} fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
+        <svg
+          className={cls}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <circle cx="12" cy="12" r="4" />
         </svg>
       );
@@ -111,26 +193,66 @@ export function ProviderNavigation({
     {
       label: messages.providerNavOrganization,
       links: [
-        { href: `${base}/profile`, label: messages.providerNavProfile, icon: "profile" },
-        { href: `${base}/locations`, label: messages.providerNavLocations, icon: "locations" },
-        { href: `${base}/team`, label: isZh ? "团队与邀请" : "Team", icon: "users" },
+        {
+          href: `${base}/profile`,
+          label: messages.providerNavProfile,
+          icon: "profile",
+        },
+        {
+          href: `${base}/locations`,
+          label: messages.providerNavLocations,
+          icon: "locations",
+        },
+        {
+          href: `${base}/team`,
+          label: isZh ? "团队与邀请" : "Team",
+          icon: "users",
+        },
       ],
     },
     {
       label: messages.providerNavCourses,
       links: [
-        { href: `${base}/programs`, label: messages.providerNavPrograms, icon: "programs" },
-        { href: `${base}/sessions`, label: messages.providerNavSessions, icon: "calendar" },
+        {
+          href: `${base}/programs`,
+          label: messages.providerNavPrograms,
+          icon: "programs",
+        },
+        {
+          href: `${base}/sessions`,
+          label: messages.providerNavSessions,
+          icon: "calendar",
+        },
       ],
     },
     {
       label: messages.providerNavOperations,
       links: [
-        { href: `${base}/occurrences`, label: messages.providerNavOccurrences, icon: "calendar" },
-        { href: `${base}/inventory`, label: messages.providerNavInventory, icon: "overview" },
-        { href: `${base}/enrollments`, label: isZh ? "报名名单" : "Enrollments", icon: "users" },
-        { href: `${base}/inquiries`, label: isZh ? "家长咨询" : "Inquiries", icon: "chat" },
-        { href: `${base}/payments`, label: isZh ? "收款与佣金" : "Payments", icon: "wallet" },
+        {
+          href: `${base}/occurrences`,
+          label: messages.providerNavOccurrences,
+          icon: "calendar",
+        },
+        {
+          href: `${base}/inventory`,
+          label: messages.providerNavInventory,
+          icon: "overview",
+        },
+        {
+          href: `${base}/enrollments`,
+          label: isZh ? "报名名单" : "Enrollments",
+          icon: "users",
+        },
+        {
+          href: `${base}/inquiries`,
+          label: isZh ? "家长咨询" : "Inquiries",
+          icon: "chat",
+        },
+        {
+          href: `${base}/payments`,
+          label: isZh ? "收款与佣金" : "Payments",
+          icon: "wallet",
+        },
       ],
     },
   ];
@@ -163,8 +285,14 @@ export function ProviderNavigation({
             <p className="truncate text-sm font-bold" title={provider.name}>
               {provider.name}
             </p>
-            <span className={`status-pill mt-0.5 ${provider.status === "active" ? "status-pill-success" : "status-pill-neutral"}`}>
-              {provider.status === "active" ? (isZh ? "已上线" : "Active") : provider.status}
+            <span
+              className={`status-pill mt-0.5 ${provider.status === "active" ? "status-pill-success" : "status-pill-neutral"}`}
+            >
+              {provider.status === "active"
+                ? isZh
+                  ? "已上线"
+                  : "Active"
+                : provider.status}
             </span>
           </div>
         </div>

@@ -8,7 +8,7 @@ import {
   safeAuthErrorState,
   validationFieldErrors,
 } from "./errors";
-import { getSafeInternalRedirectPath } from "./redirects";
+import { authLink, getSafeInternalRedirectPath } from "./redirects";
 import type { SignInActionPayload, SignUpActionPayload } from "./payload";
 import {
   parsePasswordRecoveryPayload,
@@ -41,7 +41,12 @@ export async function signUpWithEmailPassword(
 
   try {
     const supabase = await createSupabaseServerClient();
+    const callback = new URL("/auth/callback", appOrigin());
+    callback.searchParams.set("next", nextValue(parsed.data.next));
     const { data, error } = await supabase.auth.signUp({
+      ...(parsed.data.next
+        ? { options: { emailRedirectTo: callback.toString() } }
+        : {}),
       email: parsed.data.email,
       password: parsed.data.password,
     });
@@ -51,7 +56,7 @@ export async function signUpWithEmailPassword(
       status: "success",
       redirectTo: data.session
         ? nextValue(parsed.data.next)
-        : "/sign-up/check-email",
+        : authLink("/sign-up/check-email", parsed.data.next),
     };
   } catch {
     return safeAuthErrorState(AUTH_MESSAGES.unavailable);

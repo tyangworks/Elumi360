@@ -19,12 +19,9 @@ import { getPublicSessions } from "@/modules/sessions/server";
 import { getPublicOccurrences } from "@/modules/occurrences/server";
 import { getPublicOccurrenceInventory } from "@/modules/inventory/server";
 import { hasCurrentProviderMembership } from "@/modules/providers/server/membership";
-import {
-  getFamilyChildren,
-  isProviderFavorited,
-} from "@/modules/families/server";
+import { isProviderFavorited } from "@/modules/families/server";
 import { FavoriteButton } from "@/modules/families/components/favorite-button";
-import { EnrollButtonForm } from "@/modules/enrollments/components/enroll-form";
+
 import { getPublicProviderReviews } from "@/modules/reviews/server";
 import { ReviewForm } from "@/modules/reviews/components/review-form";
 import { InquiryForm } from "@/modules/inquiries/components/inquiry-form";
@@ -99,7 +96,6 @@ export default async function ProviderDetailPage({
     claims,
     reviewsData,
     favorited,
-    familyChildrenData,
   ] = await Promise.all([
     getPublicLocations(provider.id),
     getPublicPrograms(provider.id),
@@ -109,7 +105,6 @@ export default async function ProviderDetailPage({
     getVerifiedAuthClaims(),
     getPublicProviderReviews(provider.id),
     isProviderFavorited(provider.id),
-    getFamilyChildren(),
   ]);
   let currentViewerIsProviderMember = false;
   try {
@@ -120,6 +115,13 @@ export default async function ProviderDetailPage({
     currentViewerIsProviderMember = false;
   }
 
+  const requestTime = new Date().getTime();
+  const sessionNames = new Map(
+    sessions.sessions.map((s) => [
+      s.id,
+      locale === "zh" ? s.title_zh : s.title_en,
+    ]),
+  );
   return (
     <AppShell locale={locale} messages={messages}>
       <article
@@ -351,8 +353,8 @@ export default async function ProviderDetailPage({
                   </h2>
                   <p className="text-muted text-sm">
                     {locale === "zh"
-                      ? "仅显示真实发布且未取消的活动日期；不代表名额、预订、出席或付款。"
-                      : "Only real published, non-cancelled dated events appear; this does not claim capacity, booking, attendance, or payment."}
+                      ? "以下时间按上课地点的时区显示，请在下方选择场次。"
+                      : "Times use the venue’s time zone. Select a session below."}
                   </p>
                   {occurrences.error ? (
                     <p className="text-danger text-sm" role="alert">
@@ -394,12 +396,12 @@ export default async function ProviderDetailPage({
                   aria-labelledby="provider-inventory"
                 >
                   <h2 id="provider-inventory" className="text-lg font-semibold">
-                    {locale === "zh" ? "可用量" : "Availability"}
+                    {locale === "zh" ? "选择场次与报名" : "Availability"}
                   </h2>
                   <p className="text-muted text-sm">
                     {locale === "zh"
-                      ? "可用量仅来自真实保存的名额数据；不代表预订或报名。"
-                      : "Availability is derived only from persisted Inventory; this does not provide booking or registration."}
+                      ? "选择日期后填写报名信息。提交前可以核对时间、人数和费用。"
+                      : "Select a date to review the schedule, participants and price before submitting."}
                   </p>
                   {publicInventory.error ? (
                     <p className="text-danger text-sm" role="alert">
@@ -408,7 +410,7 @@ export default async function ProviderDetailPage({
                   ) : publicInventory.inventory.length === 0 ? (
                     <p className="text-muted text-sm">
                       {locale === "zh"
-                        ? "暂无可用量数据。"
+                        ? "暂无可报名场次。"
                         : "No availability data yet."}
                     </p>
                   ) : (
@@ -418,6 +420,11 @@ export default async function ProviderDetailPage({
                           className="border-border rounded-md border p-4"
                           key={item.occurrence_id}
                         >
+                          {sessionNames.has(item.session_id) ? (
+                            <h3 className="text-accent mb-1 font-semibold">
+                              {sessionNames.get(item.session_id)}
+                            </h3>
+                          ) : null}
                           <p className="font-semibold">
                             {new Intl.DateTimeFormat(
                               locale === "zh" ? "zh-CN" : "en-CA",
@@ -432,18 +439,27 @@ export default async function ProviderDetailPage({
                             {locale === "zh" ? "剩余" : "Remaining"}:{" "}
                             {item.remaining_capacity} / {item.capacity}
                           </p>
-                          {claims ? (
-                            <EnrollButtonForm
-                              occurrenceId={item.occurrence_id}
-                              locale={locale}
-                              childrenOptions={familyChildrenData.children.map(
-                                (c) => ({
-                                  id: c.id,
-                                  display_name: c.display_name,
-                                }),
-                              )}
-                            />
-                          ) : null}
+                          <p className="text-muted text-sm">{item.timezone}</p>
+                          {item.status === "scheduled" &&
+                          new Date(item.ends_at).getTime() > requestTime ? (
+                            <Link
+                              prefetch={false}
+                              className="bg-accent mt-3 inline-flex min-h-11 items-center justify-center rounded-lg px-5 font-semibold text-white dark:text-slate-950"
+                              href={`/enroll/${item.occurrence_id}`}
+                            >
+                              {item.remaining_capacity === 0
+                                ? locale === "zh"
+                                  ? "查看候补"
+                                  : "View waitlist"
+                                : locale === "zh"
+                                  ? "立即报名"
+                                  : "Enroll"}
+                            </Link>
+                          ) : (
+                            <p className="text-muted mt-2">
+                              {locale === "zh" ? "已结束" : "Ended"}
+                            </p>
+                          )}{" "}
                         </li>
                       ))}
                     </ul>
@@ -458,8 +474,8 @@ export default async function ProviderDetailPage({
                   </h2>
                   <p className="text-muted text-sm">
                     {locale === "zh"
-                      ? "这里仅显示真实发布的项目场次，不代表具体日期、名额、预订或付款。"
-                      : "Only real published sessions appear here; this does not claim dates, capacity, booking, or payment."}
+                      ? "查看班次名称与学期信息。"
+                      : "View session names and terms."}
                   </p>
                   {sessions.error ? (
                     <p className="text-danger text-sm" role="alert">
@@ -694,7 +710,10 @@ export default async function ProviderDetailPage({
                     href={
                       claims
                         ? `/account/provider-claims?provider=${provider.id}`
-                        : signInPath(undefined, `/providers/${provider.slug}`)
+                        : signInPath(
+                            undefined,
+                            `/account/provider-claims?provider=${provider.id}`,
+                          )
                     }
                   >
                     {messages.providerClaimAction}

@@ -113,8 +113,19 @@ function MobileBottomNav({
         href="/"
         className="text-muted hover:text-accent flex flex-col items-center gap-0.5 rounded-lg py-1 text-[11px] font-medium"
       >
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z" />
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"
+          />
         </svg>
         <span aria-hidden="true">{isZh ? "首页" : "Home"}</span>
       </Link>
@@ -123,7 +134,14 @@ function MobileBottomNav({
         href="/discover"
         className="text-muted hover:text-accent flex flex-col items-center gap-0.5 rounded-lg py-1 text-[11px] font-medium"
       >
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <circle cx="11" cy="11" r="7" />
           <path strokeLinecap="round" d="M20 20l-3.5-3.5" />
         </svg>
@@ -134,8 +152,19 @@ function MobileBottomNav({
         href="/for-providers"
         className="text-muted hover:text-accent flex flex-col items-center gap-0.5 rounded-lg py-1 text-[11px] font-medium"
       >
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 11h1m4 0h1M9 15h1m4 0h1" />
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M3 21h18M5 21V7l7-4 7 4v14M9 11h1m4 0h1M9 15h1m4 0h1"
+          />
         </svg>
         <span aria-hidden="true">{isZh ? "机构" : "Providers"}</span>
       </Link>
@@ -144,23 +173,26 @@ function MobileBottomNav({
         href={authenticated ? "/account" : "/sign-in"}
         className="text-muted hover:text-accent flex flex-col items-center gap-0.5 rounded-lg py-1 text-[11px] font-medium"
       >
-        <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24" aria-hidden="true">
+        <svg
+          className="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <circle cx="12" cy="8" r="4" />
           <path strokeLinecap="round" d="M4 20c1.5-4 14.5-4 16 0" />
         </svg>
-        <span aria-hidden="true">{isZh ? "我的" : authenticated ? "Me" : "Sign in"}</span>
+        <span aria-hidden="true">
+          {isZh ? "我的" : authenticated ? "Me" : "Sign in"}
+        </span>
       </Link>
     </nav>
   );
 }
 
-function Footer({
-  locale,
-  messages,
-}: {
-  locale: Locale;
-  messages: Messages;
-}) {
+function Footer({ locale, messages }: { locale: Locale; messages: Messages }) {
   const isZh = locale === "zh";
   return (
     <footer className="border-border bg-surface mt-auto border-t pb-16 md:pb-0">

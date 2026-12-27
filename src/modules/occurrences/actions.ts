@@ -25,7 +25,8 @@ export async function createOccurrence(
     return { status: "invalid" as const };
   }
   const result = await createProviderOccurrence(sessionId, providerId, payload);
-  if (result.status === "success") revalidatePath(`/provider/${providerId}`);
+  if (result.status === "success")
+    revalidatePath(`/provider/${providerId}`, "layout");
   return result;
 }
 export async function updateOccurrence(
@@ -50,7 +51,8 @@ export async function updateOccurrence(
     payload,
     expected,
   );
-  if (result.status === "success") revalidatePath(`/provider/${providerId}`);
+  if (result.status === "success")
+    revalidatePath(`/provider/${providerId}`, "layout");
   return result;
 }
 export async function changeOccurrenceStatus(
@@ -67,6 +69,7 @@ export async function changeOccurrenceStatus(
     reason,
     expected,
   );
-  if (result.status === "success") revalidatePath(`/provider/${providerId}`);
+  if (result.status === "success")
+    revalidatePath(`/provider/${providerId}`, "layout");
   return result;
 }

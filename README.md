@@ -1,6 +1,10 @@
 # Elumi360
 
-Elumi360 is a foundation for a family activities platform covering classes, camps, and activities. This repository is intentionally limited to the engineering foundation; product functionality is introduced by later tasks.
+Elumi360 connects families with local classes, camps, and activities. The repository includes public discovery, accounts, provider operations, administration and in-progress marketplace workflows.
+
+## 发布工作区
+
+从 [项目概览](docs/PROJECT_OVERVIEW.md) 查看当前范围。发布前核对 [审计](reports/PROJECT_AUDIT.md)、[质量基线](reports/TEST_REPORT.md)、[上线清单](docs/LAUNCH_CHECKLIST.md) 和 [任务明细](tasks/BACKLOG.md)。下文各 TASK 说明保留其交付时的上下文。
 
 ## Requirements
 

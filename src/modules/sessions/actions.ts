@@ -24,7 +24,8 @@ export async function createSession(
     return { status: "invalid" as const };
   }
   const result = await createProviderSession(programId, providerId, p);
-  if (result.status === "success") revalidatePath(`/provider/${providerId}`);
+  if (result.status === "success")
+    revalidatePath(`/provider/${providerId}`, "layout");
   return result;
 }
 export async function updateSession(
@@ -44,7 +45,8 @@ export async function updateSession(
     return { status: "invalid" as const };
   }
   const result = await updateProviderSession(id, providerId, p, expected);
-  if (result.status === "success") revalidatePath(`/provider/${providerId}`);
+  if (result.status === "success")
+    revalidatePath(`/provider/${providerId}`, "layout");
   return result;
 }
 export async function changeSessionStatus(
@@ -59,6 +61,7 @@ export async function changeSessionStatus(
     status,
     expected,
   );
-  if (result.status === "success") revalidatePath(`/provider/${providerId}`);
+  if (result.status === "success")
+    revalidatePath(`/provider/${providerId}`, "layout");
   return result;
 }

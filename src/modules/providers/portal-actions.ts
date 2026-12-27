@@ -21,9 +21,9 @@ export async function createManagedProvider(formData: FormData) {
       values("provider_type_ids"),
       values("activity_category_ids"),
     );
-    if (taxonomyResult.status !== "success")
-      return { status: "taxonomy_error" as const };
     revalidatePath("/provider");
+    if (taxonomyResult.status !== "success")
+      return { status: "taxonomy_error" as const, id: result.id };
   }
   return result;
 }

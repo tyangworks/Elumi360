@@ -53,6 +53,11 @@ export function parseProgramPayload(formData: FormData): ProgramPayload | null {
   };
   const ageMin = age("age_min");
   const ageMax = age("age_max");
+  if (
+    (text("age_min") !== null && ageMin === null) ||
+    (text("age_max") !== null && ageMax === null)
+  )
+    return null;
   if (ageMin !== null && ageMax !== null && ageMin > ageMax) return null;
   const media =
     (formData.get("media") as string | null)

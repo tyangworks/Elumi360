@@ -1,5 +1,34 @@
 # Database
 
+## REL-14 待发布迁移
+
+20261226000000_commission_rules.sql 为第 55 份。commission_rules 用唯一的空 provider_id 表示平台，机构行按列继承。RLS 仅允许 admin 查询，客户端无表写权限。admin_save_commission_rule 验证角色与版本并记录最后修改者，provider_commission_bps 只向所属成员或管理员返回当前费率。内部计算函数不对普通会话授权。报名 RPC 在数据库计算并保存佣金和机构应收，乘法中间值使用 bigint。类型由隔离库的 postgres-meta 生成。尚未执行线上迁移。
+
+2026-12-26 只读复核关联云端，54 个迁移版本全部对应。public 类型中 32 个表名和 95 个函数名集合一致。详见 [测试记录](../reports/TEST_REPORT.md)。未核验实际授权或手工结构差异。
+
+## 2026-12-26 仓库快照
+
+supabase/migrations 下有 54 份迁移。auth.users → profiles 以同一 UUID 关联。provider_memberships 连接档案与机构。机构下的 programs → sessions → occurrences 关联 occurrence_inventory。实际部署版本待核对。
+
+20261225000000_commercial_marketplace_loop.sql 为课程和班次加价，并定义 9 表。
+
+| 分组 | 表                                                      | 核对事项                                   |
+| ---- | ------------------------------------------------------- | ------------------------------------------ |
+| 家庭 | family_children、family_favorites                       | 本人策略与收藏唯一性                       |
+| 交易 | provider_payment_accounts、enrollments、payment_records | 费率权限、库存锁、账本与外部结果           |
+| 互动 | provider_inquiries、notifications、provider_reviews     | 双方可见性、只读字段、每机构每作者一条评价 |
+| 团队 | provider_invitations                                    | 邀请唯一性、过期、邮箱与重复接受           |
+
+九表均有启用 RLS 的语句。列授权和函数权限另审。仅用新增迁移修订，在隔离库验证后 npm run db:types 生成 src/types/database.types.ts。supabase/seed.sql:88 有虚构导入样例，禁止用于上线资料。以下为早期历史。
+
 Database implementation starts in TASK-003.
 
 The planned database is PostgreSQL/Supabase. Future schemas should use UUID identifiers, `timestamptz`, migrations, row-level security (RLS), and audit-sensitive action handling. No business tables are created by TASK-001.
+
+## REL-15 报名流程更新（未发布）
+
+迁移 20261227000000_review_enrollment.sql 增加家庭范围 review_id 唯一索引和报价、复核提交函数。类型由隔离库重新生成。云端上次核对止于第 54 版，55 和 56 未在本次推送。旧客户端直接占位将失败，发布须协调应用与数据库版本。
+
+## REL-16E 机构实测（未发布）
+
+20261228000000_provider_free_enrollment.sql 新增 provider_set_free_enrollment。沿用课程写权限，检查机构归属、成员、版本及原价。只允许未定价和零价之间转换。未修改旧迁移。类型由一次性数据库通过 postgres-meta v0.97.0 再生成，较前版仅增加本函数的 9 行声明。

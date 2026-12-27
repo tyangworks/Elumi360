@@ -191,9 +191,7 @@ export function DiscoverNearbyMapView({
                       ) : null}
                     </div>
                     <p className="text-muted mt-1 text-xs">
-                      {isZh
-                        ? (card.categoryZh ?? "")
-                        : (card.categoryEn ?? "")}
+                      {isZh ? (card.categoryZh ?? "") : (card.categoryEn ?? "")}
                       {card.locality ? ` · ${card.locality}` : ""}
                     </p>
                   </button>
@@ -229,7 +227,9 @@ export function DiscoverNearbyMapView({
                     rel="noreferrer"
                     className="border-border hover:bg-surface-muted inline-flex min-h-9 items-center rounded-lg border px-3 text-xs font-semibold"
                   >
-                    {isZh ? "在 Google 地图导航 ↗" : "Directions in Google Maps ↗"}
+                    {isZh
+                      ? "在 Google 地图导航 ↗"
+                      : "Directions in Google Maps ↗"}
                   </a>
                   <Link
                     href={activeItem.card.href}
@@ -252,9 +252,7 @@ export function DiscoverNearbyMapView({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="status-pill status-pill-neutral">
-                  {isZh
-                    ? (card.categoryZh ?? "")
-                    : (card.categoryEn ?? "")}
+                  {isZh ? (card.categoryZh ?? "") : (card.categoryEn ?? "")}
                 </span>
                 <div className="flex items-center gap-1.5">
                   {distanceKm !== null ? (

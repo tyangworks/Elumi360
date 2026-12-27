@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import type { Messages } from "@/lib/i18n/messages";
 import type { LocationRow } from "@/modules/locations/types";
@@ -58,36 +59,66 @@ export function SessionManager({
   sessions,
   error,
   locale,
-  messages,
 }: Props) {
   const zh = locale === "zh";
   const [editing, setEditing] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<string | null>(null);
   const label = (en: string, cn: string) => (zh ? cn : en);
+  const run = (work: () => Promise<void>) => {
+    if (pending || error) return;
+    startTransition(async () => {
+      try {
+        await work();
+      } catch {
+        setFeedback(
+          label(
+            "Connection interrupted. Check the list before retrying.",
+            "连接中断，请核对列表后再重试。",
+          ),
+        );
+      }
+    });
+  };
   const submit = (
     data: FormData,
     programId: string,
     session?: SessionWithLocations,
   ) => {
     setFeedback(null);
-    startTransition(async () => {
+    run(async () => {
       const r = session
         ? await updateSession(session.id, providerId, session.updated_at, data)
         : await createSession(programId, providerId, data);
       setFeedback(
         r.status === "success"
-          ? messages.providerLocationSaved
+          ? label("Session saved.", "开课计划已保存。")
           : r.status === "conflict"
             ? label(
                 "This session changed. Reload before saving.",
                 "此开课计划已被修改，请刷新后重试。",
               )
-            : label("The session could not be saved.", "无法保存开课计划。"),
+            : label(
+                "Check both dates, time order and weekly days. Your draft is still here.",
+                "请检查起止日期、时间顺序和每周上课日。已保留输入。",
+              ),
       );
       if (r.status === "success") setEditing(null);
     });
   };
+  const cancel = (
+    <button
+      type="button"
+      disabled={pending || error}
+      className="underline"
+      onClick={() => {
+        setEditing(null);
+        setFeedback(null);
+      }}
+    >
+      {label("Cancel", "取消")}
+    </button>
+  );
   const fields = (s?: SessionWithLocations) => (
     <>
       {s ? <input type="hidden" name="slug" value={s.slug} /> : null}
@@ -151,8 +182,15 @@ export function SessionManager({
         <legend className="px-1 text-sm">
           {label("Schedule and recurrence", "时间安排和重复")}
         </legend>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <p className="text-muted text-sm">
+          {label(
+            "Choose the frequency and interval (1–12 weeks or months), then the session limit (1–52). Select days for weekly classes. Schedule dates separately.",
+            "选择重复频率及间隔（1–12 周或月），再填写场次上限（1–52）。每周重复需选择星期。保存后请另行安排场次。",
+          )}
+        </p>
+        <div className="grid gap-3 sm:grid-cols-3">
           <select
+            aria-label={label("Repeat", "重复频率")}
             name="recurrence_frequency"
             defaultValue={
               s?.recurrence &&
@@ -166,18 +204,27 @@ export function SessionManager({
             className="border-border rounded-md border p-2"
           >
             <option value="">{label("None", "无")}</option>
+            <option value="once">{label("Once", "单次")}</option>
             <option value="weekly">{label("Weekly", "每周")}</option>
             <option value="monthly">{label("Monthly", "每月")}</option>
           </select>
           <input
-            type="hidden"
+            type="number"
+            min={1}
+            max={12}
+            aria-label={label("Repeat interval", "重复间隔")}
+            className="border-border rounded-md border p-2"
             name="recurrence_interval"
-            value={recurrenceValue(s, "interval", "1")}
+            defaultValue={recurrenceValue(s, "interval", "1")}
           />
           <input
-            type="hidden"
+            type="number"
+            min={1}
+            max={52}
+            aria-label={label("Maximum occurrences", "场次上限")}
+            className="border-border rounded-md border p-2"
             name="recurrence_max_occurrences"
-            value={recurrenceValue(s, "max_occurrences", "52")}
+            defaultValue={recurrenceValue(s, "max_occurrences", "52")}
           />
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -259,17 +306,38 @@ export function SessionManager({
         </p>
       ) : null}
       {feedback ? (
-        <p className="text-danger mt-3" role="status">
+        <p className="bg-surface-muted mt-3 rounded-lg p-3" role="status">
           {feedback}
         </p>
       ) : null}
       <div className="mt-4 grid gap-4">
+        {!error && !programs.length ? (
+          <Link
+            className="text-accent underline"
+            href={"/provider/" + providerId + "/programs"}
+          >
+            {label("Create a program first", "请先创建课程")} →
+          </Link>
+        ) : null}
+        {sessions.length > 0 ? (
+          <Link
+            className="text-accent underline"
+            href={"/provider/" + providerId + "/occurrences"}
+          >
+            {label("Manage class dates", "管理上课场次")} →
+          </Link>
+        ) : null}
         {programs.map((p) => (
-          <div key={p.id} className="border-border rounded-md border p-4">
+          <div
+            key={p.id}
+            id={"program-" + p.id}
+            className="border-border scroll-mt-24 rounded-md border p-4"
+          >
             <div className="flex flex-wrap justify-between gap-2">
               <h3 className="font-semibold">{zh ? p.title_zh : p.title_en}</h3>
               <button
                 type="button"
+                disabled={pending || !!editing || error}
                 className="underline"
                 onClick={() =>
                   setEditing(editing === `new-${p.id}` ? null : `new-${p.id}`)
@@ -279,15 +347,22 @@ export function SessionManager({
               </button>
             </div>
             {editing === `new-${p.id}` ? (
-              <form className="mt-3 grid gap-3" action={(d) => submit(d, p.id)}>
+              <form
+                className="mt-3 grid gap-3"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!pending) submit(new FormData(e.currentTarget), p.id);
+                }}
+              >
                 {fields()}
                 <button
-                  disabled={pending}
+                  disabled={pending || error}
                   className="bg-accent text-on-accent rounded-md px-3 py-2"
                   type="submit"
                 >
                   {label("Save session", "保存开课计划")}
                 </button>
+                {cancel}
               </form>
             ) : null}
             {sessions
@@ -301,15 +376,34 @@ export function SessionManager({
                     <div>
                       <strong>{zh ? s.title_zh : s.title_en}</strong>
                       <p className="text-muted text-xs">
-                        {s.status}
+                        {
+                          {
+                            published: label("Published", "已发布"),
+                            draft: label("Draft", "草稿"),
+                            active: label("Active", "已启用"),
+                            archived: label("Archived", "已归档"),
+                          }[s.status]
+                        }
                         {s.term_en
                           ? ` · ${zh ? (s.term_zh ?? s.term_en) : s.term_en}`
                           : ""}
                       </p>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
+                      <Link
+                        className="text-accent underline"
+                        href={
+                          "/provider/" +
+                          providerId +
+                          "/occurrences#session-" +
+                          s.id
+                        }
+                      >
+                        {label("Class dates", "上课场次")} →
+                      </Link>
                       <button
                         type="button"
+                        disabled={pending || !!editing || error}
                         className="underline"
                         onClick={() =>
                           setEditing(editing === s.id ? null : s.id)
@@ -319,10 +413,11 @@ export function SessionManager({
                       </button>
                       <button
                         type="button"
+                        disabled={pending || !!editing || error}
                         className="underline"
-                        disabled={pending}
+
                         onClick={() =>
-                          startTransition(async () => {
+                          run(async () => {
                             const r = await changeSessionStatus(
                               s.id,
                               providerId,
@@ -352,16 +447,21 @@ export function SessionManager({
                   {editing === s.id ? (
                     <form
                       className="mt-3 grid gap-3"
-                      action={(d) => submit(d, p.id, s)}
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!pending)
+                          submit(new FormData(e.currentTarget), p.id, s);
+                      }}
                     >
                       {fields(s)}
                       <button
-                        disabled={pending}
+                        disabled={pending || error}
                         className="bg-accent text-on-accent rounded-md px-3 py-2"
                         type="submit"
                       >
                         {label("Save session", "保存开课计划")}
                       </button>
+                      {cancel}
                     </form>
                   ) : null}
                 </div>

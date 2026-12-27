@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import {
   cancelEnrollmentAction,
-  confirmMockPaymentAction,
   startMockConnectOnboardingAction,
 } from "../actions";
 
@@ -15,6 +14,7 @@ export function EnrollmentActions({
   locale,
 }: {
   enrollmentId: string;
+
   status: string;
   locale: string;
 }) {
@@ -23,42 +23,52 @@ export function EnrollmentActions({
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
+  const [confirming, setConfirming] = useState(false);
   if (status === "cancelled" || status === "refunded") return null;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {status === "pending_payment" ? (
-        <Button
-          type="button"
-          disabled={isPending}
-          onClick={() => {
-            setError(null);
-            startTransition(async () => {
-              const res = await confirmMockPaymentAction(enrollmentId);
-              if (!res.ok) setError(isZh ? "支付确认失败" : "Payment failed");
-              router.refresh();
-            });
-          }}
-        >
-          {isZh ? "确认模拟支付 (CAD)" : "Pay Now (Mock CAD)"}
-        </Button>
-      ) : null}
       <Button
         type="button"
         variant="outline"
         disabled={isPending}
         onClick={() => {
+          if (!confirming) {
+            setConfirming(true);
+            return;
+          }
           setError(null);
           startTransition(async () => {
-            const res = await cancelEnrollmentAction(enrollmentId);
+            const res = await cancelEnrollmentAction(enrollmentId).catch(
+              () => ({ ok: false }),
+            );
             if (!res.ok) setError(isZh ? "取消失败" : "Cancel failed");
             router.refresh();
           });
         }}
       >
-        {isZh ? "取消报名" : "Cancel"}
+        {confirming
+          ? isZh
+            ? "确认取消报名"
+            : "Confirm cancellation"
+          : isZh
+            ? "取消报名"
+            : "Cancel"}
       </Button>
-      {error ? <span className="text-danger text-xs">{error}</span> : null}
+      {confirming ? (
+        <Button
+          variant="ghost"
+          disabled={isPending}
+          onClick={() => setConfirming(false)}
+        >
+          {isZh ? "保留报名" : "Keep enrollment"}
+        </Button>
+      ) : null}
+      {error ? (
+        <span role="alert" className="text-danger text-xs">
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }

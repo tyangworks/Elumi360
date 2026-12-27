@@ -3,17 +3,18 @@ import { redirect } from "next/navigation";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { requireVerifiedAuthClaims } from "@/modules/auth/server";
 import { getNotifications } from "@/modules/inquiries/server";
-import { markNotificationReadAction } from "@/modules/inquiries/actions";
-import { Button } from "@/components/ui/button";
+import {
+  InboxError,
+  MarkRead,
+} from "@/modules/inquiries/components/inbox-feedback";
 
 export default async function NotificationsPage() {
   const claims = await requireVerifiedAuthClaims();
   if (!claims) redirect("/sign-in?next=%2Faccount%2Fnotifications");
 
-  const [{ locale }, { notifications, unreadCount }] = await Promise.all([
-    getRequestMessages(),
-    getNotifications(),
-  ]);
+  const [{ locale }, { notifications, unreadCount, error }] = await Promise.all(
+    [getRequestMessages(), getNotifications()],
+  );
   const isZh = locale === "zh";
 
   return (
@@ -29,7 +30,9 @@ export default async function NotificationsPage() {
         </h1>
       </div>
 
-      {notifications.length === 0 ? (
+      {error ? (
+        <InboxError locale={locale} />
+      ) : notifications.length === 0 ? (
         <p className="text-muted text-sm">
           {isZh ? "暂无新通知。" : "No notifications yet."}
         </p>
@@ -49,22 +52,16 @@ export default async function NotificationsPage() {
                     {isZh ? note.body_zh : note.body_en}
                   </p>
                   {note.href ? (
-                    <Link className="text-accent inline-block text-xs underline" href={note.href}>
+                    <Link
+                      className="text-accent inline-block text-xs underline"
+                      href={note.href}
+                    >
                       {isZh ? "查看详情 →" : "View details →"}
                     </Link>
                   ) : null}
                 </div>
                 {!note.read_at ? (
-                  <form
-                    action={async () => {
-                      "use server";
-                      await markNotificationReadAction(note.id);
-                    }}
-                  >
-                    <Button type="submit" variant="outline">
-                      {isZh ? "标为已读" : "Mark read"}
-                    </Button>
-                  </form>
+                  <MarkRead id={note.id} locale={locale} />
                 ) : null}
               </div>
             </li>

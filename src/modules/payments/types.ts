@@ -3,10 +3,7 @@ export type CurrencyCode = "CAD" | "USD";
 export type PaymentMode = "free" | "mock" | "stripe_connect";
 
 export type OnboardingStatus =
-  | "not_connected"
-  | "pending"
-  | "active"
-  | "restricted";
+  "not_connected" | "pending" | "active" | "restricted";
 
 export type CommissionSplit = Readonly<{
   unitPriceCents: number;

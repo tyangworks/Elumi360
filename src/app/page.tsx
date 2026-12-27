@@ -75,7 +75,10 @@ export default async function HomePage() {
               </form>
               <div className="text-muted mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium">
                 <span>{messages.homeBrowseHint}</span>
-                <Link className="text-accent font-semibold hover:underline" href="/discover">
+                <Link
+                  className="text-accent font-semibold hover:underline"
+                  href="/discover"
+                >
                   {messages.homeExploreAction}
                 </Link>
               </div>
@@ -87,7 +90,7 @@ export default async function HomePage() {
                 <p className="text-muted text-xs font-medium">
                   {isZh ? "活跃机构" : "Providers"}
                 </p>
-                <p className="text-foreground tabular-nums mt-1.5 text-2xl font-bold sm:text-3xl">
+                <p className="text-foreground mt-1.5 text-2xl font-bold tabular-nums sm:text-3xl">
                   {discovery.error ? "—" : discovery.cards.length}
                 </p>
               </div>
@@ -95,7 +98,7 @@ export default async function HomePage() {
                 <p className="text-muted text-xs font-medium">
                   {isZh ? "活动分类" : "Categories"}
                 </p>
-                <p className="text-foreground tabular-nums mt-1.5 text-2xl font-bold sm:text-3xl">
+                <p className="text-foreground mt-1.5 text-2xl font-bold tabular-nums sm:text-3xl">
                   {categories.error ? "—" : categories.records.length}
                 </p>
               </div>
@@ -103,7 +106,7 @@ export default async function HomePage() {
                 <p className="text-muted text-xs font-medium">
                   {isZh ? "已发布课程" : "Programs"}
                 </p>
-                <p className="text-foreground tabular-nums mt-1.5 text-2xl font-bold sm:text-3xl">
+                <p className="text-foreground mt-1.5 text-2xl font-bold tabular-nums sm:text-3xl">
                   {programs.error ? "—" : programs.programs.length}
                 </p>
               </div>
@@ -122,10 +125,16 @@ export default async function HomePage() {
         {/* Categories Bar */}
         <section aria-labelledby="home-categories-title" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="home-categories-title" className="text-xl font-bold sm:text-2xl">
+            <h2
+              id="home-categories-title"
+              className="text-xl font-bold sm:text-2xl"
+            >
               {messages.discoverCategoryBrowse}
             </h2>
-            <Link className="text-accent text-sm font-semibold hover:underline" href="/categories">
+            <Link
+              className="text-accent text-sm font-semibold hover:underline"
+              href="/categories"
+            >
               {messages.browseByCategory} →
             </Link>
           </div>
@@ -153,10 +162,16 @@ export default async function HomePage() {
         {/* Featured Providers Grid */}
         <section aria-labelledby="home-results-title" className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 id="home-results-title" className="text-xl font-bold sm:text-2xl">
+            <h2
+              id="home-results-title"
+              className="text-xl font-bold sm:text-2xl"
+            >
               {messages.providers}
             </h2>
-            <Link className="text-accent text-sm font-semibold hover:underline" href="/discover">
+            <Link
+              className="text-accent text-sm font-semibold hover:underline"
+              href="/discover"
+            >
               {messages.providerExploreAction} →
             </Link>
           </div>
@@ -205,7 +220,9 @@ export default async function HomePage() {
               ))}
             </div>
           ) : (
-            <p className="text-muted text-sm">{messages.providerDirectoryEmpty}</p>
+            <p className="text-muted text-sm">
+              {messages.providerDirectoryEmpty}
+            </p>
           )}
         </section>
 
@@ -218,7 +235,10 @@ export default async function HomePage() {
             <span className="status-pill status-pill-warning">
               {isZh ? "服务机构入驻" : "Provider Growth OS"}
             </span>
-            <h2 id="home-provider-title" className="text-xl font-bold sm:text-2xl">
+            <h2
+              id="home-provider-title"
+              className="text-xl font-bold sm:text-2xl"
+            >
               {messages.homeClaimDescription}
             </h2>
             <p className="text-muted max-w-xl text-sm">

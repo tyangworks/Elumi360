@@ -1,0 +1,391 @@
+import { chromium, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import assert from "node:assert/strict";
+const host = "http://127.0.0.1:3100";
+const db = "elumi-enroll-db";
+assert.equal(process.env.MERCHANT_LOCAL_TEST, "isolated");
+assert.equal(
+  execFileSync("podman", ["inspect", "-f", "{{.HostConfig.NetworkMode}}", db], {
+    encoding: "utf8",
+  }).trim(),
+  "none",
+);
+const sql = (q) =>
+  execFileSync(
+    "podman",
+    [
+      "exec",
+      "-i",
+      db,
+      "psql",
+      "-XAtq",
+      "-U",
+      "supabase_admin",
+      "-d",
+      "postgres",
+      "-v",
+      "ON_ERROR_STOP=1",
+    ],
+    { input: q, encoding: "utf8" },
+  ).trim();
+// Never reuse profiles or grant roles outside a disposable test stack.
+assert.equal(
+  sql(
+    "select count(*) from auth.users where email like 'mer-check-%@example.org'",
+  ),
+  "0",
+);
+assert.equal(
+  sql("select count(*) from public.providers where name='Journey Academy'"),
+  "0",
+);
+const pw = randomUUID();
+const browser = await chromium.launch();
+const merchant = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
+const claimUrl = "/account/provider-claims?provider=" + merchant;
+const target = "/provider/" + merchant;
+assert.equal(
+  sql(
+    "select count(*) from public.providers where slug='bright-path-music' and id='" +
+      merchant +
+      "'",
+  ),
+  "1",
+);
+let step = "",
+  current;
+function stage(name, p) {
+  console.log(name);
+  step = name;
+  current = p;
+}
+const field = (p, n) => p.locator('[name="' + n + '"]');
+const button = (p, name) => p.getByRole("button", { name, exact: true });
+const submit = (p) =>
+  p.locator("form:has(input[name=password]) button[type=submit]").click();
+async function account(role, next) {
+  const p = await browser.newPage({
+    baseURL: host,
+    viewport: { width: 1100, height: 860 },
+  });
+  p.setDefaultTimeout(30000);
+  p.setDefaultNavigationTimeout(45000);
+  stage("account " + role, p);
+  const email = "mer-check-" + role + "@example.org";
+  if (role === "claim") {
+    await p.goto("/providers/bright-path-music");
+    await p.getByRole("link", { name: "Claim this provider" }).click();
+    await p
+      .locator("form")
+      .getByRole("link", { name: "Create account" })
+      .click();
+    await p.waitForURL(host + "/sign-up?next=" + encodeURIComponent(next));
+  } else
+    await p.goto(
+      (role === "parent" || role === "second"
+        ? "/sign-up"
+        : "/provider/sign-up") +
+        "?next=" +
+        encodeURIComponent(next),
+    );
+  await field(p, "email").fill(email);
+  await field(p, "password").fill(pw);
+  await field(p, "confirmPassword").fill(pw);
+  await submit(p);
+  await p.waitForURL(host + next, { timeout: 30000 });
+  return p;
+}
+async function check(q, expected) {
+  await expect.poll(() => sql(q), { timeout: 11000 }).toBe(expected);
+}
+const status =
+  "select status from public.provider_claim_requests where provider_id='" +
+  merchant +
+  "' order by created_at desc limit 1";
+try {
+  const owner = await account("new", "/provider/create");
+  stage("new provider", owner);
+  if (!sql("select id from public.providers where name='Journey Academy'")) {
+    await field(owner, "name").fill("Journey Academy");
+    await field(owner, "initial_location_name").fill("Main studio");
+    await field(owner, "initial_location_city").fill("Toronto");
+    await field(owner, "category").selectOption({ index: 1 });
+    await field(owner, "activity_category_ids").selectOption({ index: 0 });
+    await field(owner, "provider_type_ids").selectOption({ index: 0 });
+    await button(owner, "Save Provider profile").click();
+    await owner.waitForURL(/\/provider\/[a-f0-9-]{36}$/);
+  }
+  assert.equal(
+    sql(
+      "select count(*) from public.provider_claim_requests where provider_id='" +
+        merchant +
+        "'",
+    ),
+    "0",
+  );
+  const claimant = await account("claim", claimUrl);
+  stage("claim with evidence", claimant);
+  if (!sql(status)) {
+    await field(claimant, "relationship").selectOption("Owner");
+    await field(claimant, "relationship_explanation").fill(
+      "I manage the studio and coordinate all classes.",
+    );
+    await field(claimant, "evidence").setInputFiles({
+      name: "studio.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+        "base64",
+      ),
+    });
+    await button(claimant, "Claim this provider").click();
+    await check(status, "pending");
+    assert.equal(
+      sql(
+        "select count(*) from public.provider_memberships where provider_id='" +
+          merchant +
+          "'",
+      ),
+      "0",
+    );
+  }
+  await check(
+    "select count(*) from public.provider_claim_evidence e join public.provider_claim_requests c on c.id=e.claim_id where c.provider_id='" +
+      merchant +
+      "'",
+    "1",
+  );
+  const admin = await account("admin", "/provider");
+  sql(
+    "insert into public.platform_role_assignments(profile_id,role) select id,'admin' from auth.users where email='mer-check-admin@example.org' on conflict do nothing",
+  );
+  stage("activation", admin);
+  const created = sql(
+    "select id from public.providers where name='Journey Academy'",
+  );
+  if (
+    sql("select status from public.providers where id='" + created + "'") ===
+    "inactive"
+  ) {
+    await admin.goto("/admin/providers/" + created);
+    await button(admin, "Activate Provider").click();
+    await button(admin, "Activate Provider").click();
+    await check(
+      "select status from public.providers where id='" + created + "'",
+      "active",
+    );
+  }
+  assert.equal(
+    sql(
+      "select count(*) from public.locations where provider_id='" +
+        created +
+        "' and name='Main studio'",
+    ),
+    "1",
+  );
+  stage("review", admin);
+  await admin.goto("/admin/operations#claims");
+  if (sql(status) === "pending") {
+    await admin.locator("#claims summary").first().click();
+    const evidence = await admin
+      .locator("#claims a")
+      .first()
+      .getAttribute("href");
+    assert.equal(new URL(evidence).origin, "http://127.0.0.1:55421");
+    assert.equal((await admin.request.get(evidence)).status(), 200);
+    console.log("proof opened");
+    await admin
+      .locator("textarea[id^=claim-reason]")
+      .first()
+      .fill("Please confirm the location");
+    await button(admin, "Request information").first().click();
+    await check(status, "needs_information");
+  }
+  if (sql(status) === "needs_information") {
+    stage("resubmit", claimant);
+    await claimant.reload();
+    await field(claimant, "applicant_note").fill(
+      "Our main studio is in Toronto.",
+    );
+    await button(claimant, "Resubmit claim").click();
+    await check(status, "pending");
+  }
+  stage("approval", admin);
+  if (sql(status) !== "approved") {
+    await admin.reload();
+    await admin.locator("#claims summary").first().click();
+    await button(admin, "Approve claim").first().click();
+    await check(status, "approved");
+  }
+  await claimant.goto(target + "/programs");
+  stage("manage programs", claimant);
+  await button(claimant, "Create program").waitFor();
+  const title = "Music Lab";
+  const programQuery =
+    "select status from public.programs where provider_id='" +
+    merchant +
+    "' and title_en='Music Lab'";
+  if (!sql(programQuery)) {
+    await button(claimant, "Create program").click();
+    await field(claimant, "activity_category_id").selectOption({ index: 1 });
+    await field(claimant, "title_en").fill(title);
+    await field(claimant, "title_zh").fill("音乐实验室");
+    await field(claimant, "description_en").fill("Learn to draw and paint.");
+    await button(claimant, "Save program").click();
+    await check(programQuery, "draft");
+  }
+  if (sql(programQuery) !== "published") {
+    await button(claimant, "Publish").first().click();
+    await check(programQuery, "published");
+  }
+  await claimant.reload();
+  if (
+    sql(
+      "select price_cents is null from public.programs where title_en='Music Lab'",
+    ) === "t"
+  ) {
+    await button(claimant, "Set free enrollment").click();
+    await button(claimant, "Confirm change").click();
+    await check(
+      "select price_cents from public.programs where title_en='Music Lab'",
+      "0",
+    );
+    console.log("free enabled");
+  }
+  await claimant
+    .getByRole("link", { name: /Manage sessions/ })
+    .first()
+    .click();
+  stage("session", claimant);
+  const sessionQuery =
+    "select status from public.sessions where title_en='Weekend Music'";
+  const day = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+  if (!sql(sessionQuery)) {
+    await button(claimant, "Add session").first().click();
+    await field(claimant, "title_en").fill("Weekend Music");
+    await field(claimant, "title_zh").fill("音乐班");
+    await field(claimant, "starts_on").fill(day);
+    await field(claimant, "ends_on").fill(day);
+    await field(claimant, "recurrence_frequency").selectOption("once");
+    await field(claimant, "start_time").fill("09:00");
+    await field(claimant, "end_time").fill("10:00");
+    await button(claimant, "Save session").click();
+    await check(sessionQuery, "draft");
+  }
+  if (sql(sessionQuery) !== "published") {
+    await button(claimant, "Publish").first().click();
+    await check(sessionQuery, "published");
+  }
+  await claimant.reload();
+  await claimant
+    .getByRole("link", { name: /^Class dates/ })
+    .first()
+    .click();
+  stage("class date", claimant);
+  const slotQuery =
+    "select o.id from public.occurrences o join public.sessions s on s.id=o.session_id where s.title_en='Weekend Music'";
+  if (!sql(slotQuery)) {
+    await field(claimant, "starts_at").fill(day + "T09:00");
+    await field(claimant, "ends_at").fill(day + "T10:00");
+    await button(claimant, "Add occurrence").click();
+    await expect.poll(() => sql(slotQuery), { timeout: 11000 }).not.toBe("");
+  }
+  await claimant.reload();
+  stage("capacity", claimant);
+  await claimant.getByRole("link", { name: /Manage capacity/ }).click();
+  const inventoryQuery =
+    "select capacity from public.occurrence_inventory where occurrence_id=(" +
+    slotQuery +
+    ")";
+  if (!sql(inventoryQuery)) {
+    await field(claimant, "capacity").fill("1");
+    await button(claimant, "Add Inventory").click();
+    await check(inventoryQuery, "1");
+  }
+  const parent = await account("parent", "/providers/bright-path-music");
+  stage("enroll", parent);
+  const orders =
+    "select count(*) from public.enrollments where provider_id='" +
+    merchant +
+    "' and status=";
+  if (sql(orders + "'confirmed'") === "0") {
+    await parent
+      .getByRole("link", { name: "Enroll", exact: true })
+      .first()
+      .click();
+    await parent.getByRole("heading", { name: title, exact: true }).waitFor();
+    await button(parent, "Review enrollment").click();
+    await button(parent, "Confirm free enrollment").click();
+    await parent
+      .getByRole("heading", { name: "Enrollment confirmed" })
+      .waitFor();
+  }
+  const second = await account("second", "/providers/bright-path-music");
+  stage("waitlist", second);
+  if (sql(orders + "'waitlisted'") === "0") {
+    await second
+      .getByRole("link", { name: "View waitlist", exact: true })
+      .first()
+      .click();
+    await button(second, "Review enrollment").click();
+    await button(second, "Join waitlist").click();
+    await second.getByRole("heading", { name: "On the waitlist" }).waitFor();
+  }
+  stage("roster", claimant);
+  await claimant.goto(target + "/enrollments");
+  await claimant
+    .locator("li")
+    .filter({ hasText: "Music Lab" })
+    .filter({ hasText: /confirmed/i })
+    .first()
+    .waitFor();
+  await claimant
+    .locator("li")
+    .filter({ hasText: "Music Lab" })
+    .filter({ hasText: /waitlisted/i })
+    .first()
+    .waitFor();
+  stage("roster filter and cancellation", claimant);
+  await field(claimant, "slot").selectOption(sql(slotQuery));
+  await field(claimant, "status").selectOption("confirmed");
+  await button(claimant, "Filter").click();
+  await claimant.waitForURL(/status=confirmed/);
+  const cards = claimant.locator("li").filter({ hasText: title });
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText("Weekend Music");
+  await expect(cards).toContainText("America/Toronto");
+  await button(claimant, "Cancel").click();
+  await button(claimant, "Confirm cancellation").click();
+  await check(
+    "select confirmed_count from public.occurrence_inventory where occurrence_id=(" +
+      slotQuery +
+      ")",
+    "0",
+  );
+  await check(orders + "'waitlisted'", "1");
+  await parent.goto("/account/enrollments");
+  await parent
+    .locator("li[id^=order-]")
+    .filter({ hasText: "Cancelled" })
+    .first()
+    .waitFor();
+  stage("unrelated merchant denied", owner);
+  await owner.goto(target + "/enrollments");
+  await owner.waitForURL(/provider\?provider=all/);
+  await expect(owner.getByText(title, { exact: true })).toHaveCount(0);
+  console.log("released, waitlist preserved");
+  console.log("PASS");
+} catch (e) {
+  console.log("STOP", step, e.name, current?.url().split("?")[0]);
+
+  console.log(
+    e.stack
+      ?.split("\n")
+      .filter((x) => x.includes("test-merchant-journey.mjs"))
+      .slice(-2),
+  );
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}

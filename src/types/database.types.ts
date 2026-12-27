@@ -135,6 +135,54 @@ export type Database = {
           },
         ];
       };
+      commission_rules: {
+        Row: {
+          fee_bps: number | null;
+          id: string;
+          provider_id: string | null;
+          revision: number;
+          trial_months: number | null;
+          trial_start: string | null;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: {
+          fee_bps?: number | null;
+          id?: string;
+          provider_id?: string | null;
+          revision?: number;
+          trial_months?: number | null;
+          trial_start?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          fee_bps?: number | null;
+          id?: string;
+          provider_id?: string | null;
+          revision?: number;
+          trial_months?: number | null;
+          trial_start?: string | null;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "commission_rules_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: true;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "commission_rules_updated_by_fkey";
+            columns: ["updated_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       enrollments: {
         Row: {
           cancelled_at: string | null;
@@ -154,6 +202,7 @@ export type Database = {
           provider_id: string;
           provider_payout_cents: number;
           quantity: number;
+          review_id: string | null;
           session_id: string;
           status: string;
           subtotal_cents: number;
@@ -178,6 +227,7 @@ export type Database = {
           provider_id: string;
           provider_payout_cents?: number;
           quantity?: number;
+          review_id?: string | null;
           session_id: string;
           status?: string;
           subtotal_cents?: number;
@@ -202,6 +252,7 @@ export type Database = {
           provider_id?: string;
           provider_payout_cents?: number;
           quantity?: number;
+          review_id?: string | null;
           session_id?: string;
           status?: string;
           subtotal_cents?: number;
@@ -2040,6 +2091,16 @@ export type Database = {
         };
         Returns: undefined;
       };
+      admin_save_commission_rule: {
+        Args: {
+          p_bps: number;
+          p_months: number;
+          p_provider: string;
+          p_revision: number;
+          p_start: string;
+        };
+        Returns: boolean;
+      };
       admin_set_location_status: {
         Args: {
           p_expected_updated_at: string;
@@ -2088,6 +2149,7 @@ export type Database = {
           provider_id: string;
           provider_payout_cents: number;
           quantity: number;
+          review_id: string | null;
           session_id: string;
           status: string;
           subtotal_cents: number;
@@ -2133,6 +2195,7 @@ export type Database = {
           provider_id: string;
           provider_payout_cents: number;
           quantity: number;
+          review_id: string | null;
           session_id: string;
           status: string;
           subtotal_cents: number;
@@ -2172,6 +2235,7 @@ export type Database = {
           provider_id: string;
           provider_payout_cents: number;
           quantity: number;
+          review_id: string | null;
           session_id: string;
           status: string;
           subtotal_cents: number;
@@ -2184,6 +2248,24 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      enrollment_quote: {
+        Args: { p_occurrence: string };
+        Returns: {
+          currency: string;
+          ends_at: string;
+          place: string;
+          program_en: string;
+          program_zh: string;
+          provider_name: string;
+          provider_slug: string;
+          remaining: number;
+          session_en: string;
+          session_zh: string;
+          starts_at: string;
+          timezone: string;
+          unit_cents: number;
+        }[];
       };
       get_admin_audit_events: {
         Args: {
@@ -2375,6 +2457,10 @@ export type Database = {
           p_provider_type_ids?: string[];
         };
         Returns: undefined;
+      };
+      provider_commission_bps: {
+        Args: { p_provider: string };
+        Returns: number;
       };
       provider_create_for_owner: { Args: { p_payload: Json }; Returns: string };
       provider_create_inventory: {
@@ -2644,6 +2730,15 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      provider_set_free_enrollment: {
+        Args: {
+          p_expected_updated_at: string;
+          p_free: boolean;
+          p_program_id: string;
+          p_provider_id: string;
+        };
+        Returns: undefined;
       };
       provider_set_location_status: {
         Args: {
@@ -2928,6 +3023,10 @@ export type Database = {
         };
         Returns: string;
       };
+      resolve_commission_bps: {
+        Args: { p_day: string; p_provider: string };
+        Returns: number;
+      };
       resubmit_provider_claim_request: {
         Args: {
           p_applicant_note?: string;
@@ -2985,6 +3084,51 @@ export type Database = {
       session_validate_payload: {
         Args: { p_payload: Json };
         Returns: undefined;
+      };
+      submit_reviewed_enrollment: {
+        Args: {
+          p_child: string;
+          p_currency: string;
+          p_end: string;
+          p_notes: string;
+          p_occurrence: string;
+          p_quantity: number;
+          p_review: string;
+          p_start: string;
+          p_unit: number;
+          p_waitlist: boolean;
+        };
+        Returns: {
+          cancelled_at: string | null;
+          checkout_session_id: string | null;
+          child_id: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          currency: string;
+          family_profile_id: string;
+          id: string;
+          notes: string | null;
+          occurrence_id: string;
+          payment_intent_id: string | null;
+          payment_mode: string;
+          platform_fee_cents: number;
+          program_id: string;
+          provider_id: string;
+          provider_payout_cents: number;
+          quantity: number;
+          review_id: string | null;
+          session_id: string;
+          status: string;
+          subtotal_cents: number;
+          unit_price_cents: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "enrollments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
     };
     Enums: {

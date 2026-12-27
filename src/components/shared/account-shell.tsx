@@ -30,7 +30,10 @@ export function AccountDashboardNav({
   ];
 
   return (
-    <nav aria-label={isZh ? "账户导航" : "Account navigation"} className="w-full lg:w-60 lg:shrink-0">
+    <nav
+      aria-label={isZh ? "账户导航" : "Account navigation"}
+      className="w-full lg:w-60 lg:shrink-0"
+    >
       <div className="dashboard-card flex gap-1.5 overflow-x-auto p-2 lg:sticky lg:top-20 lg:flex-col lg:gap-0.5 lg:p-3">
         {items.map((item) => {
           const active = item.exact

@@ -223,3 +223,28 @@ export async function setProviderProgramStatus(
 export function isProgramStatus(value: unknown): value is ProgramStatus {
   return value === "draft" || value === "active" || value === "published";
 }
+
+export async function setProgramFreeEnrollment(
+  id: string,
+  providerId: string,
+  expected: string,
+  free: boolean,
+) {
+  if (typeof free !== "boolean" || !id || !providerId || !expected)
+    return { status: "invalid" as const };
+  if (!(await getVerifiedAuthClaims()))
+    return { status: "unauthenticated" as const };
+  const client = await createSupabaseServerClient();
+  const { error } = await client.rpc("provider_set_free_enrollment", {
+    p_program_id: id,
+    p_provider_id: providerId,
+    p_expected_updated_at: expected,
+    p_free: free,
+  });
+  if (error)
+    return {
+      status:
+        error.code === "40001" ? ("conflict" as const) : ("error" as const),
+    };
+  return { status: "success" as const };
+}

@@ -1,0 +1,88 @@
+# 质量基线 · 2026-12-26
+
+## REL-14 · 1c5d9ee 加工作树修改
+
+- npm test 通过 75 个文件、287 项，118.17 秒。jsdom 仍有两条跨文档导航提示。含真实表单组件提交、校验、继承和过期编辑反馈。Stripe 请求通过拦截 fetch 检查机构付费条件、账户路由和平台费，不代表沙箱结算。
+- npm run typecheck、npm run lint、npm run build 均退出 0，构建包含 /admin/commissions。
+- Podman 使用独立无外部网络的 PostgreSQL 17、GoTrue 及 postgres-meta。重放 54 份旧迁移及新迁移，加载本地 seed。Storage 仅使用最小兼容表及函数满足历史 DDL，未测试附件。通过公开 signup 创建两个合成用户。生成类型新增 66 行，未手改。
+- psql -v ON_ERROR_STOP=1 运行 scripts/test-commission-rules.sql，断言通过并回滚。覆盖非管理员拒绝、管理员保存、旧版本冲突、超限费率、跨机构隔离、独立覆盖和继承、1 月 31 日起三个月、20 亿分小计、免费佣金及历史订单。脚本只用于带本地 seed 和指定合成注册用户的隔离库。临时容器已清理。
+- 本批未运行 GitHub CI、Playwright 管理员实测、Stripe 沙箱或远程迁移。上一批浏览器失败仍待处理。
+
+## 自主开发第一批 · 1c5d9ee 加工作树修改
+
+| 检查                                                                           | 结果                                                                                                                                       |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| npm run typecheck、npm run lint、npm run build                                 | 均退出 0，Next 生产构建成功                                                                                                                |
+| npm test                                                                       | 最终 73 文件、273 项通过，112.63 秒。仍有两条 jsdom 跨文档导航提示                                                                         |
+| npm test -- src/modules/inquiries src/modules/payments src/modules/enrollments | 5 文件、16 项通过。适配器新增测试修改前 5 失败、1 通过，修改后 6 项通过                                                                    |
+| npm run format:check                                                           | 清理原有源码格式差异，修正迭代中的两份文档后全仓通过                                                                                       |
+| supabase migration list --linked                                               | 只读比对 54 对版本，差异 0，最新 20261225000000                                                                                            |
+| supabase gen types typescript --linked --schema public                         | 输出仅在临时目录比对。32 个表名、95 个函数名集合一致。生成器元数据、JSON 空值和无参数类型写法存在差异，未改仓库类型。未验证 RLS 或真实订单 |
+
+Playwright 使用下述 3101 无凭据隔离副本，复制第一批源代码和测试后运行，后续咨询修改用单元和组件测试验证。整套 120 秒超时，2 通过、3 失败、12 未运行。用同一配置和 --grep 分组补跑余下 12 项，分别为 4/6、0/3、0/3 通过。共 6 项通过、11 项失败，不能视为整套通过。深色样式通过，移动菜单已成功到达目录筛选，随后缺目标机构。9 项目录、分类、认领或详情用例失败，2 项匿名跳转失败，日志有 SupabasePublicConfigError。未降低断言或延长超时。临时服务器已停止。
+
+本机 Podman 正在运行，但停止的旧 Supabase 容器绑定 0.0.0.0，未启动。未执行云端写入、真实支付、数据库集成、双账户或 GitHub CI 验收。适配器测试拦截网络请求，仅验证请求构造。
+
+## 初始审计记录（以下为修改前结果）
+
+**适用范围更正**：负责人确认使用线上 Supabase 并已绑定 GitHub。核实 Git 远端为 GitHub，Supabase CLI 存在关联项目，本机 .env.local 的 Supabase URL 指向回环地址。对关联云端 Auth 健康端点的匿名请求返回 HTTP 401，仅表明网关可达。未验证 GitHub 集成同步、线上迁移、真实业务数据或部署环境。Docker 只涉及本地栈，以下失败不能推断线上数据库故障。
+
+Windows，1c5d9ee，Node v24.15.0，npm 11.12.1。主工作树沿用现有依赖，干净安装与无凭据复测在临时目录进行。未修改仓库测试或放宽超时。
+
+| 命令                                                                           | 结果 | 证据                                                                                                   |
+| ------------------------------------------------------------------------------ | ---- | ------------------------------------------------------------------------------------------------------ |
+| npm ci --prefer-offline --no-audit --no-fund --fetch-retries=1                 | 通过 | 隔离复制清单与锁文件，安装 480 包，约 3 分钟。未做依赖漏洞扫描                                         |
+| npm run lint                                                                   | 通过 | 退出 0                                                                                                 |
+| npm run typecheck                                                              | 通过 | tsc --noEmit 退出 0                                                                                    |
+| npm test                                                                       | 通过 | 69 文件、261 测试，126.76 秒。jsdom 打印两次未实现跨文档导航提示                                       |
+| npm run build                                                                  | 通过 | Next 16.3.1，编译 8.9 秒，生成进度 41/41                                                               |
+| npm run format:check                                                           | 失败 | 首次 42 文件，整理本轮文档后复跑剩 35 个 src 文件，包括 src/app/account/layout.tsx。未批量修改业务代码 |
+| npm run dev:e2e -- --hostname 127.0.0.1 与 npm run test:e2e -- --reporter=line | 失败 | 3100 端口，加载本地配置，首页和发现超时，120 秒上限，2 失败、15 未运行                                 |
+| 独立 preview 复测                                                              | 失败 | 17 项中 5 通过、12 失败，约 2 分钟                                                                     |
+
+## 复测条件和失败归因
+
+用 git checkout-index 导出同一版本到干净安装目录，不复制本地环境文件。设置 ELUMI_ENV 为 preview，应用地址指向本地 3101。npm run dev -- --port 3101 --hostname 127.0.0.1，预热首页与发现页，复制 Playwright 配置仅改端口，npm run test:e2e -- --config=preview.config.ts --reporter=line。两台临时服务均已停止。此次运行使用 Windows 开发服务器，Linux CI 生产构建门禁仍待独立验证。
+
+- 通过首页多视口、语言切换、基础键盘导航、健康接口和响应头。
+- 8 项与目录、搜索、分类、详情、认领展示相关。服务端记录 SupabasePublicConfigError。src/modules/providers/server.ts:60 依赖 RPC，supabase/seed.sql:19 提供测试期望的示例，默认 CI 未启动该栈。中文目录标题还与错误提示部分匹配。需分别验证无配置降级和有数据旅程。
+- 2 项匿名重定向失败。/account 和 /admin/taxonomy 停留原 URL，未证明获得受保护内容。应复测配置缺失和正常会话两种路径。
+- 1 项移动菜单断言同时匹配导航与页脚 Providers。tests/e2e/home.spec.ts:120–130 应限定导航区域，两个链接均指向 /providers。
+- 1 项深色强调色预期 rgb(56,189,248)，实际 rgb(45,212,191)，与 src/app/globals.css:52 一致。核准设计和对比度后统一断言。
+- 独立筛选健康、响应头、键盘、深色、两项跳转复测，3 通过、3 失败，未计入全量总数。上述问题归 REL-07，验收要求保留语义断言，完整套件通过。
+
+## 性能与受阻项
+
+首次开发服务器首页 15.9 秒，其中编译 15.5 秒。发现页 14.9 秒，其中应用处理 14.6 秒。并发质量检查、开发编译和数据环境均可能影响读数。无凭据预热后发现页曾为 66 毫秒，但内容不等价。未测生产负载、LCP 或 INP。
+
+docker ps 无法找到 Docker 命令，配置的本地 API 127.0.0.1:54321 TCP 探测失败。未执行 db:lint、RLS、并发、附件、真实认证和档案 E2E，未操作远程库。没有独立通用 test:integration 脚本。补测顺序见 [测试指南](../docs/TESTING.md)。未执行外部支付或生产发布。
+
+## REL-15 补测（1c5d9ee 加未提交工作区）
+
+本节更新上述本地环境结论。使用回环隔离 Podman PostgreSQL、GoTrue 与 PostgREST，非云端。迁移至第 56 版并载入 seed。旧附件迁移使用兼容占位对象，不能证明 Storage 或完整 Supabase 栈可用。测试结束已清理本轮临时服务和测试库。
+
+- psql 执行 scripts/test-commission-rules.sql 和 scripts/test-reviewed-enrollment.sql 均通过并回滚。包含变价、重复提交、满额、主动候补、取消释放、停课与收费拦截。未做多连接抢位。
+- npm run test:e2e -- --reporter=line 通过 17/17（49.6 秒）。随后扩展的 npm run test:e2e -- --config=playwright.enrollment.config.ts 通过 1/1（51.6 秒）。375px 实测访客进入、注册回跳、核对修改、免费确认、刷新找回、取消、付费咨询及账户读取。查库三个测试场次的占位、预订和确认计数均为零。注册采用测试自动确认，未验证外部邮件。
+- 浏览器测试之后增加缺地点提示、未知场次取消保护及取消或退款后重试保护。npm test -- src/modules/enrollments src/app/account/enrollments 通过 16/16。未在这些补丁后重复浏览器套件。
+- npm run lint、npm run typecheck、npm run build、npm run format:check 及 git diff --check 已通过。首次咨询重试用例遇到按钮尚未启用，改为等待按钮恢复。新增订单页测试曾误载 server-only，现仅在测试中隔离通知动作。Vitest 的 jsdom 导航警告仍存在。
+- 以上均为本地证据。无 GitHub CI、线上升级、Stripe 实收、退款、出席或发布签署证据。复测见 [报名旅程](ENROLLMENT_JOURNEY.md)。
+- 最终 npm test -- --maxWorkers=5 通过 77 个文件、301/301 项（78.18 秒）。最终生产构建通过。
+
+## REL-16 商家流程（1c5d9ee 加未提交工作区）
+
+- npm test -- --maxWorkers=4 通过 79 个文件、316/316 项。jsdom 仍报告跨文档导航不支持。随后删除新建表单不可达的旧默认值，修正名额提交条件语句。最终 npm test -- src/modules/providers/**tests**/merchant-workflow.test.tsx src/modules/occurrences/components/occurrence-manager.test.tsx 通过 15/15。组件测试隔离服务端动作，不能证明数据库权限或持久化。
+- 本地 npm run dev:e2e -- --hostname 127.0.0.1 与 npm run test:e2e -- tests/e2e/merchant.spec.ts --reporter=line 通过 1/1。首次定位器同时匹配页眉和注册表单，限定注册区域后通过。375px 检查创建和认领两条路径的登录注册回跳、目标参数与页面宽度，未创建真实账号。未复跑全套浏览器测试。
+- 最终 npm run lint 无警告，npm run typecheck 与 npm run build 通过。未增加依赖、迁移或执行生产发布。其余缺口见[机构旅程](MERCHANT_JOURNEY.md)。
+
+## REL-16E 实际商家旅程（1c5d9ee 加工作区）
+
+- 环境为本机回环网关和 Podman 隔离网络，PostgreSQL、GoTrue、PostgREST、Storage 均为运行中的真实服务。载入 56 版和 seed 后重现未定价导致无法报名，执行迁移 57 后复测。未使用外部邮件，测试注册自动确认。管理员角色由隔离库测试夹具分配，认领审批和新建机构启用由管理员实际操作页面。
+- 三组共 15 个合成账号。首组分步定位并修复问题，第二组首次分类加载异常后登录重试，第三组使用 scripts/test-merchant-journey.mjs 连续通过。匿名认领跳转、附件上传和打开、要求补件、补交说明、批准、发布、排课、发放一个名额、首个家长确认、第二位家长候补、商家筛选及取消、家长复核和跨机构拒绝均有运行证据。
+- 清理前查库，3 家新建机构均已启用，另 3 份认领获批，3 份证明，3 个已发布课程和开课计划，3 个场次均释放已确认名额。最终 3 笔已取消、3 笔候补，没有自动递补。
+- psql 执行 scripts/test-free-enrollment.sql 成功并回滚。断言匿名无执行权、跨机构和停用成员受限、恢复后可见、过期版本拒绝、正价不能被覆盖。npm run test:e2e -- --reporter=line 通过 18/18。npm run lint 与 npm run typecheck 通过。环境与本地服务已清理。
+- 限制及复现见[商家旅程](MERCHANT_JOURNEY.md)。没有云端升级、外部支付或正式发布。
+- 最终 npm test -- --maxWorkers=4 通过 79 个文件、318/318 项（110.53 秒），jsdom 仍有两条跨文档导航提示。npm run build、npm run format:check、git diff --check 均通过。
+
+## 线上测试同步
+
+本次已在关联的 Elumi360 测试项目应用迁移 55–57，复查无待执行项。迁移前后核心业务记录总数一致。未同步本地合成数据。当前域名用于测试，正式域名另定。部署核验见 [部署说明](../docs/DEPLOYMENT.md)。

@@ -83,7 +83,7 @@ test("Chinese locale renders the public journey", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "发现活动" })).toBeVisible();
   await page.goto("/providers");
   await expect(
-    page.getByRole("heading", { name: "服务机构目录" }),
+    page.getByRole("heading", { name: "服务机构目录", level: 1 }),
   ).toBeVisible();
   await expect(page.getByLabel("类别")).toBeVisible();
   await expect(page.getByLabel("地点")).toBeVisible();
@@ -123,10 +123,11 @@ test("directory search, detail navigation, and mobile navigation remain usable",
   await page.setViewportSize({ width: 375, height: 800 });
   await page.goto("/");
   await page.getByRole("button", { name: "Open menu" }).click();
-  await expect(
-    page.getByRole("link", { name: "Providers", exact: true }),
-  ).toBeVisible();
-  await page.getByRole("link", { name: "Providers", exact: true }).click();
+  const directoryLink = page
+    .getByRole("navigation", { name: "Primary navigation" })
+    .getByRole("link", { name: "Providers", exact: true });
+  await expect(directoryLink).toBeVisible();
+  await directoryLink.click();
   await expect(page).toHaveURL("/providers");
   await page.goto("/providers");
   await expect(page.getByLabel("Category")).toBeVisible();
@@ -143,10 +144,10 @@ test("directory search, detail navigation, and mobile navigation remain usable",
     page.getByRole("link", { name: "Claim this provider" }),
   ).toHaveAttribute(
     "href",
-    "/sign-in?next=%2Fproviders%2Falpha-claims-provider",
+    "/sign-in?next=%2Faccount%2Fprovider-claims%3Fprovider%3Daaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   );
   await page.getByRole("button", { name: "Open menu" }).click();
-  await page.getByRole("link", { name: "Providers", exact: true }).click();
+  await directoryLink.click();
   await expect(page).toHaveURL("/providers");
 });
 
@@ -234,13 +235,13 @@ test("dark preference keeps semantic supporting and brand text readable", async 
       .locator(".text-accent")
       .first()
       .evaluate((element) => getComputedStyle(element).color),
-  ).toBe("rgb(56, 189, 248)");
+  ).toBe("rgb(45, 212, 191)");
   expect(
     await page
       .locator(".text-muted")
       .first()
       .evaluate((element) => getComputedStyle(element).color),
-  ).toBe("rgb(203, 213, 225)");
+  ).toBe("rgb(148, 163, 184)");
 });
 
 test("protected foundation routes keep their safe redirect behavior", async ({
@@ -293,7 +294,7 @@ test("public provider directory is browseable and hides unavailable providers", 
   const directoryResponse = await page.goto("/providers");
   expect(directoryResponse?.ok()).toBeTruthy();
   await expect(
-    page.getByRole("heading", { name: "Provider directory" }),
+    page.getByRole("heading", { name: "Provider directory", level: 1 }),
   ).toBeVisible();
   await expect(page.getByLabel("Search providers")).toBeVisible();
 
@@ -341,6 +342,6 @@ test("anonymous users see the safe claim sign-in CTA on an active Provider", asy
     page.getByRole("link", { name: "Claim this provider" }),
   ).toHaveAttribute(
     "href",
-    "/sign-in?next=%2Fproviders%2Falpha-claims-provider",
+    "/sign-in?next=%2Faccount%2Fprovider-claims%3Fprovider%3Daaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   );
 });

@@ -80,7 +80,10 @@ export async function getNotifications(): Promise<{
   }
 }
 
-type RawInquiry = Omit<ProviderInquiry, "status" | "provider_name" | "provider_slug"> & {
+type RawInquiry = Omit<
+  ProviderInquiry,
+  "status" | "provider_name" | "provider_slug"
+> & {
   status: string;
   providers?: { name?: string; slug?: string } | null;
 };

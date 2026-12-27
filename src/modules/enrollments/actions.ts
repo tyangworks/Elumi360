@@ -3,79 +3,66 @@
 import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { requireVerifiedAuthClaims } from "@/modules/auth/server";
-import { getPaymentAdapter } from "@/modules/payments/adapter";
+import {
+  canSimulatePayments,
+  getPaymentAdapter,
+} from "@/modules/payments/adapter";
 import { normalizeCurrency } from "@/modules/payments/commission";
 import { enrollmentHoldSchema } from "./types";
 
-export async function createEnrollmentAction(
-  formData: FormData,
-): Promise<{
+export async function createEnrollmentAction(formData: FormData): Promise<{
   ok: boolean;
   enrollmentId?: string;
   status?: string;
-  redirectUrl?: string | null;
+
   error?: string;
 }> {
   const claims = await requireVerifiedAuthClaims();
   if (!claims) return { ok: false, error: "unauthorized" };
 
-  const parsed = enrollmentHoldSchema.safeParse({
-    occurrence_id: formData.get("occurrence_id"),
-    child_id: formData.get("child_id") ?? "",
-    quantity: formData.get("quantity") ?? "1",
-    notes: formData.get("notes") ?? "",
-  });
+  const parsed = enrollmentHoldSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { ok: false, error: "invalid_input" };
-
-  const adapter = getPaymentAdapter();
+  const review = parsed.data;
   const client = await createSupabaseServerClient();
-  const rpcClient = client as unknown as EnrollmentRpcClient;
-
-  const { data: enrollment, error } = await rpcClient.rpc(
-    "create_enrollment_hold",
+  const { data: enrollment, error } = await client.rpc(
+    "submit_reviewed_enrollment",
     {
-      p_occurrence_id: parsed.data.occurrence_id,
-      p_child_id: parsed.data.child_id,
-      p_quantity: parsed.data.quantity,
-      p_notes: parsed.data.notes,
-      p_payment_mode: adapter.mode,
+      p_occurrence: review.occurrence_id,
+      p_review: review.review_id,
+      p_quantity: review.quantity,
+      p_child: review.child_id ?? "",
+      p_notes: review.notes ?? "",
+      p_start: review.starts_at,
+      p_end: review.ends_at,
+      p_currency: review.currency,
+      p_unit: review.unit_cents,
+      p_waitlist: review.waitlist === "yes",
     },
   );
-
-  if (error || !enrollment) {
-    return { ok: false, error: "enrollment_failed" };
-  }
-
-  let redirectUrl: string | null = null;
-  if (enrollment.status === "pending_payment" && enrollment.subtotal_cents > 0) {
-    try {
-      const checkout = await adapter.createCheckoutSession({
-        enrollmentId: enrollment.id,
-        providerId: enrollment.provider_id,
-        subtotalCents: enrollment.subtotal_cents,
-        platformFeeCents: enrollment.platform_fee_cents,
-        currency: normalizeCurrency(enrollment.currency),
-        title: "Elumi360 Program Enrollment",
-        successUrl: "/account/enrollments?payment=success",
-        cancelUrl: "/account/enrollments?payment=cancelled",
-        customerEmail: claims.email ?? null,
-      });
-      redirectUrl = checkout.redirectUrl;
-    } catch {
-      redirectUrl = null;
-    }
-  }
-
+  if (error || !enrollment)
+    return {
+      ok: false,
+      error:
+        error?.code === "P0001"
+          ? "review_changed"
+          : error?.code === "P0002"
+            ? "checkout_unavailable"
+            : "enrollment_failed",
+    };
   revalidatePath("/account/enrollments");
+  revalidatePath("/account/notifications");
   revalidatePath(`/provider/${enrollment.provider_id}/enrollments`);
-  return {
-    ok: true,
-    enrollmentId: enrollment.id,
-    status: enrollment.status,
-    redirectUrl,
-  };
+  if (enrollment.status === "pending_payment")
+    return {
+      ok: false,
+      error: "checkout_unavailable",
+      enrollmentId: enrollment.id,
+      status: enrollment.status,
+    };
+  if (enrollment.status !== "confirmed" && enrollment.status !== "waitlisted")
+    return { ok: false, error: "review_changed" };
+  return { ok: true, enrollmentId: enrollment.id, status: enrollment.status };
 }
-
 export async function confirmMockPaymentAction(
   enrollmentId: string,
 ): Promise<{ ok: boolean; error?: string }> {
@@ -83,18 +70,30 @@ export async function confirmMockPaymentAction(
   if (!claims || !enrollmentId) return { ok: false, error: "unauthorized" };
 
   const adapter = getPaymentAdapter();
+  if (adapter?.mode !== "mock")
+    return { ok: false, error: "simulation_disabled" };
+  const client = await createSupabaseServerClient();
+  const { data: order, error: readError } = await client
+    .from("enrollments")
+    .select("provider_id,subtotal_cents,platform_fee_cents,currency")
+    .eq("id", enrollmentId)
+    .eq("family_profile_id", claims.sub)
+    .eq("payment_mode", "mock")
+    .eq("status", "pending_payment")
+    .maybeSingle();
+  if (readError || !order)
+    return { ok: false, error: "payment_confirm_failed" };
   const checkout = await adapter.createCheckoutSession({
     enrollmentId,
-    providerId: "",
-    subtotalCents: 100,
-    platformFeeCents: 10,
-    currency: "CAD",
+    providerId: order.provider_id,
+    subtotalCents: order.subtotal_cents,
+    platformFeeCents: order.platform_fee_cents,
+    currency: normalizeCurrency(order.currency),
     title: "Elumi360 Enrollment",
     successUrl: "/account/enrollments",
     cancelUrl: "/account/enrollments",
   });
 
-  const client = await createSupabaseServerClient();
   const { error } = await (client as unknown as EnrollmentRpcClient).rpc(
     "confirm_enrollment_payment",
     {
@@ -117,12 +116,13 @@ export async function cancelEnrollmentAction(
   if (!claims || !enrollmentId) return { ok: false, error: "unauthorized" };
 
   const client = await createSupabaseServerClient();
-  const { error } = await (client as unknown as EnrollmentRpcClient).rpc(
-    "cancel_enrollment",
-    { p_enrollment_id: enrollmentId },
-  );
+  const { data: cancelled, error } = await client.rpc("cancel_enrollment", {
+    p_enrollment_id: enrollmentId,
+  });
 
-  if (error) return { ok: false, error: "cancel_failed" };
+  if (error || !cancelled) return { ok: false, error: "cancel_failed" };
+  revalidatePath(`/provider/${cancelled.provider_id}/enrollments`);
+  revalidatePath(`/provider/${cancelled.provider_id}/inventory`);
   revalidatePath("/account/enrollments");
   revalidatePath("/account/notifications");
   return { ok: true };
@@ -133,21 +133,18 @@ export async function startMockConnectOnboardingAction(
 ): Promise<{ ok: boolean; error?: string }> {
   const claims = await requireVerifiedAuthClaims();
   if (!claims || !providerId) return { ok: false, error: "unauthorized" };
+  if (!canSimulatePayments())
+    return { ok: false, error: "simulation_disabled" };
 
   const client = await createSupabaseServerClient();
-  const { error } = await (
-    client as unknown as PaymentAccountUpsertClient
-  )
-    .from("provider_payment_accounts")
-    .upsert({
-      provider_id: providerId,
-      stripe_connect_account_id: `acct_mock_${providerId.replace(/-/g, "").slice(0, 14)}`,
-      onboarding_status: "active",
-      charges_enabled: true,
-      payouts_enabled: true,
-      platform_fee_bps: 1000,
-      currency: "CAD",
-    });
+  const { error } = await client.from("provider_payment_accounts").insert({
+    provider_id: providerId,
+    stripe_connect_account_id: `acct_mock_${providerId.replace(/-/g, "").slice(0, 14)}`,
+    onboarding_status: "active",
+    charges_enabled: true,
+    payouts_enabled: true,
+    currency: "CAD",
+  });
 
   if (error) return { ok: false, error: "onboarding_failed" };
   revalidatePath(`/provider/${providerId}/payments`);
@@ -169,10 +166,4 @@ type EnrollmentRpcClient = {
     } | null;
     error: unknown;
   }>;
-};
-
-type PaymentAccountUpsertClient = {
-  from: (table: string) => {
-    upsert: (values: Record<string, unknown>) => Promise<{ error: unknown }>;
-  };
 };

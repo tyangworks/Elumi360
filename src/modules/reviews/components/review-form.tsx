@@ -27,7 +27,9 @@ export function ReviewForm({
       const res = await submitReviewAction(formData, providerSlug);
       if (!res.ok) {
         setFeedback(
-          isZh ? "提交失败，请检查评分与评价内容。" : "Could not submit review.",
+          isZh
+            ? "提交失败，请检查评分与评价内容。"
+            : "Could not submit review.",
         );
         return;
       }
@@ -42,12 +44,12 @@ export function ReviewForm({
       className="border-border bg-surface space-y-3 rounded-xl border p-4"
     >
       <input type="hidden" name="provider_id" value={providerId} />
-      <h3 className="font-semibold">
-        {isZh ? "撰写评价" : "Write a Review"}
-      </h3>
+      <h3 className="font-semibold">{isZh ? "撰写评价" : "Write a Review"}</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <Label htmlFor="review-rating">{isZh ? "评分 (1-5)" : "Rating (1-5)"}</Label>
+          <Label htmlFor="review-rating">
+            {isZh ? "评分 (1-5)" : "Rating (1-5)"}
+          </Label>
           <select
             id="review-rating"
             name="rating"
@@ -83,7 +85,13 @@ export function ReviewForm({
         </p>
       ) : null}
       <Button type="submit" disabled={isPending}>
-        {isPending ? (isZh ? "发布中..." : "Posting...") : isZh ? "发布评价" : "Post Review"}
+        {isPending
+          ? isZh
+            ? "发布中..."
+            : "Posting..."
+          : isZh
+            ? "发布评价"
+            : "Post Review"}
       </Button>
     </form>
   );

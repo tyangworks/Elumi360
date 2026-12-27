@@ -1,5 +1,13 @@
 const MAX_REDIRECT_LENGTH = 2048;
 
+export function authLink(
+  path: "/sign-in" | "/sign-up" | "/sign-up/check-email",
+  next: unknown,
+) {
+  const target = getSafeInternalRedirectPath(next, "");
+  return target ? `${path}?next=${encodeURIComponent(target)}` : path;
+}
+
 export function getSafeInternalRedirectPath(
   value: unknown,
   fallback = "/account",

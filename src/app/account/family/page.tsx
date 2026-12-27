@@ -2,7 +2,10 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { requireVerifiedAuthClaims } from "@/modules/auth/server";
-import { getFamilyChildren, getFamilyFavorites } from "@/modules/families/server";
+import {
+  getFamilyChildren,
+  getFamilyFavorites,
+} from "@/modules/families/server";
 import { FamilyChildrenManager } from "@/modules/families/components/family-manager";
 
 export default async function FamilyPage() {
@@ -31,14 +34,18 @@ export default async function FamilyPage() {
 
       <section className="space-y-4">
         <h2 className="text-lg font-bold">
-          {isZh ? `孩子档案（${children.length}）` : `Children (${children.length})`}
+          {isZh
+            ? `孩子档案（${children.length}）`
+            : `Children (${children.length})`}
         </h2>
         <FamilyChildrenManager childrenList={children} locale={locale} />
       </section>
 
       <section className="space-y-4">
         <h2 className="text-lg font-bold">
-          {isZh ? `已收藏的服务机构（${favorites.length}）` : `Saved Providers (${favorites.length})`}
+          {isZh
+            ? `已收藏的服务机构（${favorites.length}）`
+            : `Saved Providers (${favorites.length})`}
         </h2>
         {favorites.length === 0 ? (
           <p className="dashboard-card text-muted p-5 text-sm">

@@ -22,7 +22,7 @@ export default async function AcceptInvitationPage({
 
   return (
     <AppShell authenticated locale={locale} messages={messages}>
-      <section className="mx-auto w-full max-w-lg space-y-5 rounded-2xl border border-border bg-surface p-8">
+      <section className="border-border bg-surface mx-auto w-full max-w-lg space-y-5 rounded-2xl border p-8">
         <h1 className="text-2xl font-bold">
           {isZh ? "接受机构团队邀请" : "Accept Team Invitation"}
         </h1>

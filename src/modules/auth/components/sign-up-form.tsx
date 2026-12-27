@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { authLink } from "../redirects";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -96,7 +97,7 @@ export function SignUpForm({
       </div>
       <p className="text-muted text-sm">
         {messages.alreadyAccount}{" "}
-        <Link className="underline" href="/sign-in">
+        <Link className="underline" href={authLink("/sign-in", next)}>
           {messages.signIn}
         </Link>
       </p>

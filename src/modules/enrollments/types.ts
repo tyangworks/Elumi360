@@ -1,12 +1,12 @@
 import { z } from "zod";
+import type { Database } from "@/types/database.types";
+
+export type EnrollmentQuote =
+  Database["public"]["Functions"]["enrollment_quote"]["Returns"][number];
 import type { PaymentMode } from "@/modules/payments/types";
 
 export type EnrollmentStatus =
-  | "pending_payment"
-  | "confirmed"
-  | "waitlisted"
-  | "cancelled"
-  | "refunded";
+  "pending_payment" | "confirmed" | "waitlisted" | "cancelled" | "refunded";
 
 export type EnrollmentRecord = Readonly<{
   id: string;
@@ -35,8 +35,13 @@ export type EnrollmentRecord = Readonly<{
   provider_slug?: string;
   program_title_en?: string;
   program_title_zh?: string;
+  session_title_en?: string;
+  session_title_zh?: string;
   child_name?: string;
   starts_at?: string;
+  ends_at?: string;
+  occurrence_status?: string;
+  place?: string;
   timezone?: string;
 }>;
 
@@ -57,10 +62,21 @@ export type PaymentRecord = Readonly<{
 }>;
 
 export const enrollmentHoldSchema = z.object({
+  review_id: z.string().uuid(),
+  unit_cents: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().max(100000000)),
+  currency: z.enum(["CAD", "USD"]),
+  starts_at: z.iso.datetime({ offset: true }),
+  ends_at: z.iso.datetime({ offset: true }),
+  waitlist: z.enum(["yes", "no"]),
   occurrence_id: z.string().uuid(),
   child_id: z
     .string()
     .trim()
+    .refine((value) => !value || z.string().uuid().safeParse(value).success)
     .optional()
     .transform((v) => (v && v.length > 0 ? v : null)),
   quantity: z.coerce.number().int().min(1).max(20).default(1),

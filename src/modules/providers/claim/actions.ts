@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import {
   resubmitProviderClaim as resubmitClaim,
   submitProviderClaim as submitClaim,
@@ -12,6 +13,10 @@ export async function submitProviderClaim(
   evidence?: File | null,
 ): Promise<ProviderClaimActionState> {
   const result = await submitClaim(providerId, declaration, evidence);
+  if (result.status === "success") {
+    revalidatePath("/provider");
+    revalidatePath("/account/provider-claims");
+  }
   switch (result.status) {
     case "success":
       return { status: "success", message: "Provider claim submitted." };
@@ -52,6 +57,10 @@ export async function resubmitProviderClaim(
     applicantNote,
     evidence,
   );
+  if (result.status === "success") {
+    revalidatePath("/provider");
+    revalidatePath("/account/provider-claims");
+  }
   switch (result.status) {
     case "success":
       return { status: "success", message: "Provider claim resubmitted." };

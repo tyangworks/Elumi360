@@ -20,16 +20,14 @@ export async function submitInquiryAction(
   if (!parsed.success) return { ok: false, error: "invalid_input" };
 
   const client = await createSupabaseServerClient();
-  const { error } = await (client as unknown as InquiryMutationClient)
-    .from("provider_inquiries")
-    .insert({
-      provider_id: parsed.data.provider_id,
-      program_id: parsed.data.program_id,
-      family_profile_id: claims.sub,
-      subject: parsed.data.subject,
-      message: parsed.data.message,
-      status: "open",
-    });
+  const { error } = await client.from("provider_inquiries").insert({
+    provider_id: parsed.data.provider_id,
+    program_id: parsed.data.program_id,
+    family_profile_id: claims.sub,
+    subject: parsed.data.subject,
+    message: parsed.data.message,
+    status: "open",
+  });
 
   if (error) return { ok: false, error: "submit_failed" };
   revalidatePath("/account/inquiries");
@@ -51,7 +49,7 @@ export async function replyInquiryAction(
   if (!parsed.success) return { ok: false, error: "invalid_input" };
 
   const client = await createSupabaseServerClient();
-  const { error } = await (client as unknown as InquiryMutationClient)
+  const { data, error } = await client
     .from("provider_inquiries")
     .update({
       reply_message: parsed.data.reply_message,
@@ -59,9 +57,12 @@ export async function replyInquiryAction(
       replied_at: new Date().toISOString(),
       status: "replied",
     })
-    .eq("id", parsed.data.inquiry_id);
+    .eq("id", parsed.data.inquiry_id)
+    .eq("provider_id", parsed.data.provider_id)
+    .select("id")
+    .maybeSingle();
 
-  if (error) return { ok: false, error: "reply_failed" };
+  if (error || !data) return { ok: false, error: "reply_failed" };
   revalidatePath(`/provider/${parsed.data.provider_id}/inquiries`);
   revalidatePath("/account/inquiries");
   return { ok: true };
@@ -74,20 +75,15 @@ export async function markNotificationReadAction(
   if (!claims || !notificationId) return { ok: false };
 
   const client = await createSupabaseServerClient();
-  const { error } = await (client as unknown as InquiryMutationClient)
+  const { data, error } = await client
     .from("notifications")
     .update({ read_at: new Date().toISOString() })
-    .eq("id", notificationId);
+    .eq("id", notificationId)
+    .eq("profile_id", claims.sub)
+    .select("id")
+    .maybeSingle();
 
+  if (error || !data) return { ok: false };
   revalidatePath("/account/notifications");
-  return { ok: !error };
+  return { ok: true };
 }
-
-type InquiryMutationClient = {
-  from: (table: string) => {
-    insert: (values: Record<string, unknown>) => Promise<{ error: unknown }>;
-    update: (values: Record<string, unknown>) => {
-      eq: (col: string, val: string) => Promise<{ error: unknown }>;
-    };
-  };
-};

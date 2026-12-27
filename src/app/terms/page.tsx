@@ -5,7 +5,8 @@ import { getRequestMessages } from "@/lib/i18n/server";
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getRequestMessages();
   return {
-    title: locale === "zh" ? "服务条款 | Elumi360" : "Terms of Service | Elumi360",
+    title:
+      locale === "zh" ? "服务条款 | Elumi360" : "Terms of Service | Elumi360",
   };
 }
 
@@ -24,7 +25,9 @@ export default async function TermsPage() {
         </p>
         <section className="space-y-3 leading-7">
           <h2 className="text-xl font-semibold">
-            {locale === "zh" ? "1. 平台角色与交易" : "1. Marketplace & Payments"}
+            {locale === "zh"
+              ? "1. 平台角色与交易"
+              : "1. Marketplace & Payments"}
           </h2>
           <p className="text-muted">
             {locale === "zh"

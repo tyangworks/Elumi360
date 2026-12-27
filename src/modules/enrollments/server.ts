@@ -2,6 +2,14 @@ import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
+
+export async function getProviderCommissionBps(providerId: string) {
+  const client = await createSupabaseServerClient();
+  const { data, error } = await client.rpc("provider_commission_bps", {
+    p_provider: providerId,
+  });
+  return error ? null : data;
+}
 import type {
   PaymentLedgerSummary,
   ProviderPaymentAccount,
@@ -9,7 +17,7 @@ import type {
 import type { EnrollmentRecord, PaymentRecord } from "./types";
 
 const SELECT_ENROLLMENT =
-  "id,family_profile_id,child_id,provider_id,program_id,session_id,occurrence_id,status,quantity,unit_price_cents,subtotal_cents,platform_fee_cents,provider_payout_cents,currency,payment_mode,payment_intent_id,checkout_session_id,notes,confirmed_at,cancelled_at,created_at,updated_at,providers(name,slug),programs(title_en,title_zh),family_children(display_name),occurrences(starts_at,timezone)";
+  "id,family_profile_id,child_id,provider_id,program_id,session_id,occurrence_id,status,quantity,unit_price_cents,subtotal_cents,platform_fee_cents,provider_payout_cents,currency,payment_mode,payment_intent_id,checkout_session_id,notes,confirmed_at,cancelled_at,created_at,updated_at,providers(name,slug),programs(title_en,title_zh),sessions(title_en,title_zh),family_children(display_name),occurrences(starts_at,ends_at,timezone,status,session_locations(locations(name,address_line1,city)))";
 
 function mapEnrollmentRow(row: RawEnrollmentRow): EnrollmentRecord {
   return {
@@ -39,8 +47,19 @@ function mapEnrollmentRow(row: RawEnrollmentRow): EnrollmentRecord {
     provider_slug: row.providers?.slug,
     program_title_en: row.programs?.title_en,
     program_title_zh: row.programs?.title_zh,
+    session_title_en: row.sessions?.title_en,
+    session_title_zh: row.sessions?.title_zh,
     child_name: row.family_children?.display_name,
     starts_at: row.occurrences?.starts_at,
+    ends_at: row.occurrences?.ends_at,
+    occurrence_status: row.occurrences?.status,
+    place: [
+      row.occurrences?.session_locations?.locations?.name,
+      row.occurrences?.session_locations?.locations?.address_line1,
+      row.occurrences?.session_locations?.locations?.city,
+    ]
+      .filter(Boolean)
+      .join(", "),
     timezone: row.occurrences?.timezone,
   };
 }
@@ -188,8 +207,21 @@ type RawEnrollmentRow = {
   updated_at: string;
   providers?: { name?: string; slug?: string } | null;
   programs?: { title_en?: string; title_zh?: string } | null;
+  sessions?: { title_en?: string; title_zh?: string } | null;
   family_children?: { display_name?: string } | null;
-  occurrences?: { starts_at?: string; timezone?: string } | null;
+  occurrences?: {
+    starts_at?: string;
+    ends_at?: string;
+    status?: string;
+    timezone?: string;
+    session_locations?: {
+      locations?: {
+        name: string;
+        address_line1?: string;
+        city?: string;
+      } | null;
+    } | null;
+  } | null;
 };
 
 type EnrollmentQueryClient = {

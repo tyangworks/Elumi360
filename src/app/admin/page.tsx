@@ -52,6 +52,14 @@ export default async function AdminPage({
             </p>
           </div>
         </header>
+        <Link
+          className="text-accent inline-block font-semibold underline"
+          href="/admin/commissions"
+        >
+          {locale === "zh"
+            ? "全平台佣金与体验期"
+            : "Platform commission & trials"}
+        </Link>
         <section aria-labelledby="admin-attention-title" className="space-y-4">
           <div>
             <h2 id="admin-attention-title" className="text-2xl font-semibold">

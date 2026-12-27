@@ -1,5 +1,11 @@
 # Elumi360 Project State
 
+## 2026-12-26 自主开发交接
+
+REL-14 工作树已增加佣金后台及第 55 份迁移。全量 287 项测试通过，隔离 SQL 断言已回滚。线上尚未应用此变更。管理员浏览器及 Stripe 沙箱验收仍待完成。
+
+当前工作树基于 1c5d9ee，未提交、未部署。以 [当前迭代](../tasks/CURRENT_SPRINT.md) 和 [测试报告](../reports/TEST_REPORT.md) 最新批次为准。REL-01、03、07、09、14 已有部分修改，尚未满足完整放行标准。以下历史 TASK 记录保留原验收语境。
+
 Current phase: Phase 00 — Public Alpha
 
 Repository root: `C:\Elumi360`
@@ -594,3 +600,19 @@ contract documents account versus Provider context, Claim versus management,
 platform options, technical-field hiding, localized states, and responsive
 navigation. Automation stops before TASK-053; TASK-053 and later remain
 unauthorized.
+
+## REL-15 报名流程更新（未发布）
+
+REL-15 进度以 [报名旅程](../reports/ENROLLMENT_JOURNEY.md) 为准。隔离库测试至迁移 56，未上线。
+
+## REL-16 商家工作流（未发布）
+
+负责人要求支付后置，优先商家注册、认领及课程管理。当前进度见[机构旅程](../reports/MERCHANT_JOURNEY.md)。
+
+## REL-16E 机构实测（未发布）
+
+REL-16E 已用隔离 PostgreSQL、Auth、REST 和 Storage 完成注册、创建、启用、认领、补件、审批、发课、排课、名额、确认、候补、名单和取消。仅第三组为最终脚本从头一次连续通过。迁移 57 待托管环境核验。
+
+## 线上测试同步
+
+本次已在关联的 Elumi360 测试项目应用迁移 55–57，复查无待执行项。迁移前后核心业务记录总数一致。未同步本地合成数据。当前域名用于测试，正式域名另定。部署核验见 [部署说明](../docs/DEPLOYMENT.md)。

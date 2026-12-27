@@ -34,7 +34,9 @@ export async function getFamilyFavorites(): Promise<{
     const client = await createSupabaseServerClient();
     const { data, error } = await (client as unknown as UntypedClient)
       .from("family_favorites")
-      .select("id,profile_id,provider_id,program_id,created_at,providers(name,slug)")
+      .select(
+        "id,profile_id,provider_id,program_id,created_at,providers(name,slug)",
+      )
       .eq("profile_id", claims.sub)
       .order("created_at", { ascending: false });
     if (error) return { favorites: [], error: true };
@@ -53,7 +55,9 @@ export async function getFamilyFavorites(): Promise<{
   }
 }
 
-export async function isProviderFavorited(providerId: string): Promise<boolean> {
+export async function isProviderFavorited(
+  providerId: string,
+): Promise<boolean> {
   const claims = await getVerifiedAuthClaims();
   if (!claims) return false;
   try {
@@ -83,7 +87,10 @@ type FavoriteRow = {
 type UntypedClient = {
   from: (table: string) => {
     select: (columns: string) => {
-      eq: (col: string, val: string) => {
+      eq: (
+        col: string,
+        val: string,
+      ) => {
         order: (
           col: string,
           opts: { ascending: boolean },

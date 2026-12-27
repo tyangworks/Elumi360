@@ -4,7 +4,10 @@ import { redirect } from "next/navigation";
 import { signOutCurrentSession } from "@/modules/auth/actions";
 import { requireVerifiedAuthClaims } from "@/modules/auth/server";
 import { getCurrentProfile } from "@/modules/profiles/server";
-import { getFamilyChildren, getFamilyFavorites } from "@/modules/families/server";
+import {
+  getFamilyChildren,
+  getFamilyFavorites,
+} from "@/modules/families/server";
 import { getFamilyEnrollments } from "@/modules/enrollments/server";
 import { getFamilyInquiries } from "@/modules/inquiries/server";
 import { Button } from "@/components/ui/button";
@@ -53,35 +56,47 @@ export default async function AccountPage() {
 
       {/* KPI Metrics Row */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        <Link href="/account/family" className="kpi-card hover:border-border-strong">
+        <Link
+          href="/account/family"
+          className="kpi-card hover:border-border-strong"
+        >
           <p className="text-muted text-xs font-medium">
             {isZh ? "孩子档案" : "Children"}
           </p>
-          <p className="tabular-nums mt-1.5 text-2xl font-bold">
+          <p className="mt-1.5 text-2xl font-bold tabular-nums">
             {childrenData.children.length}
           </p>
         </Link>
-        <Link href="/account/enrollments" className="kpi-card hover:border-border-strong">
+        <Link
+          href="/account/enrollments"
+          className="kpi-card hover:border-border-strong"
+        >
           <p className="text-muted text-xs font-medium">
             {isZh ? "我的报名" : "Enrollments"}
           </p>
-          <p className="tabular-nums mt-1.5 text-2xl font-bold">
+          <p className="mt-1.5 text-2xl font-bold tabular-nums">
             {enrollmentsData.enrollments.length}
           </p>
         </Link>
-        <Link href="/account/family" className="kpi-card hover:border-border-strong">
+        <Link
+          href="/account/family"
+          className="kpi-card hover:border-border-strong"
+        >
           <p className="text-muted text-xs font-medium">
             {isZh ? "收藏机构" : "Saved"}
           </p>
-          <p className="tabular-nums mt-1.5 text-2xl font-bold">
+          <p className="mt-1.5 text-2xl font-bold tabular-nums">
             {favoritesData.favorites.length}
           </p>
         </Link>
-        <Link href="/account/inquiries" className="kpi-card hover:border-border-strong">
+        <Link
+          href="/account/inquiries"
+          className="kpi-card hover:border-border-strong"
+        >
           <p className="text-muted text-xs font-medium">
             {isZh ? "我的咨询" : "Inquiries"}
           </p>
-          <p className="text-accent tabular-nums mt-1.5 text-2xl font-bold">
+          <p className="text-accent mt-1.5 text-2xl font-bold tabular-nums">
             {inquiriesData.inquiries.length}
           </p>
         </Link>
@@ -94,13 +109,24 @@ export default async function AccountPage() {
             {isZh ? "家庭与课程中心" : "Family & Activities"}
           </h2>
           <nav aria-label="Family links" className="grid gap-2 text-sm">
-            <Link className="text-accent hover:underline" href="/account/family">
+            <Link
+              className="text-accent hover:underline"
+              href="/account/family"
+            >
               {isZh ? "管理孩子档案与收藏 →" : "Manage Children & Saved →"}
             </Link>
-            <Link className="text-accent hover:underline" href="/account/enrollments">
-              {isZh ? "查看报名订单与模拟支付 →" : "View Enrollments & Checkout →"}
+            <Link
+              className="text-accent hover:underline"
+              href="/account/enrollments"
+            >
+              {isZh
+                ? "查看报名订单与模拟支付 →"
+                : "View Enrollments & Checkout →"}
             </Link>
-            <Link className="text-accent hover:underline" href="/account/inquiries">
+            <Link
+              className="text-accent hover:underline"
+              href="/account/inquiries"
+            >
               {isZh
                 ? `我的咨询（${inquiriesData.inquiries.length}）→`
                 : `My Inquiries (${inquiriesData.inquiries.length}) →`}
@@ -109,14 +135,21 @@ export default async function AccountPage() {
         </div>
 
         <div className="dashboard-card space-y-3 p-5">
-          <h2 className="text-base font-bold">
-            {messages.providerPortal}
-          </h2>
-          <nav aria-label={messages.providerNavigation} className="grid gap-2 text-sm">
-            <Link className="text-accent hover:underline" href="/provider?provider=all">
+          <h2 className="text-base font-bold">{messages.providerPortal}</h2>
+          <nav
+            aria-label={messages.providerNavigation}
+            className="grid gap-2 text-sm"
+          >
+            <Link
+              className="text-accent hover:underline"
+              href="/provider?provider=all"
+            >
               {messages.providerPortalMyProviders} →
             </Link>
-            <Link className="text-accent hover:underline" href="/provider/create">
+            <Link
+              className="text-accent hover:underline"
+              href="/provider/create"
+            >
               {messages.providerPortalCreate} →
             </Link>
             <Link className="text-accent hover:underline" href="/claim">

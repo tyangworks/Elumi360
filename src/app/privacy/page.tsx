@@ -5,7 +5,8 @@ import { getRequestMessages } from "@/lib/i18n/server";
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await getRequestMessages();
   return {
-    title: locale === "zh" ? "隐私政策 | Elumi360" : "Privacy Policy | Elumi360",
+    title:
+      locale === "zh" ? "隐私政策 | Elumi360" : "Privacy Policy | Elumi360",
   };
 }
 
@@ -24,7 +25,9 @@ export default async function PrivacyPage() {
         </p>
         <section className="space-y-3 leading-7">
           <h2 className="text-xl font-semibold">
-            {locale === "zh" ? "1. 我们收集的信息" : "1. Information We Collect"}
+            {locale === "zh"
+              ? "1. 我们收集的信息"
+              : "1. Information We Collect"}
           </h2>
           <p className="text-muted">
             {locale === "zh"
@@ -34,7 +37,9 @@ export default async function PrivacyPage() {
         </section>
         <section className="space-y-3 leading-7">
           <h2 className="text-xl font-semibold">
-            {locale === "zh" ? "2. 数据安全与隔离" : "2. Security & Access Control"}
+            {locale === "zh"
+              ? "2. 数据安全与隔离"
+              : "2. Security & Access Control"}
           </h2>
           <p className="text-muted">
             {locale === "zh"

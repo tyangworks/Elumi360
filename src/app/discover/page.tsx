@@ -67,7 +67,9 @@ export default async function DiscoverPage({
   ]);
   const page = discovery.page;
   const hasFilters = Boolean(
-    queryValue(params.q) || queryValue(params.category) || queryValue(params.locality),
+    queryValue(params.q) ||
+    queryValue(params.category) ||
+    queryValue(params.locality),
   );
 
   return (
@@ -91,7 +93,7 @@ export default async function DiscoverPage({
               <p className="text-muted text-[11px] font-semibold uppercase">
                 {isZh ? "课程" : "Programs"}
               </p>
-              <p className="tabular-nums text-xl font-bold">
+              <p className="text-xl font-bold tabular-nums">
                 {programs.programs.length}
               </p>
             </div>
@@ -99,7 +101,7 @@ export default async function DiscoverPage({
               <p className="text-muted text-[11px] font-semibold uppercase">
                 {isZh ? "机构" : "Providers"}
               </p>
-              <p className="tabular-nums text-xl font-bold">
+              <p className="text-xl font-bold tabular-nums">
                 {discovery.cards.length}
               </p>
             </div>
@@ -213,15 +215,23 @@ export default async function DiscoverPage({
         ) : null}
 
         {/* Programs Section */}
-        <section aria-labelledby="discover-programs-title" className="space-y-4">
+        <section
+          aria-labelledby="discover-programs-title"
+          className="space-y-4"
+        >
           <h2 id="discover-programs-title" className="text-xl font-bold">
             {isZh ? "课程" : "Programs"}
           </h2>
           {programs.error ? (
-            <ErrorState title={messages.providerDirectoryError} messages={messages} />
+            <ErrorState
+              title={messages.providerDirectoryError}
+              messages={messages}
+            />
           ) : programs.programs.length === 0 ? (
             <p className="dashboard-card text-muted p-6 text-sm">
-              {isZh ? "暂无匹配的已发布课程。" : "No matching published programs yet."}
+              {isZh
+                ? "暂无匹配的已发布课程。"
+                : "No matching published programs yet."}
             </p>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -236,7 +246,9 @@ export default async function DiscoverPage({
                       {isZh ? program.categoryZh : program.categoryEn}
                     </span>
                     {program.locality ? (
-                      <span className="text-muted text-xs">{program.locality}</span>
+                      <span className="text-muted text-xs">
+                        {program.locality}
+                      </span>
                     ) : null}
                   </div>
                   <h3 className="mt-3 text-lg font-bold">
@@ -262,7 +274,10 @@ export default async function DiscoverPage({
             {messages.providers}
           </h2>
           {discovery.error ? (
-            <ErrorState title={messages.providerDirectoryError} messages={messages} />
+            <ErrorState
+              title={messages.providerDirectoryError}
+              messages={messages}
+            />
           ) : discovery.cards.length === 0 ? (
             <EmptyState
               title={messages.providerDirectoryEmpty}

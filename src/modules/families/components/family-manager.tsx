@@ -283,7 +283,12 @@ export function FamilyChildrenManager({
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1">
             <Label htmlFor="child-name">{isZh ? "姓名 / 昵称" : "Name"}</Label>
-            <Input id="child-name" name="display_name" required maxLength={80} />
+            <Input
+              id="child-name"
+              name="display_name"
+              required
+              maxLength={80}
+            />
           </div>
           <div className="space-y-1">
             <Label htmlFor="child-birth-year">
@@ -300,9 +305,15 @@ export function FamilyChildrenManager({
           </div>
           <div className="space-y-1 sm:col-span-2">
             <Label htmlFor="child-allergies">
-              {isZh ? "过敏或特别说明（可选）" : "Allergies or notes (optional)"}
+              {isZh
+                ? "过敏或特别说明（可选）"
+                : "Allergies or notes (optional)"}
             </Label>
-            <Input id="child-allergies" name="allergies_notes" maxLength={500} />
+            <Input
+              id="child-allergies"
+              name="allergies_notes"
+              maxLength={500}
+            />
           </div>
           <div className="space-y-1">
             <Label htmlFor="child-ec-name">

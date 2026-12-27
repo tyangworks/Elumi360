@@ -35,6 +35,13 @@ export default async function ProviderClaimsPage({
   );
   const provider = providerId ? await getPublicProviderById(providerId) : null;
   const currentClaims = await getCurrentProviderClaims();
+  const activeClaim = currentClaims.claims.find(
+    (c) =>
+      c.provider_id === providerId &&
+      ["pending", "under_review", "needs_information", "approved"].includes(
+        c.status,
+      ),
+  );
   const claimProviders = await Promise.all(
     currentClaims.claims.map(async (claim) => ({
       claim,
@@ -43,21 +50,39 @@ export default async function ProviderClaimsPage({
   );
 
   return (
-    <section
-      className="space-y-6"
-      aria-labelledby="provider-claims-title"
-    >
+    <section className="space-y-6" aria-labelledby="provider-claims-title">
       <div className="dashboard-card space-y-2 p-6">
         <span className="status-pill status-pill-neutral">
           {messages.homeEyebrow}
         </span>
-        <h1 className="text-2xl font-bold sm:text-3xl" id="provider-claims-title">
+        <h1
+          className="text-2xl font-bold sm:text-3xl"
+          id="provider-claims-title"
+        >
           {messages.providerClaims}
         </h1>
-        <p className="text-muted text-sm">{messages.providerClaimsDescription}</p>
+        <p className="text-muted text-sm">
+          {messages.providerClaimsDescription}
+        </p>
       </div>
 
-      {provider?.status === "found" && provider.provider ? (
+      {!providerId ? (
+        <div className="flex flex-wrap gap-4">
+          <Link className="text-accent underline" href="/providers">
+            {messages.providerPortalClaimExisting}
+          </Link>
+          <Link className="text-accent underline" href="/provider/create">
+            {messages.providerPortalCreate}
+          </Link>
+        </div>
+      ) : currentClaims.error ? null : activeClaim ? (
+        <Link
+          className="text-accent block underline"
+          href={"#claim-" + activeClaim.id}
+        >
+          {messages.providerClaimsHistory} →
+        </Link>
+      ) : provider?.status === "found" && provider.provider ? (
         <div className="dashboard-card space-y-4 p-6">
           <h2 className="text-xl font-bold">{provider.provider.name}</h2>
           <ProviderClaimForm
@@ -75,10 +100,7 @@ export default async function ProviderClaimsPage({
         aria-labelledby="provider-claims-history-title"
         className="space-y-3"
       >
-        <h2
-          className="text-lg font-bold"
-          id="provider-claims-history-title"
-        >
+        <h2 className="text-lg font-bold" id="provider-claims-history-title">
           {messages.providerClaimsHistory}
         </h2>
         {currentClaims.error ? (
@@ -90,13 +112,11 @@ export default async function ProviderClaimsPage({
             {messages.providerClaimsEmpty}
           </p>
         ) : (
-          <ul
-            className="space-y-3"
-            aria-label={messages.providerClaimsHistory}
-          >
+          <ul className="space-y-3" aria-label={messages.providerClaimsHistory}>
             {claimProviders.map(({ claim, provider: claimProvider }) => (
               <li
-                className="dashboard-card space-y-3 p-5"
+                id={"claim-" + claim.id}
+                className="dashboard-card scroll-mt-24 space-y-3 p-5"
                 key={claim.id}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -128,11 +148,24 @@ export default async function ProviderClaimsPage({
                           ? messages.providerClaimUnderReview
                           : claim.status === "needs_information"
                             ? messages.providerClaimNeedsInformation
-                            : messages.providerClaimPending}
+                            : claim.status === "withdrawn"
+                              ? messages.providerClaimWithdrawn
+                              : messages.providerClaimPending}
                   </span>
                 </div>
-                <details className="text-sm">
-                  <summary className="text-muted cursor-pointer hover:text-foreground">
+                {claim.status === "approved" ? (
+                  <Link className="text-accent underline" href="/provider">
+                    {messages.providerPortal} →
+                  </Link>
+                ) : null}
+                <details
+                  open={
+                    claim.status === "needs_information" ||
+                    claim.status === "rejected"
+                  }
+                  className="text-sm"
+                >
+                  <summary className="text-muted hover:text-foreground cursor-pointer">
                     {messages.providerClaimTimeline}
                   </summary>
                   <ol className="text-muted mt-2 list-inside list-disc space-y-1">

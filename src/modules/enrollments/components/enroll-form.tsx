@@ -1,98 +1,349 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { formatMoney } from "@/modules/payments/commission";
+import { authLink } from "@/modules/auth/redirects";
+import type { EnrollmentQuote } from "../types";
 import { createEnrollmentAction } from "../actions";
 
-export function EnrollButtonForm({
+export function EnrollmentSteps({
   occurrenceId,
+  existingId,
+  quote: q,
   locale,
   childrenOptions,
 }: {
   occurrenceId: string;
+  existingId?: string;
+  quote: EnrollmentQuote;
   locale: string;
   childrenOptions: readonly { id: string; display_name: string }[];
 }) {
-  const isZh = locale === "zh";
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-
-  function handleEnroll(formData: FormData) {
-    setStatusMessage(null);
-    startTransition(async () => {
-      const result = await createEnrollmentAction(formData);
-      if (!result.ok) {
-        setStatusMessage(
-          isZh ? "报名失败，请确认登录后重试。" : "Could not create enrollment. Please try again.",
-        );
-        return;
+  const zh = locale === "zh";
+  const [review, setReview] = useState("");
+  const [quantity, setQuantity] = useState("1");
+  const [child, setChild] = useState("");
+  const [notes, setNotes] = useState("");
+  const [failure, setFailure] = useState("");
+  const [result, setResult] = useState<{ id: string; status: string }>();
+  const [pending, start] = useTransition();
+  const busy = useRef(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focus = () => requestAnimationFrame(() => heading.current?.focus());
+  const count = Number(quantity);
+  const waitlist = count > q.remaining;
+  const priced = q.unit_cents != null && ["CAD", "USD"].includes(q.currency);
+  const unavailable = !priced || (!waitlist && q.unit_cents > 0);
+  const money = (amount: number) =>
+    amount === 0
+      ? zh
+        ? "免费"
+        : "Free"
+      : `${q.currency} ${formatMoney(amount, q.currency, locale)}`;
+  const date = new Intl.DateTimeFormat(zh ? "zh-CN" : "en-CA", {
+    timeZone: q.timezone,
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  const provider = `/providers/${q.provider_slug}`;
+  const path = `/enroll/${occurrenceId}`;
+  const participant = childrenOptions.find((c) => c.id === child)?.display_name;
+  const steps = zh
+    ? ["填写信息", "核对订单", "报名结果"]
+    : ["Details", "Review", "Result"];
+  const step = result ? 2 : review ? 1 : 0;
+  function confirm() {
+    if (!review || unavailable || busy.current) return;
+    busy.current = true;
+    setFailure("");
+    const data = new FormData();
+    for (const [k, v] of Object.entries({
+      occurrence_id: occurrenceId,
+      review_id: review,
+      child_id: child,
+      quantity,
+      notes,
+      unit_cents: String(q.unit_cents),
+      currency: q.currency,
+      starts_at: q.starts_at,
+      ends_at: q.ends_at,
+      waitlist: waitlist ? "yes" : "no",
+    }))
+      data.set(k, v);
+    start(async () => {
+      try {
+        const res = await createEnrollmentAction(data);
+        if (!res.ok || !res.enrollmentId || !res.status) {
+          setFailure(res.error ?? "unknown");
+          return;
+        }
+        setResult({ id: res.enrollmentId, status: res.status });
+        focus();
+      } catch {
+        setFailure("unknown");
+      } finally {
+        busy.current = false;
       }
-      if (result.redirectUrl) {
-        window.location.href = result.redirectUrl;
-        return;
-      }
-      setStatusMessage(
-        result.status === "waitlisted"
-          ? isZh
-            ? "名额已满，已为您加入候补名单。"
-            : "Added to waitlist."
-          : result.status === "confirmed"
-            ? isZh
-              ? "报名已确认！可在“我的报名”查看。"
-              : "Confirmed! View in My Enrollments."
-            : isZh
-              ? "名额已预留，请前往“我的报名”完成模拟支付。"
-              : "Spot held! Complete payment in My Enrollments.",
-      );
-      router.refresh();
     });
   }
-
   return (
-    <form action={handleEnroll} className="mt-3 space-y-2">
-      <input type="hidden" name="occurrence_id" value={occurrenceId} />
-      <div className="flex flex-wrap gap-2">
-        {childrenOptions.length > 0 ? (
-          <select
-            name="child_id"
-            className="border-border bg-surface min-h-9 rounded-md border px-2 text-xs"
-            defaultValue=""
+    <div className="space-y-5">
+      {existingId && !result ? (
+        <div className="border-border bg-surface-muted rounded-lg border p-4">
+          <p>
+            {zh
+              ? "你已有该场次的订单或候补记录。请先核对，避免重复报名。"
+              : "You already have an order or waitlist entry for this session. Check it before booking again."}
+          </p>
+          <Link
+            className="text-accent underline"
+            href={`/account/enrollments#order-${existingId}`}
           >
-            <option value="">{isZh ? "选择孩子（可选）" : "Child (optional)"}</option>
-            {childrenOptions.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.display_name}
-              </option>
-            ))}
-          </select>
+            {zh ? "查看已有记录" : "View existing enrollment"}
+          </Link>
+        </div>
+      ) : null}
+      <ol className="grid grid-cols-3 gap-2 text-sm">
+        {steps.map((name, index) => (
+          <li
+            key={name}
+            aria-current={step === index ? "step" : undefined}
+            className={`border-t-4 pt-2 ${index <= step ? "border-accent font-semibold" : "border-border text-muted"}`}
+          >
+            {index + 1}. {name}
+          </li>
+        ))}
+      </ol>
+      <article className="border-border bg-surface rounded-2xl border p-5">
+        <p className="text-muted text-sm">{q.provider_name}</p>
+        <h2 className="mt-1 text-xl font-semibold">
+          {zh ? q.program_zh : q.program_en}
+        </h2>
+        <p>{zh ? q.session_zh : q.session_en}</p>
+        <p className="mt-3">
+          {date.formatRange(new Date(q.starts_at), new Date(q.ends_at))} ·{" "}
+          {q.timezone}
+        </p>
+        <p>
+          {q.place ||
+            (zh
+              ? "上课地点请向机构确认"
+              : "Contact the provider for class location")}
+        </p>
+        {!result ? (
+          <p className="text-muted mt-3 text-sm">
+            {zh ? `剩余 ${q.remaining} 个名额` : `${q.remaining} spots left`}
+            {priced
+              ? ` · ${money(q.unit_cents)}${zh ? " / 人" : " per person"}`
+              : ""}
+          </p>
         ) : null}
-        <Input
-          name="quantity"
-          type="number"
-          min={1}
-          max={10}
-          defaultValue={1}
-          className="h-9 w-16 text-xs"
-          aria-label={isZh ? "报名人数" : "Quantity"}
-        />
-        <Button type="submit" disabled={isPending}>
-          {isPending
-            ? isZh
-              ? "提交中..."
-              : "Booking..."
-            : isZh
-              ? "立即报名"
-              : "Enroll"}
-        </Button>
-      </div>
-      {statusMessage ? (
-        <p className="text-accent text-xs font-medium" role="status">
-          {statusMessage}
+      </article>
+      {!review && priced && q.unit_cents > 0 && q.remaining > 0 ? (
+        <p className="text-muted text-sm">
+          {zh
+            ? "目前不能在线支付。可核对费用或直接咨询机构，无需填写个人信息。"
+            : "Online payment is unavailable. Review the price or contact the provider without entering participant details."}
         </p>
       ) : null}
-    </form>
+      <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold">
+        {result
+          ? result.status === "confirmed"
+            ? zh
+              ? "报名已确认"
+              : "Enrollment confirmed"
+            : result.status === "waitlisted"
+              ? zh
+                ? "已加入候补名单"
+                : "On the waitlist"
+              : zh
+                ? "请查看最新订单状态"
+                : "Check your current order status"
+          : steps[step]}
+      </h2>
+      {result ? (
+        <div className="space-y-4">
+          <p>
+            {result.status === "waitlisted"
+              ? zh
+                ? "尚未获得名额，未收款。"
+                : "No place confirmed. No payment taken."
+              : result.status === "confirmed"
+                ? zh
+                  ? "请按上方时间参加课程。如需确认地点或准备事项，可直接咨询机构。"
+                  : "Use the schedule above. Ask the provider about directions or what to bring."
+                : null}
+          </p>
+          <Link
+            className="text-accent font-semibold underline"
+            href={`/account/enrollments#order-${result.id}`}
+          >
+            {zh ? "查看报名记录" : "View enrollment"}
+          </Link>
+        </div>
+      ) : !priced ? (
+        <p role="alert">
+          {zh
+            ? "该场次费用尚未确认，暂不能报名。"
+            : "Pricing is unavailable. Enrollment is paused."}
+        </p>
+      ) : !review ? (
+        <form
+          className="space-y-4"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setReview(crypto.randomUUID());
+            focus();
+          }}
+        >
+          <label className="block">
+            {zh ? "报名人数" : "Number of participants"}
+            <Input
+              className="mt-2 max-w-36"
+              type="number"
+              required
+              min={1}
+              max={20}
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+            />
+          </label>
+          {childrenOptions.length ? (
+            <label className="block">
+              {zh ? "关联孩子（可选）" : "Child profile (optional)"}
+              <select
+                className="border-border bg-surface mt-2 block min-h-11 w-full rounded-md border px-3"
+                value={child}
+                onChange={(e) => setChild(e.target.value)}
+              >
+                <option value="">{zh ? "不关联" : "None"}</option>
+                {childrenOptions.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.display_name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          <label className="block">
+            {zh ? "报名备注（可选）" : "Enrollment notes (optional)"}
+            <textarea
+              className="border-border bg-surface mt-2 block w-full rounded-md border p-3"
+              rows={3}
+              maxLength={500}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </label>
+          <p className="text-muted text-sm">
+            {zh
+              ? "下一步核对信息，暂不占位或扣款。"
+              : "Review first. No reservation or charge yet."}
+          </p>
+          <Button type="submit">
+            {zh ? "下一步：核对订单" : "Review enrollment"}
+          </Button>
+        </form>
+      ) : (
+        <div className="space-y-4">
+          <div className="bg-surface-muted space-y-2 rounded-xl p-4">
+            <p>
+              {money(q.unit_cents)} × {count}
+              {participant ? ` · ${participant}` : ""}
+            </p>
+            {notes ? <p className="break-words">{notes}</p> : null}
+            <p className="text-lg font-semibold">
+              {zh ? "课程合计" : "Course total"} · {money(q.unit_cents * count)}
+            </p>
+          </div>
+          {waitlist ? (
+            <p role="status">
+              {zh
+                ? "当前名额不足。提交后仅加入候补名单，不确认名额、不扣款。"
+                : "Not enough spots. Joining the waitlist does not reserve a spot or charge you."}
+            </p>
+          ) : unavailable ? (
+            <p role="alert">
+              {zh
+                ? "该场次暂未开放在线支付。尚未下单或占位，请联系机构确认报名方式。"
+                : "Online payment is unavailable. No order or hold was created. Contact the provider about enrollment."}
+            </p>
+          ) : null}
+          {failure ? (
+            <div role="alert" className="space-y-2">
+              {failure === "unauthorized" ? (
+                <Link className="underline" href={authLink("/sign-in", path)}>
+                  {zh ? "登录已过期，请重新登录" : "Sign in again to continue"}
+                </Link>
+              ) : failure === "review_changed" ? (
+                <a className="underline" href={path}>
+                  {zh
+                    ? "价格、时间或名额已变化，请重新核对"
+                    : "Price, schedule or availability changed. Reload to review."}
+                </a>
+              ) : (
+                <>
+                  <p>
+                    {zh
+                      ? "未能确认结果，请先查看报名记录，或重试同一笔请求。"
+                      : "Could not confirm the result. Check your enrollments or retry this request."}
+                  </p>
+                  <Link href="/account/enrollments" className="underline">
+                    {zh ? "查看报名记录" : "View enrollments"}
+                  </Link>
+                </>
+              )}
+            </div>
+          ) : null}
+          <div className="flex flex-wrap gap-3">
+            <Button
+              variant="outline"
+              disabled={pending || !!failure}
+              onClick={() => {
+                setReview("");
+                focus();
+              }}
+            >
+              {zh ? "返回修改" : "Edit details"}
+            </Button>
+            {!unavailable ? (
+              <Button
+                disabled={
+                  pending ||
+                  failure === "review_changed" ||
+                  failure === "unauthorized"
+                }
+                onClick={confirm}
+              >
+                {pending
+                  ? zh
+                    ? "提交中…"
+                    : "Submitting…"
+                  : failure
+                    ? zh
+                      ? "重试"
+                      : "Retry"
+                    : waitlist
+                      ? zh
+                        ? "确认加入候补"
+                        : "Join waitlist"
+                      : zh
+                        ? "确认免费报名"
+                        : "Confirm free enrollment"}
+              </Button>
+            ) : null}
+          </div>
+        </div>
+      )}
+      <Link
+        className="text-accent inline-block underline"
+        href={`${provider}#provider-inquiry`}
+      >
+        {zh ? "咨询机构" : "Contact provider"}
+      </Link>
+    </div>
   );
 }

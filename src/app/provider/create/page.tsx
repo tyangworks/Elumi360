@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ProviderShell } from "@/components/shared/provider-shell";
 import { PageHeader } from "@/components/shared/provider-ui";
@@ -17,6 +18,9 @@ export default async function ProviderCreatePage() {
         <p className="text-danger" role="alert">
           {messages.providerTaxonomyLoadError}
         </p>
+        <Link href="/provider/create" className="text-accent underline">
+          {messages.providerRetry}
+        </Link>
       </ProviderShell>
     );
   }
@@ -27,6 +31,9 @@ export default async function ProviderCreatePage() {
           title={messages.providerPortalCreate}
           description={messages.providerPortalDescription}
         />
+        <Link className="text-accent block underline" href="/providers">
+          {messages.providerPortalClaimExisting} →
+        </Link>
         <ProviderPortalForm messages={messages} taxonomy={taxonomy.options} />
       </section>
     </ProviderShell>

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { InboxError } from "@/modules/inquiries/components/inbox-feedback";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { requireVerifiedAuthClaims } from "@/modules/auth/server";
 import { getFamilyInquiries } from "@/modules/inquiries/server";
@@ -7,7 +8,7 @@ export default async function FamilyInquiriesPage() {
   const claims = await requireVerifiedAuthClaims();
   if (!claims) redirect("/sign-in?next=%2Faccount%2Finquiries");
 
-  const [{ locale }, { inquiries }] = await Promise.all([
+  const [{ locale }, { inquiries, error }] = await Promise.all([
     getRequestMessages(),
     getFamilyInquiries(),
   ]);
@@ -21,7 +22,9 @@ export default async function FamilyInquiriesPage() {
         </h1>
       </div>
 
-      {inquiries.length === 0 ? (
+      {error ? (
+        <InboxError locale={locale} />
+      ) : inquiries.length === 0 ? (
         <p className="dashboard-card text-muted p-6 text-sm">
           {isZh ? "暂无咨询记录。" : "No inquiries sent yet."}
         </p>

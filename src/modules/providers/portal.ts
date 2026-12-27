@@ -165,6 +165,13 @@ export function providerPortalPayload(
     if (slug) payload.slug = slug;
   }
   const initialLocationName = text("initial_location_name");
+  if (
+    !initialLocationName &&
+    ["address_line1", "city", "region", "postal_code", "country"].some((key) =>
+      text("initial_location_" + key),
+    )
+  )
+    return null;
   if (!includeSlug && initialLocationName) return null;
   if (includeSlug && initialLocationName) {
     payload.initial_location = {

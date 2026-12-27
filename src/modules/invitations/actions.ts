@@ -59,7 +59,8 @@ export async function acceptInvitationAction(
 ): Promise<{ ok: boolean; providerId?: string; error?: string }> {
   const claims = await requireVerifiedAuthClaims();
   if (!claims) return { ok: false, error: "unauthorized" };
-  if (!token || token.trim().length < 16) return { ok: false, error: "invalid_token" };
+  if (!token || token.trim().length < 16)
+    return { ok: false, error: "invalid_token" };
 
   const client = await createSupabaseServerClient();
   const { data, error } = await (client as unknown as InvitationRpcClient).rpc(

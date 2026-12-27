@@ -17,9 +17,9 @@ describe("family child validation", () => {
   });
 
   it("rejects empty name or invalid birth year", () => {
-    expect(
-      familyChildSchema.safeParse({ display_name: "   " }).success,
-    ).toBe(false);
+    expect(familyChildSchema.safeParse({ display_name: "   " }).success).toBe(
+      false,
+    );
     expect(
       familyChildSchema.safeParse({ display_name: "Leo", birth_year: "1800" })
         .success,

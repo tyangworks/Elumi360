@@ -1,4 +1,5 @@
 import { redirect, notFound } from "next/navigation";
+import Link from "next/link";
 import { AppShell } from "@/components/shared/app-shell";
 import { getRequestMessages } from "@/lib/i18n/server";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
@@ -46,6 +47,12 @@ export default async function AdminProviderPage({
           <h1 className="text-4xl font-medium">{messages.adminProviderEdit}</h1>
           <ProviderStatusButton provider={provider} messages={messages} />
         </header>
+        <Link
+          className="text-accent inline-block font-semibold underline"
+          href={`/admin/commissions?provider=${provider.id}`}
+        >
+          {locale === "zh" ? "机构佣金与体验期" : "Provider commission & trial"}
+        </Link>
         <ProviderForm provider={provider} messages={messages} />
         <AdminLocationList
           providerId={id}

@@ -71,17 +71,27 @@ export function TeamInvitationManager({
               className="border-border bg-surface min-h-10 w-full rounded-md border px-3 text-sm"
             >
               <option value="staff">{isZh ? "员工 (Staff)" : "Staff"}</option>
-              <option value="owner">{isZh ? "共同负责人 (Owner)" : "Owner"}</option>
+              <option value="owner">
+                {isZh ? "共同负责人 (Owner)" : "Owner"}
+              </option>
             </select>
           </div>
           <Button type="submit" disabled={isPending}>
-            {isPending ? (isZh ? "创建中..." : "Inviting...") : isZh ? "发送邀请" : "Invite"}
+            {isPending
+              ? isZh
+                ? "创建中..."
+                : "Inviting..."
+              : isZh
+                ? "发送邀请"
+                : "Invite"}
           </Button>
         </div>
         {error ? <p className="text-danger text-sm">{error}</p> : null}
         {inviteLink ? (
           <p className="bg-surface-muted rounded-md p-3 text-xs break-all">
-            {isZh ? "邀请链接已生成（7 天内有效）：" : "Invitation link created (valid 7 days): "}
+            {isZh
+              ? "邀请链接已生成（7 天内有效）："
+              : "Invitation link created (valid 7 days): "}
             <strong>{inviteLink}</strong>
           </p>
         ) : null}

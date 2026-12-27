@@ -1,7 +1,11 @@
 import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { summarizeRatings, type ProviderReview, type RatingSummary } from "./types";
+import {
+  summarizeRatings,
+  type ProviderReview,
+  type RatingSummary,
+} from "./types";
 
 export async function getPublicProviderReviews(providerId: string): Promise<{
   reviews: readonly ProviderReview[];

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { ManagedProvider } from "./portal";
@@ -29,22 +30,64 @@ export function ProviderPortalForm({
   const router = useRouter();
   const [status, setStatus] = useState<string>("");
   const [pending, startTransition] = useTransition();
+  const [created, setCreated] = useState("");
+  if (created)
+    return (
+      <div className="dashboard-card space-y-3 p-5">
+        <p role="alert">{messages.providerTaxonomySaveError}</p>
+        <Link
+          className="text-accent underline"
+          href={"/provider/" + created + "/profile"}
+        >
+          {messages.providerNavProfile} →
+        </Link>
+      </div>
+    );
   const value = (key: keyof ManagedProvider) =>
     provider?.[key] == null ? "" : String(provider[key]);
   return (
     <form
       className="border-border bg-surface grid gap-4 rounded-2xl border p-5 sm:grid-cols-2"
-      action={(formData) => {
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (pending) return;
+        const formData = new FormData(event.currentTarget);
+        if (
+          !provider &&
+          !String(formData.get("initial_location_name") ?? "").trim() &&
+          Array.from(formData.entries()).some(
+            ([k, v]) => k.startsWith("initial_location_") && String(v).trim(),
+          )
+        ) {
+          const field = event.currentTarget.querySelector<HTMLInputElement>(
+            "[name=initial_location_name]",
+          );
+          if (field) {
+            field.setCustomValidity(messages.providerLocationName);
+            field.reportValidity();
+            field.focus();
+          }
+          return;
+        }
+        setStatus("");
         startTransition(async () => {
-          const result = provider
-            ? await updateManagedProvider(
-                provider.id,
-                provider.updated_at,
-                formData,
-              )
-            : await createManagedProvider(formData);
-          setStatus(result.status);
-          if (result.status === "success") router.push("/provider");
+          try {
+            const result = provider
+              ? await updateManagedProvider(
+                  provider.id,
+                  provider.updated_at,
+                  formData,
+                )
+              : await createManagedProvider(formData);
+            setStatus(result.status);
+            if (result.status === "taxonomy_error") setCreated(result.id);
+            if (result.status === "success")
+              router.push(
+                "/provider/" + ("id" in result ? result.id : provider?.id),
+              );
+          } catch {
+            setStatus("error");
+          }
         });
       }}
     >
@@ -87,6 +130,12 @@ export function ProviderPortalForm({
             className="border-border min-h-10 rounded-md border px-3"
           >
             <option value="">{messages.providerCategoryPlaceholder}</option>
+            {provider?.category &&
+            !taxonomy.categories.some(
+              (item) => item.name_en === provider.category,
+            ) ? (
+              <option value={provider.category}>{provider.category}</option>
+            ) : null}
             {taxonomy.categories.map((item) => (
               <option key={item.id} value={item.name_en}>
                 {item.name_en} / {item.name_zh}
@@ -101,8 +150,16 @@ export function ProviderPortalForm({
           />
         )}
       </label>
+      <label className="grid gap-1 text-sm">
+        {messages.providerPortalCategory} (简体中文)
+        <input
+          className="border-border min-h-10 rounded-md border px-3"
+          name="category_zh"
+          defaultValue={value("category_zh")}
+        />
+      </label>
       <label className="grid gap-1 text-sm sm:col-span-2">
-        {messages.providerPortalDescription}
+        {messages.providerDescription}
         <textarea
           name="description"
           defaultValue={value("description")}
@@ -167,39 +224,31 @@ export function ProviderPortalForm({
           className="border-border min-h-10 rounded-md border px-3"
         />
       </label>
-      <label className="grid gap-1 text-sm sm:col-span-2">
-        {messages.providerActivitiesLabel}
-        {taxonomy?.categories.length ? (
-          <select
-            multiple
-            name="activity_category_ids"
-            defaultValue={taxonomy.categories
-              .filter((item) =>
-                Array.isArray(provider?.activity_types)
-                  ? provider.activity_types.includes(item.name_en)
-                  : false,
-              )
-              .map((item) => item.id)}
-            className="border-border min-h-24 rounded-md border px-3 py-2"
-          >
-            {taxonomy.categories.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name_en} / {item.name_zh}
-              </option>
-            ))}
-          </select>
-        ) : (
-          <input
-            name="activity_types"
-            defaultValue={
-              Array.isArray(provider?.activity_types)
-                ? provider.activity_types.join(", ")
-                : ""
-            }
-            className="border-border min-h-10 rounded-md border px-3"
-          />
-        )}
-      </label>
+      {!provider ? (
+        <label className="grid gap-1 text-sm sm:col-span-2">
+          {messages.providerActivitiesLabel}
+          {taxonomy?.categories.length ? (
+            <select
+              multiple
+              name="activity_category_ids"
+
+              className="border-border min-h-24 rounded-md border px-3 py-2"
+            >
+              {taxonomy.categories.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name_en} / {item.name_zh}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              name="activity_types"
+
+              className="border-border min-h-10 rounded-md border px-3"
+            />
+          )}
+        </label>
+      ) : null}
       <label className="grid gap-1 text-sm">
         {messages.providerMinAge}
         <input
@@ -255,8 +304,7 @@ export function ProviderPortalForm({
           {taxonomy ? (
             <fieldset className="border-border grid gap-4 rounded-xl border p-4 sm:col-span-2 sm:grid-cols-2">
               <legend className="px-1 text-sm font-semibold">
-                {messages.providerType} &amp;{" "}
-                {messages.providerActivityCategory}
+                {messages.providerType}
               </legend>
               <label className="grid gap-1 text-sm">
                 {messages.providerType}
@@ -272,12 +320,16 @@ export function ProviderPortalForm({
                   ))}
                 </select>
               </label>
-              <p className="text-muted self-end text-sm">
-                {messages.providerClaimRequirements}
-              </p>
             </fieldset>
           ) : null}
-          <fieldset className="border-border grid gap-4 rounded-xl border p-4 sm:col-span-2 sm:grid-cols-2">
+          <fieldset
+            onInput={(e) =>
+              e.currentTarget
+                .querySelector<HTMLInputElement>("[name=initial_location_name]")
+                ?.setCustomValidity("")
+            }
+            className="border-border grid gap-4 rounded-xl border p-4 sm:col-span-2 sm:grid-cols-2"
+          >
             <legend className="px-1 text-sm font-semibold">
               {messages.providerInitialLocation}
             </legend>
@@ -285,6 +337,8 @@ export function ProviderPortalForm({
               {messages.providerLocationName}
               <input
                 name="initial_location_name"
+                maxLength={200}
+                onInput={(e) => e.currentTarget.setCustomValidity("")}
                 className="border-border min-h-10 rounded-md border px-3"
               />
             </label>
@@ -367,11 +421,19 @@ export function ProviderTaxonomyForm({
   return (
     <form
       className="border-border bg-surface grid gap-4 rounded-2xl border p-5"
-      action={(formData) => {
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (pending) return;
+        const formData = new FormData(event.currentTarget);
+        setStatus("");
         startTransition(async () => {
-          const result = await updateManagedProviderTaxonomy(formData);
-          setStatus(result.status);
-          if (result.status === "success") router.refresh();
+          try {
+            const result = await updateManagedProviderTaxonomy(formData);
+            setStatus(result.status);
+            if (result.status === "success") router.refresh();
+          } catch {
+            setStatus("error");
+          }
         });
       }}
     >
@@ -419,6 +481,9 @@ export function ProviderTaxonomyForm({
             ? messages.providerTaxonomySaving
             : messages.providerPortalSave}
         </button>
+        {status === "success" ? (
+          <p role="status">{messages.providerActivityCategory} ✓</p>
+        ) : null}
         {status && status !== "success" ? (
           <p role="alert" className="text-danger">
             {status === "forbidden"
