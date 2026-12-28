@@ -135,6 +135,39 @@ export type Database = {
           },
         ];
       };
+      class_leads: {
+        Row: {
+          campus_id: string;
+          invitation_id: string;
+          session_id: string;
+        };
+        Insert: {
+          campus_id: string;
+          invitation_id: string;
+          session_id: string;
+        };
+        Update: {
+          campus_id?: string;
+          invitation_id?: string;
+          session_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "class_leads_invitation_id_fkey";
+            columns: ["invitation_id"];
+            isOneToOne: false;
+            referencedRelation: "provider_invitations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "class_leads_session_id_campus_id_fkey";
+            columns: ["session_id", "campus_id"];
+            isOneToOne: true;
+            referencedRelation: "session_locations";
+            referencedColumns: ["session_id", "location_id"];
+          },
+        ];
+      };
       commission_rules: {
         Row: {
           fee_bps: number | null;
@@ -390,6 +423,153 @@ export type Database = {
             columns: ["provider_id"];
             isOneToOne: false;
             referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lesson_attendance: {
+        Row: {
+          enrollment_id: string;
+          mark: string;
+          recorded_at: string;
+          recorded_by: string | null;
+        };
+        Insert: {
+          enrollment_id: string;
+          mark: string;
+          recorded_at?: string;
+          recorded_by?: string | null;
+        };
+        Update: {
+          enrollment_id?: string;
+          mark?: string;
+          recorded_at?: string;
+          recorded_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_attendance_enrollment_id_fkey";
+            columns: ["enrollment_id"];
+            isOneToOne: true;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_attendance_recorded_by_fkey";
+            columns: ["recorded_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lesson_events: {
+        Row: {
+          actor_id: string | null;
+          created_at: string;
+          enrollment_id: string | null;
+          id: number;
+          kind: string;
+          occurrence_id: string;
+          teacher_id: string | null;
+        };
+        Insert: {
+          actor_id?: string | null;
+          created_at?: string;
+          enrollment_id?: string | null;
+          id?: never;
+          kind: string;
+          occurrence_id: string;
+          teacher_id?: string | null;
+        };
+        Update: {
+          actor_id?: string | null;
+          created_at?: string;
+          enrollment_id?: string | null;
+          id?: never;
+          kind?: string;
+          occurrence_id?: string;
+          teacher_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_events_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_events_enrollment_id_fkey";
+            columns: ["enrollment_id"];
+            isOneToOne: false;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_events_occurrence_id_fkey";
+            columns: ["occurrence_id"];
+            isOneToOne: false;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_events_teacher_id_fkey";
+            columns: ["teacher_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lesson_teaching: {
+        Row: {
+          during: unknown;
+          invitation_id: string;
+          leave_pending: boolean;
+          occurrence_id: string;
+          override_lead: boolean;
+          revision: string;
+          teacher_id: string;
+        };
+        Insert: {
+          during: unknown;
+          invitation_id: string;
+          leave_pending?: boolean;
+          occurrence_id: string;
+          override_lead?: boolean;
+          revision?: string;
+          teacher_id: string;
+        };
+        Update: {
+          during?: unknown;
+          invitation_id?: string;
+          leave_pending?: boolean;
+          occurrence_id?: string;
+          override_lead?: boolean;
+          revision?: string;
+          teacher_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_teaching_invitation_id_fkey";
+            columns: ["invitation_id"];
+            isOneToOne: false;
+            referencedRelation: "provider_invitations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_teaching_occurrence_id_fkey";
+            columns: ["occurrence_id"];
+            isOneToOne: true;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_teaching_teacher_id_fkey";
+            columns: ["teacher_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -2464,9 +2644,25 @@ export type Database = {
         Args: { p_payload: Json };
         Returns: undefined;
       };
+      lesson_board: { Args: { p_provider?: string }; Returns: Json[] };
+      lesson_notice: {
+        Args: { p_id: string; p_kind: string; p_teacher?: string };
+        Returns: undefined;
+      };
       location_is_member: { Args: { p_provider_id: string }; Returns: boolean };
       location_validate_payload: {
         Args: { p_payload: Json };
+        Returns: undefined;
+      };
+      manage_lesson: {
+        Args: {
+          p_action: string;
+          p_end?: string;
+          p_expected: string;
+          p_id: string;
+          p_start?: string;
+          p_target?: string;
+        };
         Returns: undefined;
       };
       my_teaching_schedule: {

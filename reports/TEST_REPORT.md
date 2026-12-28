@@ -1,5 +1,13 @@
 # 质量基线 · 2026-12-26
 
+## REL-20 · 教师排班、请假与签到
+
+候选为 7c0f0ab 后引入本节的提交。本地 npm run typecheck、npm run lint、npm run build 通过。npm test -- --maxWorkers=4 通过 82 个文件、350 项，jsdom 两次提示未实现跨文档导航。npm run test:e2e -- --reporter=line 通过 20/20。
+
+隔离 Supabase 使用完整迁移、测试账号和真实数据库。MERCHANT_LOCAL_TEST=isolated node scripts/test-merchant-journey.mjs 通过，覆盖认领审核、双校区、邀请教师与员工、课程班次、主讲、报名与候补、请假代课、调课、家长站内通知、签到刷新及迟到更正和撤销、权限回收及多机构切换。
+
+scripts/test-teaching.sql 事务回滚验证跨校区重叠拦截、紧邻可排、批量冲突原子回滚、新课继承、过期版本、请假撤销及驳回、候补禁止签到与权限隔离。test-campus-access.sql、test-private-address.sql、test-free-enrollment.sql 回归通过。上述结果不代表远端 CI、线上登录验收或正式发布批准。
+
 ## REL-19 · 校区、教师与团队权限
 
 基线 8b8cdfe 加本节提交。Windows 本地 npm run typecheck、npm run lint、npm run build 通过。npm test -- --maxWorkers=4 通过 81 文件 337 项，jsdom 仍有两条导航未实现提示。npm run dev:e2e 配合 npm run test:e2e -- --reporter=line 通过 20/20。首轮新增测试选中了语言表单的同名 next，改为定位登录表单，并修复语言切换丢失机构查询参数。

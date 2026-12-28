@@ -1,5 +1,9 @@
 # Database
 
+## REL-20 · 教师排班、请假与签到
+
+20270101000000_teaching_operations.sql 使用 btree_gist 排斥约束，以教师账号和左闭右开时间区间限制跨机构、跨校区重叠。class_leads 按班次与校区，lesson_teaching 按课次，lesson_attendance 按确认报名，lesson_events 保留操作。四表开启 RLS，不向客户端直接授权。lesson_board 与 manage_lesson 使用服务端验证身份，在库内校验成员、教师校区授权和版本。课次变更触发冲突检查与通知，撤销教师权限释放未来课次，更新失败整体回滚。
+
 ## REL-19 · 校区、教师与团队权限
 
 新增迁移 20261230000000_campus_team_access.sql。邀请增加可空校区外键，限制创建列、撤销直接更新权限、限制邀请读取为有效负责人。接受时锁定邀请行，校验已确认邮箱、有效期、校区归属和邀请人权限。remove_team_access 仅负责人可执行有效变更。my_teaching_schedule 由 auth.uid() 确定范围，不返回家庭信息。没有新增平台角色。生成类型来自隔离库 postgres-meta。

@@ -243,10 +243,13 @@ try {
   await field(claimant, "locality").fill("");
   await button(claimant, "Fill empty city and region").click();
   await expect(field(claimant, "locality")).toHaveValue("Toronto");
+  await admin.goto("about:blank");
   const teacher = await account("teacher", "/provider");
+  const substitute = await account("substitute", "/provider");
   const staff = await account("staff", "/provider");
   for (const [role, page] of [
     ["teacher", teacher],
+    ["substitute", substitute],
     ["staff", staff],
   ]) {
     stage("invite " + role, claimant);
@@ -254,8 +257,10 @@ try {
     await claimant
       .locator("#invite-email")
       .fill("mer-check-" + role + "@example.org");
-    await claimant.locator("#invite-role").selectOption(role);
-    if (role === "teacher")
+    await claimant
+      .locator("#invite-role")
+      .selectOption(role === "staff" ? "staff" : "teacher");
+    if (role !== "staff")
       await field(claimant, "teacher_location_id").selectOption(north);
     await button(claimant, "Create invitation").click();
     const invitation = await claimant
@@ -272,9 +277,9 @@ try {
     await page.goto(invitation);
     await button(page, "Accept & Open Workspace").click();
     await page.waitForURL(
-      role === "teacher" ? host + "/provider/teaching" : host + target,
+      role !== "staff" ? host + "/provider/teaching" : host + target,
     );
-    if (role === "teacher") {
+    if (role !== "staff") {
       await expect(page.getByText(/North Campus/)).toBeVisible();
       await expect(page.getByText(/South Campus/)).toHaveCount(0);
       await page.goto(target + "/enrollments");
@@ -286,6 +291,8 @@ try {
     }
   }
   await claimant.goto(target + "/programs");
+  for (const p of [owner, teacher, staff, substitute])
+    await p.goto("about:blank");
   stage("manage programs", claimant);
   await button(claimant, "Create program").waitFor();
   const title = "Music Lab";
@@ -379,6 +386,34 @@ try {
     await button(claimant, "Add Inventory").click();
     await check(inventoryQuery, "1");
   }
+  const lessonId = sql(slotQuery);
+  const teacherId = (role) =>
+    sql(
+      "select id from provider_invitations where provider_id='" +
+        merchant +
+        "' and email='mer-check-" +
+        role +
+        "@example.org' and status='accepted'",
+    );
+  const management = target + "/teaching";
+  const card = (p) => p.locator("#lesson-" + lessonId);
+  stage("bind class teacher", claimant);
+  await claimant.goto(management);
+  await card(claimant)
+    .locator("select[name=teacher]")
+    .selectOption(teacherId("teacher"));
+  await button(claimant, "Set class teacher").click();
+  await check(
+    "select count(*) from lesson_teaching where occurrence_id='" +
+      lessonId +
+      "' and not override_lead",
+    "1",
+  );
+  await teacher.goto("/provider/teaching");
+  await card(teacher)
+    .getByText(/Weekend Music/)
+    .first()
+    .waitFor();
   const parent = await account("parent", "/providers/bright-path-music");
   stage("enroll", parent);
   const orders =
@@ -414,10 +449,84 @@ try {
     .getByText(/Music Lab/)
     .first()
     .waitFor();
+  await second.goto("about:blank");
+  stage("teacher requests leave", teacher);
+  await button(teacher, "Request leave").click();
+  await button(teacher, "Withdraw request").waitFor();
+  stage("approve substitute", claimant);
+  await claimant.goto(management);
+  await card(claimant)
+    .locator("select[name=teacher]")
+    .selectOption(teacherId("substitute"));
+  await button(claimant, "Approve with substitute").click();
+  await check(
+    "select invitation_id from lesson_teaching where occurrence_id='" +
+      lessonId +
+      "'",
+    teacherId("substitute"),
+  );
+  await teacher.reload();
+  await expect(card(teacher)).toHaveCount(0);
+  await substitute.goto("/provider/teaching");
+  await button(substitute, "Request leave").waitFor();
+  stage("move lesson", claimant);
+  await claimant.reload();
+  await card(claimant)
+    .locator("summary")
+    .filter({ hasText: "Reschedule" })
+    .click();
+  const today = sql(
+    "select to_char(now() at time zone 'America/Toronto','YYYY-MM-DD')",
+  );
+  await field(claimant, "start").fill(today + "T22:00");
+  await field(claimant, "end").fill(today + "T23:59");
+  await button(claimant, "Save and notify families").click();
+  await check(
+    "select to_char(starts_at at time zone 'America/Toronto','YYYY-MM-DD HH24:MI') from occurrences where id='" +
+      lessonId +
+      "'",
+    today + " 22:00",
+  );
+  stage("parent notifications", parent);
+  await parent.goto("/account/notifications");
+  await parent
+    .getByRole("heading", { name: "Substitute teacher arranged" })
+    .waitFor();
+  await parent
+    .getByRole("heading", { name: "Class time or campus changed" })
+    .waitFor();
+  await parent.getByText(/22:00/).first().waitFor();
+  stage("confirmed attendance", staff);
+  await staff.goto(management);
+  await card(staff)
+    .locator("summary")
+    .filter({ hasText: "Attendance" })
+    .click();
+  await expect(button(staff, "Present")).toHaveCount(1);
+  await button(staff, "Present").click();
+  const markQuery =
+    "select mark from lesson_attendance a join enrollments e on e.id=a.enrollment_id where e.occurrence_id='" +
+    lessonId +
+    "'";
+  await check(markQuery, "present");
+  await staff.reload();
+  await card(staff)
+    .locator("summary")
+    .filter({ hasText: "Attendance" })
+    .click();
+  await button(staff, "Late").click();
+  await check(markQuery, "late");
+  await button(staff, "Not marked").click();
+  await check(markQuery, "unmarked");
+  await substitute.close();
   stage("remove access", claimant);
   await claimant.goto(target + "/team");
   claimant.on("dialog", (dialog) => dialog.accept());
-  await button(claimant, "Revoke").click();
+  await claimant
+    .locator(".dashboard-card")
+    .filter({ hasText: "mer-check-teacher@example.org" })
+    .getByRole("button", { name: "Revoke", exact: true })
+    .click();
   await claimant.getByText("Access removed").waitFor();
   await teacher.goto("/provider/teaching");
   await teacher.getByText("No active campus access.").waitFor();

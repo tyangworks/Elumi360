@@ -56,7 +56,11 @@ test("provider entry keeps search context and upgrades legacy sign-in links", as
 test("guest invitation and teaching routes preserve the organization login context", async ({
   page,
 }) => {
-  for (const path of ["/invitations/example-link", "/provider/teaching"]) {
+  for (const path of [
+    "/invitations/example-link",
+    "/provider/teaching",
+    "/provider/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/teaching",
+  ]) {
     await page.goto(path);
     await expect(page).toHaveURL(
       "/provider/sign-in?next=" + encodeURIComponent(path),

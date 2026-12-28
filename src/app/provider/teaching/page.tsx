@@ -1,3 +1,4 @@
+import { TeachingBoard } from "@/modules/teaching/board";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getRequestMessages } from "@/lib/i18n/server";
@@ -19,8 +20,18 @@ export default async function TeachingPage() {
         ← {messages.providerPortal}
       </Link>
       <h1 className="text-3xl font-bold">
-        {t("Campus schedule", "校区课表", "Calendrier des lieux")}
+        {t("My teaching schedule", "我的授课安排", "Mes séances")}
       </h1>
+      <Link
+        href="/account/notifications"
+        className="text-accent inline-block text-sm underline"
+      >
+        {t("Assignment notifications", "授课与请假通知", "Notifications")}
+      </Link>
+      <TeachingBoard locale={locale} />
+      <h2 className="text-2xl font-bold">
+        {t("Campus schedule", "校区课表", "Calendrier des lieux")}
+      </h2>
       <p>
         {t(
           "Upcoming published classes at your authorized campuses. Times are local to each class.",

@@ -112,6 +112,7 @@ export async function createProviderOccurrence(
       p_payload: occurrencePayloadJson(payload),
     });
     if (error) {
+      if (error.code === "23P01") return { status: "overlap" as const };
       await recordOccurrenceAuditEvent(
         providerId,
         null,
@@ -156,6 +157,7 @@ export async function updateProviderOccurrence(
       p_expected_updated_at: expected,
     });
     if (error) {
+      if (error.code === "23P01") return { status: "overlap" as const };
       await recordOccurrenceAuditEvent(
         providerId,
         id,
@@ -210,6 +212,7 @@ export async function setProviderOccurrenceStatus(
       p_expected_updated_at: expected,
     });
     if (error) {
+      if (error.code === "23P01") return { status: "overlap" as const };
       await recordOccurrenceAuditEvent(
         providerId,
         id,

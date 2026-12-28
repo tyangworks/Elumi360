@@ -96,10 +96,10 @@ export function ProviderShell({
               href="/provider/teaching"
             >
               {locale === "zh"
-                ? "校区课表"
+                ? "我的课表"
                 : locale === "fr"
                   ? "Calendrier"
-                  : "Campus schedule"}
+                  : "My schedule"}
             </Link>
             <WorkspaceSwitch locale={locale} current="business" />
             <LanguageSwitcher locale={locale} messages={messages} />

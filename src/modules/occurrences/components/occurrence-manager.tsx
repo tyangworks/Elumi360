@@ -87,14 +87,19 @@ export function OccurrenceManager({
           )
         : await createOccurrence(sessionId, providerId, formData);
       setFeedback(
-        result.status === "success"
-          ? label("Class date saved.", "上课场次已保存。")
-          : result.status === "conflict"
-            ? label(
-                "This occurrence changed. Reload before saving.",
-                "此日程已被修改，请刷新后重试。",
-              )
-            : label("Occurrence could not be saved.", "无法保存日程。"),
+        result.status === "overlap"
+          ? label(
+              "Teacher already scheduled. Check other campuses.",
+              "教师排班冲突，请检查其他校区。",
+            )
+          : result.status === "success"
+            ? label("Class date saved.", "上课场次已保存。")
+            : result.status === "conflict"
+              ? label(
+                  "This occurrence changed. Reload before saving.",
+                  "此日程已被修改，请刷新后重试。",
+                )
+              : label("Occurrence could not be saved.", "无法保存日程。"),
       );
       if (result.status === "success") {
         if (!occurrence) form.reset();

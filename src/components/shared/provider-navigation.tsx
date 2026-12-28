@@ -229,6 +229,15 @@ export function ProviderNavigation({
       label: messages.providerNavOperations,
       links: [
         {
+          href: `${base}/teaching`,
+          label: isZh
+            ? "教师排班与签到"
+            : locale === "fr"
+              ? "Enseignants et présences"
+              : "Teachers & attendance",
+          icon: "users",
+        },
+        {
           href: `${base}/occurrences`,
           label: messages.providerNavOccurrences,
           icon: "calendar",

@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-20 · 教师排班、请假与签到
+
+lesson_board(p_provider) 返回机构排班与确认报名。省略机构参数返回本人负责的有效课次及取消状态，不含名册。manage_lesson 以课次和预期版本执行 lead、assign、clear、leave、withdraw、decline、move 或签到状态变更。签到另校验报名原状态，调课按课次 IANA 时区接收本地分钟。23P01 为时段冲突，40001 为数据变化，42501 为权限不足。内部通知辅助函数不向 API 调用者开放。
+
 报名已占位但无法发起结账时，createEnrollmentAction 返回 ok=false、error=checkout_unavailable、enrollmentId 及 status。调用端应提示已有订单，避免盲目重试。模拟确认和开户在不允许的环境返回 simulation_disabled。以上为应用边界，数据库 RPC 权限仍待独立验收。
 
 | 入口                              | 用途与边界                                           |
