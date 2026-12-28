@@ -221,6 +221,70 @@ try {
     await button(admin, "Approve claim").first().click();
     await check(status, "approved");
   }
+  stage("two campuses", claimant);
+  for (const room of ["North Campus", "South Campus"]) {
+    await claimant.goto(target + "/locations");
+    await button(claimant, "Add location").click();
+    await field(claimant, "name").fill(room);
+    await field(claimant, "address_line1").fill(
+      room === "North Campus" ? "1 Test Road" : "2 Test Road",
+    );
+    await field(claimant, "city").fill("Toronto");
+    await button(claimant, "Save location").click();
+    await claimant.getByRole("heading", { name: room, exact: true }).waitFor();
+  }
+  const north = sql(
+    "select id from locations where provider_id='" +
+      merchant +
+      "' and name='North Campus'",
+  );
+  await claimant.goto(target + "/profile");
+  await field(claimant, "campus_source").selectOption(north);
+  await field(claimant, "locality").fill("");
+  await button(claimant, "Fill empty city and region").click();
+  await expect(field(claimant, "locality")).toHaveValue("Toronto");
+  const teacher = await account("teacher", "/provider");
+  const staff = await account("staff", "/provider");
+  for (const [role, page] of [
+    ["teacher", teacher],
+    ["staff", staff],
+  ]) {
+    stage("invite " + role, claimant);
+    await claimant.goto(target + "/team");
+    await claimant
+      .locator("#invite-email")
+      .fill("mer-check-" + role + "@example.org");
+    await claimant.locator("#invite-role").selectOption(role);
+    if (role === "teacher")
+      await field(claimant, "teacher_location_id").selectOption(north);
+    await button(claimant, "Create invitation").click();
+    const invitation = await claimant
+      .getByLabel("Invitation link", { exact: true })
+      .inputValue();
+    if (!invitation.startsWith(host + "/invitations/"))
+      throw Error("Invalid invitation URL");
+    if (role === "teacher") {
+      await owner.goto(invitation);
+      await button(owner, "Accept & Open Workspace").click();
+      await owner.getByRole("alert").first().waitFor();
+    }
+    stage("accept " + role, page);
+    await page.goto(invitation);
+    await button(page, "Accept & Open Workspace").click();
+    await page.waitForURL(
+      role === "teacher" ? host + "/provider/teaching" : host + target,
+    );
+    if (role === "teacher") {
+      await expect(page.getByText(/North Campus/)).toBeVisible();
+      await expect(page.getByText(/South Campus/)).toHaveCount(0);
+      await page.goto(target + "/enrollments");
+      await page.waitForURL(/provider\?provider=all/);
+    } else {
+      await page.goto(target + "/team");
+      await page.getByText(/Only the owner/).waitFor();
+      await expect(page.locator("#invite-email")).toHaveCount(0);
+    }
+  }
   await claimant.goto(target + "/programs");
   stage("manage programs", claimant);
   await button(claimant, "Create program").waitFor();
@@ -231,6 +295,9 @@ try {
     "' and title_en='Music Lab'";
   if (!sql(programQuery)) {
     await button(claimant, "Create program").click();
+    await claimant
+      .locator('input[name=location_ids][value="' + north + '"]')
+      .check();
     await field(claimant, "activity_category_id").selectOption({ index: 1 });
     await field(claimant, "title_en").fill(title);
     await field(claimant, "title_zh").fill("音乐实验室");
@@ -266,6 +333,7 @@ try {
   const day = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
   if (!sql(sessionQuery)) {
     await button(claimant, "Add session").first().click();
+    await expect(field(claimant, "location_ids")).toBeChecked();
     await field(claimant, "title_en").fill("Weekend Music");
     await field(claimant, "title_zh").fill("音乐班");
     await field(claimant, "starts_on").fill(day);
@@ -289,12 +357,17 @@ try {
   const slotQuery =
     "select o.id from public.occurrences o join public.sessions s on s.id=o.session_id where s.title_en='Weekend Music'";
   if (!sql(slotQuery)) {
+    await expect(field(claimant, "location_id").first()).toHaveValue(north);
     await field(claimant, "starts_at").fill(day + "T09:00");
     await field(claimant, "ends_at").fill(day + "T10:00");
     await button(claimant, "Add occurrence").click();
     await expect.poll(() => sql(slotQuery), { timeout: 11000 }).not.toBe("");
   }
   await claimant.reload();
+  stage("teacher schedule", teacher);
+  await teacher.goto("/provider/teaching");
+  await teacher.getByText(/Weekend Music/).waitFor();
+  await expect(teacher.getByText(/South Campus/)).toHaveCount(0);
   stage("capacity", claimant);
   await claimant.getByRole("link", { name: /Manage capacity/ }).click();
   const inventoryQuery =
@@ -335,6 +408,25 @@ try {
     await button(second, "Join waitlist").click();
     await second.getByRole("heading", { name: "On the waitlist" }).waitFor();
   }
+  stage("staff roster", staff);
+  await staff.goto(target + "/enrollments");
+  await staff
+    .getByText(/Music Lab/)
+    .first()
+    .waitFor();
+  stage("remove access", claimant);
+  await claimant.goto(target + "/team");
+  claimant.on("dialog", (dialog) => dialog.accept());
+  await button(claimant, "Revoke").click();
+  await claimant.getByText("Access removed").waitFor();
+  await teacher.goto("/provider/teaching");
+  await teacher.getByText("No active campus access.").waitFor();
+  await button(claimant, "Remove staff access").click();
+  await button(claimant, "Remove staff access").waitFor({ state: "detached" });
+  await staff.goto(target + "/enrollments");
+  await staff.waitForURL(/provider\?provider=all/);
+  await teacher.close();
+  await staff.close();
   stage("roster", claimant);
   await claimant.goto(target + "/enrollments");
   await claimant
@@ -395,6 +487,8 @@ try {
   }
   await claimant.goto(host + "/provider/sign-in?next=%2Fprovider%2Fclaims");
   await claimant.waitForURL(host + "/provider/claims");
+  await admin.close();
+  await claimant.close();
   stage("private family address", parent);
   await parent.goto("/account/profile");
   await field(parent, "address_line1").fill("21 Example Lane");
@@ -406,6 +500,8 @@ try {
   await expect(field(parent, "address_line1")).toHaveValue("21 Example Lane");
   await second.goto("/account/profile");
   await expect(field(second, "address_line1")).toHaveValue("");
+  await parent.close();
+  await second.close();
   stage("second organization", owner);
   await owner.goto("/provider/create");
   await field(owner, "name").fill("Second Journey Studio");
@@ -452,7 +548,15 @@ try {
   ).toHaveAttribute("href", /10%20Test%20Lane/);
   console.log("PASS");
 } catch (e) {
-  console.log("STOP", step, e.name, current?.url().split("?")[0]);
+  console.log(
+    "STOP",
+    step,
+    e.name,
+    current
+      ?.url()
+      .split("?")[0]
+      .replace(/invitations\/.*/, "invitations/redacted"),
+  );
 
   console.log(
     e.stack

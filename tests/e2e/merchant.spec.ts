@@ -52,3 +52,22 @@ test("provider entry keeps search context and upgrades legacy sign-in links", as
   );
   await expect(page).toHaveURL(login);
 });
+
+test("guest invitation and teaching routes preserve the organization login context", async ({
+  page,
+}) => {
+  for (const path of ["/invitations/example-link", "/provider/teaching"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(
+      "/provider/sign-in?next=" + encodeURIComponent(path),
+    );
+    const loginNext = page.locator(
+      "form:has(input[name=password]) input[name=next]",
+    );
+    await expect(loginNext).toHaveValue(path);
+    const locale = path.includes("invitation") ? "zh" : "en";
+    await page.locator("#language-locale").selectOption(locale);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(loginNext).toHaveValue(path);
+  }
+});

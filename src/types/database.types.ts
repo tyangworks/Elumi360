@@ -1278,6 +1278,7 @@ export type Database = {
           provider_id: string;
           role: Database["public"]["Enums"]["provider_membership_role"];
           status: string;
+          teacher_location_id: string | null;
           token: string;
           updated_at: string;
         };
@@ -1291,6 +1292,7 @@ export type Database = {
           provider_id: string;
           role?: Database["public"]["Enums"]["provider_membership_role"];
           status?: string;
+          teacher_location_id?: string | null;
           token: string;
           updated_at?: string;
         };
@@ -1304,6 +1306,7 @@ export type Database = {
           provider_id?: string;
           role?: Database["public"]["Enums"]["provider_membership_role"];
           status?: string;
+          teacher_location_id?: string | null;
           token?: string;
           updated_at?: string;
         };
@@ -1327,6 +1330,13 @@ export type Database = {
             columns: ["provider_id"];
             isOneToOne: false;
             referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "provider_invitations_teacher_location_id_fkey";
+            columns: ["teacher_location_id"];
+            isOneToOne: false;
+            referencedRelation: "locations";
             referencedColumns: ["id"];
           },
         ];
@@ -2459,6 +2469,22 @@ export type Database = {
         Args: { p_payload: Json };
         Returns: undefined;
       };
+      my_teaching_schedule: {
+        Args: never;
+        Returns: {
+          campus: string;
+          campus_id: string;
+          class_name: string;
+          class_zh: string;
+          course: string;
+          course_zh: string;
+          ends_at: string;
+          lesson_status: string;
+          provider_name: string;
+          starts_at: string;
+          timezone: string;
+        }[];
+      };
       occurrence_validate_payload: {
         Args: { p_payload: Json };
         Returns: undefined;
@@ -3040,6 +3066,10 @@ export type Database = {
           p_target_id?: string;
         };
         Returns: string;
+      };
+      remove_team_access: {
+        Args: { p_invite?: string; p_member?: string; p_provider: string };
+        Returns: boolean;
       };
       resolve_commission_bps: {
         Args: { p_day: string; p_provider: string };

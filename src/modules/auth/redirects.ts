@@ -50,7 +50,9 @@ export function workspaceTarget(value: unknown, fallback = "/account") {
   return getSafeInternalRedirectPath(route, fallback);
 }
 export function isBusinessTarget(value: unknown) {
-  return /^\/provider(?:[/?#]|$)/.test(workspaceTarget(value, ""));
+  return /^\/(?:provider|invitations)(?:[/?#]|$)/.test(
+    workspaceTarget(value, ""),
+  );
 }
 export function businessTarget(value: unknown) {
   return isBusinessTarget(value) ? workspaceTarget(value) : "/provider";

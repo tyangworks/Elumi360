@@ -239,19 +239,25 @@ export function ProgramManager({
         {locations.length ? (
           <fieldset className="grid gap-2 text-sm">
             <legend>{label("Locations (optional)", "地点（可选）")}</legend>
-            {locations.map((location) => (
-              <label className="flex items-center gap-2" key={location.id}>
-                <input
-                  type="checkbox"
-                  name="location_ids"
-                  value={location.id}
-                  defaultChecked={
-                    program?.location_ids.includes(location.id) ?? false
-                  }
-                />
-                {location.name}
-              </label>
-            ))}
+            {locations
+              .filter(
+                (location) =>
+                  location.status === "active" ||
+                  program?.location_ids.includes(location.id),
+              )
+              .map((location) => (
+                <label className="flex items-center gap-2" key={location.id}>
+                  <input
+                    type="checkbox"
+                    name="location_ids"
+                    value={location.id}
+                    defaultChecked={
+                      program?.location_ids.includes(location.id) ?? false
+                    }
+                  />
+                  {location.name}
+                </label>
+              ))}
           </fieldset>
         ) : (
           <p className="text-muted text-sm">

@@ -84,12 +84,22 @@ export function ProviderShell({
               </span>
             </span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               className="text-muted hover:bg-surface-muted hover:text-foreground hidden rounded-lg px-3 py-2 text-sm font-medium sm:inline-flex"
               href="/"
             >
               {locale === "zh" ? "浏览前台" : "View site"}
+            </Link>
+            <Link
+              className="text-accent text-sm font-semibold"
+              href="/provider/teaching"
+            >
+              {locale === "zh"
+                ? "校区课表"
+                : locale === "fr"
+                  ? "Calendrier"
+                  : "Campus schedule"}
             </Link>
             <WorkspaceSwitch locale={locale} current="business" />
             <LanguageSwitcher locale={locale} messages={messages} />

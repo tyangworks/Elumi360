@@ -1,5 +1,9 @@
 # 发布任务与审计发现
 
+## REL-19 · 校区、教师与团队权限
+
+P1 依赖 REL-18。解决邀请角色与唯一负责人冲突、员工能读邀请、教师缺少校区边界及重复录入。涉及 invitations、locations、programs、sessions、occurrences、provider 和权限迁移。验收要求两校区隔离、错误邮箱拒绝、员工可查招生而不能管理权限、教师撤权后课表消失。脚本及结果见 TEST_REPORT。
+
 ## REL-18 · 商家入驻、多机构与地址
 
 P1 依赖 REL-17，解决新建与认领进度不清、同账号管理多机构与地址录入问题。涉及 `src/app/provider`、`src/modules/profiles`、场地表单、地址组件和 profiles 迁移。验收要求按实际状态指引，切换机构不串场地，私人地址可清空且跨账号读写被拒，导航指向公开地点。执行商家脚本及地址 SQL 断言，证据见 TEST_REPORT。

@@ -1,5 +1,9 @@
 # Database
 
+## REL-19 · 校区、教师与团队权限
+
+新增迁移 20261230000000_campus_team_access.sql。邀请增加可空校区外键，限制创建列、撤销直接更新权限、限制邀请读取为有效负责人。接受时锁定邀请行，校验已确认邮箱、有效期、校区归属和邀请人权限。remove_team_access 仅负责人可执行有效变更。my_teaching_schedule 由 auth.uid() 确定范围，不返回家庭信息。没有新增平台角色。生成类型来自隔离库 postgres-meta。
+
 ## REL-18 · 商家入驻、多机构与地址
 
 迁移 `20261229000000_private_profile_address.sql` 在 profiles 添加六个可空字段，address_line1、address_line2、city、region 各 120 字符，postal_code 20，country 80。沿用 profiles_select_own 和 profiles_update_own，补充 authenticated 列更新授权。客户端不得指定归属 ID。类型由隔离库 postgres-meta 重新生成。应用可回退并保留可空字段，禁止清库。

@@ -24,10 +24,18 @@ function resultMessage(status: string, messages: Messages) {
 
 export function ProviderPortalForm({
   provider,
+  campuses = [],
   messages,
   taxonomy,
 }: {
   provider?: ManagedProvider;
+  campuses?: readonly {
+    name: string;
+    id: string;
+    city: string | null;
+    region: string | null;
+    is_default: boolean;
+  }[];
   messages: Messages;
   taxonomy?: ProviderTaxonomyOptions;
 }) {
@@ -113,6 +121,7 @@ export function ProviderPortalForm({
         <input
           required
           name="name"
+          autoComplete="organization"
           defaultValue={value("name")}
           className="border-border min-h-10 rounded-md border px-3"
         />
@@ -178,6 +187,94 @@ export function ProviderPortalForm({
           className="border-border min-h-24 rounded-md border px-3 py-2"
         />
       </label>
+      {!provider ? (
+        <button
+          type="button"
+          className="text-accent text-left text-sm underline sm:col-span-2"
+          onClick={(e) => {
+            const fields = e.currentTarget.form?.elements;
+            for (const [src, dst] of [
+              ["initial_location_city", "locality"],
+              ["initial_location_region", "region"],
+              ["name", "initial_location_name"],
+              ["locality", "initial_location_city"],
+              ["region", "initial_location_region"],
+            ]) {
+              const input = fields?.namedItem(src),
+                output = fields?.namedItem(dst);
+              if (
+                input instanceof HTMLInputElement &&
+                output instanceof HTMLInputElement &&
+                !output.value.trim() &&
+                input.value.trim()
+              ) {
+                output.value = input.value.trim();
+                output.dispatchEvent(new Event("input", { bubbles: true }));
+              }
+            }
+          }}
+        >
+          {messages.addressLocale === "zh"
+            ? "用机构与首个校区资料互补空白名称和地区"
+            : messages.addressLocale === "fr"
+              ? "Compléter les champs vides depuis le premier lieu"
+              : "Fill missing campus name and sync empty city and region fields"}
+        </button>
+      ) : null}
+      {provider && campuses.length ? (
+        <div className="grid gap-2 sm:col-span-2">
+          <label className="grid gap-1 text-sm">
+            {messages.addressLocale === "zh"
+              ? "选择校区补全机构资料"
+              : messages.addressLocale === "fr"
+                ? "Compléter depuis un lieu"
+                : "Use a campus to complete the profile"}
+            <select
+              className="border-border bg-surface min-h-10 rounded border p-2"
+              name="campus_source"
+              defaultValue={
+                campuses.find((c) => c.is_default)?.id ?? campuses[0].id
+              }
+            >
+              {campuses.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} · {c.city}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="text-accent text-left text-sm underline"
+            onClick={(e) => {
+              const fields = e.currentTarget.form?.elements;
+              const source = fields?.namedItem("campus_source");
+              const chosen = campuses.find(
+                (c) =>
+                  source instanceof HTMLSelectElement && source.value === c.id,
+              );
+              for (const [key, val] of [
+                ["locality", chosen?.city],
+                ["region", chosen?.region],
+              ] as const) {
+                const output = fields?.namedItem(key);
+                if (
+                  output instanceof HTMLInputElement &&
+                  val &&
+                  !output.value.trim()
+                )
+                  output.value = val;
+              }
+            }}
+          >
+            {messages.addressLocale === "zh"
+              ? "仅补全空白城市和省份"
+              : messages.addressLocale === "fr"
+                ? "Compléter les champs vides"
+                : "Fill empty city and region"}
+          </button>
+        </div>
+      ) : null}
       <AddressAssist messages={messages} locality />
       <label className="grid gap-1 text-sm">
         {messages.providerLocality}
@@ -210,6 +307,12 @@ export function ProviderPortalForm({
         <input
           type="url"
           name="website_url"
+          autoComplete="url"
+          onBlur={(e) => {
+            const v = e.target.value.trim();
+            if (/^[\w.-]+\.[a-z]{2,}(\/.*)?$/i.test(v))
+              e.target.value = "https://" + v;
+          }}
           defaultValue={value("website_url")}
           className="border-border min-h-10 rounded-md border px-3"
         />
@@ -218,6 +321,7 @@ export function ProviderPortalForm({
         {messages.providerEmail}
         <input
           type="email"
+          autoComplete="work email"
           name="public_email"
           defaultValue={value("public_email")}
           className="border-border min-h-10 rounded-md border px-3"
@@ -226,6 +330,7 @@ export function ProviderPortalForm({
       <label className="grid gap-1 text-sm">
         {messages.providerPhone}
         <input
+          autoComplete="work tel"
           name="public_phone"
           defaultValue={value("public_phone")}
           className="border-border min-h-10 rounded-md border px-3"

@@ -145,15 +145,26 @@ export function OccurrenceManager({
         <span>{label("Location", "地点")}</span>
         <select
           name="location_id"
-          defaultValue={occurrence?.location_id ?? ""}
+          defaultValue={
+            occurrence
+              ? (occurrence.location_id ?? "")
+              : allowedLocations.length === 1 &&
+                  allowedLocations[0].status === "active"
+                ? allowedLocations[0].id
+                : ""
+          }
           className="border-border rounded-md border p-2"
         >
           <option value="">{label("No location", "无地点")}</option>
-          {allowedLocations.map((location) => (
-            <option value={location.id} key={location.id}>
-              {location.name}
-            </option>
-          ))}
+          {allowedLocations
+            .filter(
+              (l) => l.status === "active" || occurrence?.location_id === l.id,
+            )
+            .map((location) => (
+              <option value={location.id} key={location.id}>
+                {location.name}
+              </option>
+            ))}
         </select>
       </label>
     </>

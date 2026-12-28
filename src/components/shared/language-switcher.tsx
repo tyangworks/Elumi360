@@ -18,7 +18,13 @@ export function LanguageSwitcher({
       onSubmit={(event) => {
         const next = event.currentTarget.elements.namedItem("next");
         if (next instanceof HTMLInputElement)
-          next.value = window.location.pathname;
+          next.value =
+            window.location.pathname +
+            (/^\/(provider(\/|$)|sign-(in|up)(\/|$))/.test(
+              window.location.pathname,
+            )
+              ? window.location.search
+              : "");
       }}
     >
       <label className="sr-only" htmlFor="language-locale">

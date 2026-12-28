@@ -1,5 +1,13 @@
 # 质量基线 · 2026-12-26
 
+## REL-19 · 校区、教师与团队权限
+
+基线 8b8cdfe 加本节提交。Windows 本地 npm run typecheck、npm run lint、npm run build 通过。npm test -- --maxWorkers=4 通过 81 文件 337 项，jsdom 仍有两条导航未实现提示。npm run dev:e2e 配合 npm run test:e2e -- --reporter=line 通过 20/20。首轮新增测试选中了语言表单的同名 next，改为定位登录表单，并修复语言切换丢失机构查询参数。
+
+隔离 Podman Supabase 运行 scripts/test-merchant-journey.mjs。首轮完成报名候补和取消，末尾团队页 46 秒超过 45 秒导航限制。调整撤权检查顺序，提前关闭用完的页面，保留原限制。第二组独立测试邮箱、种子机构与课程名重跑 PASS。覆盖两校区添加、校区补全机构城市、错误邮箱拒绝、教师仅看北校区课表、员工可看招生不能邀请、课程发布、班次和课次自动选址、免费报名与候补、撤销教师与员工权限、取消及跨机构拒绝。
+
+隔离库运行 scripts/test-campus-access.sql、scripts/test-private-address.sql、scripts/test-free-enrollment.sql 通过并回滚。校区断言覆盖跨机构选址、重复邀请、重复接受、匿名执行限制、非负责人撤权拒绝、教师与员工停权。隔离库已清理。验证使用自动确认的合成账号和手动分享链接，未验证真实邮件投递、远程 CI 或正式环境。
+
 ## REL-18 · 商家入驻、多机构与地址
 
 基线 a81fa89 加本节所在提交。Windows 本地 `npm run typecheck`、`npm run lint`、`npm run build` 成功。`npm test -- --maxWorkers=4` 80 文件 330 项通过，jsdom 仍有两条导航未实现提示。`npm run dev:e2e` 配合 `npm run test:e2e -- --reporter=line` 19/19 通过。

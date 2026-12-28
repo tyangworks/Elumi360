@@ -119,7 +119,7 @@ export function SessionManager({
       {label("Cancel", "取消")}
     </button>
   );
-  const fields = (s?: SessionWithLocations) => (
+  const fields = (p: ProgramWithLocations, s?: SessionWithLocations) => (
     <>
       {s ? <input type="hidden" name="slug" value={s.slug} /> : null}
       <div className="grid gap-3 sm:grid-cols-2">
@@ -272,17 +272,29 @@ export function SessionManager({
         <legend className="text-sm">
           {label("Applicable locations", "适用地点")}
         </legend>
-        {locations.map((l) => (
-          <label key={l.id} className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              name="location_ids"
-              value={l.id}
-              defaultChecked={s?.location_ids.includes(l.id)}
-            />
-            {l.name}
-          </label>
-        ))}
+        {locations
+          .filter(
+            (l) =>
+              s?.location_ids.includes(l.id) ||
+              (l.status === "active" &&
+                (!p.location_ids.length || p.location_ids.includes(l.id))),
+          )
+          .map((l) => (
+            <label key={l.id} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="location_ids"
+                value={l.id}
+                defaultChecked={
+                  s
+                    ? s.location_ids.includes(l.id)
+                    : p.location_ids.length === 1 &&
+                      p.location_ids.includes(l.id)
+                }
+              />
+              {l.name}
+            </label>
+          ))}
       </fieldset>
     </>
   );
@@ -354,7 +366,7 @@ export function SessionManager({
                   if (!pending) submit(new FormData(e.currentTarget), p.id);
                 }}
               >
-                {fields()}
+                {fields(p)}
                 <button
                   disabled={pending || error}
                   className="bg-accent text-on-accent rounded-md px-3 py-2"
@@ -453,7 +465,7 @@ export function SessionManager({
                           submit(new FormData(e.currentTarget), p.id, s);
                       }}
                     >
-                      {fields(s)}
+                      {fields(p, s)}
                       <button
                         disabled={pending || error}
                         className="bg-accent text-on-accent rounded-md px-3 py-2"

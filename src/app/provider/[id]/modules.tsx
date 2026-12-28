@@ -29,9 +29,10 @@ export async function ProviderProfileModule({
   provider: ManagedProvider;
   messages: Messages;
 }) {
-  const [taxonomy, memberships] = await Promise.all([
+  const [taxonomy, memberships, campuses] = await Promise.all([
     getProviderTaxonomyOptions(provider.id),
     getProviderMemberships(provider.id),
+    getProviderLocations(provider.id),
   ]);
   return (
     <>
@@ -40,6 +41,15 @@ export async function ProviderProfileModule({
           {messages.providerNavProfile}
         </h2>
         <ProviderPortalForm
+          campuses={campuses.locations
+            .filter((l) => l.status === "active")
+            .map(({ name, id, city, region, is_default }) => ({
+              name,
+              id,
+              city,
+              region,
+              is_default,
+            }))}
           provider={provider}
           messages={messages}
           taxonomy={taxonomy.options}

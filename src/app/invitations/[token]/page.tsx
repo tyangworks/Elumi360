@@ -1,3 +1,4 @@
+import { getManageableProvider } from "@/modules/providers/portal-server";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/shared/app-shell";
 import { Button } from "@/components/ui/button";
@@ -8,9 +9,12 @@ import { acceptInvitationAction } from "@/modules/invitations/actions";
 
 export default async function AcceptInvitationPage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ failed?: string }>;
   params: Promise<{ token: string }>;
 }) {
+  const failed = (await searchParams).failed;
   const { token } = await params;
   const { locale, messages } = await getRequestMessages();
   const claims = await getVerifiedAuthClaims();
@@ -31,13 +35,25 @@ export default async function AcceptInvitationPage({
             ? `您将使用当前登录账号 (${claims.email ?? ""}) 加入该服务机构团队。`
             : `You will join this provider team using your signed-in account (${claims.email ?? ""}).`}
         </p>
+        {failed ? (
+          <p role="alert">
+            {isZh
+              ? "邀请已失效、邮箱未验证或与邀请不符。请确认账号或联系机构重新邀请。"
+              : "Check your verified email and account. This invitation may have expired or been revoked."}
+          </p>
+        ) : null}
         <form
           action={async () => {
             "use server";
             const res = await acceptInvitationAction(token);
             if (res.ok && res.providerId) {
-              redirect(`/provider/${res.providerId}`);
+              redirect(
+                (await getManageableProvider(res.providerId))
+                  ? `/provider/${res.providerId}`
+                  : "/provider/teaching",
+              );
             }
+            redirect("/invitations/" + encodeURIComponent(token) + "?failed=1");
           }}
         >
           <Button type="submit">

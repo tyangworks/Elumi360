@@ -7,7 +7,7 @@ export type ProviderInvitation = Readonly<{
   provider_id: string;
   email: string;
   role: "owner" | "staff";
-  token: string;
+  teacher_location_id: string | null;
   status: InvitationStatus;
   invited_by_profile_id: string;
   accepted_by_profile_id: string | null;
@@ -16,8 +16,11 @@ export type ProviderInvitation = Readonly<{
   updated_at: string;
 }>;
 
-export const createInvitationSchema = z.object({
-  provider_id: z.string().uuid(),
-  email: z.string().trim().email().max(254),
-  role: z.enum(["staff", "owner"]).default("staff"),
-});
+export const createInvitationSchema = z
+  .object({
+    provider_id: z.string().uuid(),
+    email: z.string().trim().email().max(254),
+    role: z.enum(["staff", "teacher"]),
+    teacher_location_id: z.string().uuid().nullable(),
+  })
+  .refine((v) => (v.role === "teacher") === !!v.teacher_location_id);

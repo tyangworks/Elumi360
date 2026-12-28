@@ -88,6 +88,13 @@ export function LocationManager({
   error,
   messages,
 }: Props) {
+  const [filter, setFilter] = useState("");
+  const visible = locations.filter((l) =>
+    [l.name, l.address_line1, l.city, l.region, l.postal_code]
+      .join(" ")
+      .toLowerCase()
+      .includes(filter.trim().toLowerCase()),
+  );
   const [editing, setEditing] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -142,6 +149,24 @@ export function LocationManager({
           </Link>
         </div>
       ) : null}
+      {locations.length > 1 ? (
+        <label className="mt-3 grid gap-1 text-sm">
+          {messages.addressLocale === "zh"
+            ? "查找校区、城市或邮编"
+            : messages.addressLocale === "fr"
+              ? "Lieu, ville ou code postal"
+              : "Find campus, city or postal code"}
+          <input
+            className="min-h-10 rounded border px-2"
+            type="search"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          />
+          <span>
+            {visible.length} / {locations.length}
+          </span>
+        </label>
+      ) : null}
       {feedback ? (
         <p className="text-danger mt-3" role="status">
           {feedback}
@@ -166,7 +191,7 @@ export function LocationManager({
         <p className="text-muted mt-4">{messages.providerLocationsEmpty}</p>
       ) : !error ? (
         <ul className="mt-4 grid gap-3">
-          {locations.map((location) => (
+          {visible.map((location) => (
             <li
               key={location.id}
               className="border-border rounded-md border p-4"
