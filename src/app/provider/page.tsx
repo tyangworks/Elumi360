@@ -37,13 +37,19 @@ export default async function ProviderPortalPage({
   if (result.providers.length === 0 && result.claims.length === 0) {
     return (
       <ProviderShell locale={locale} messages={messages}>
-        <main className="mx-auto flex min-h-screen w-full max-w-3xl flex-col justify-center gap-6 px-4 py-10 sm:px-6">
+        <section className="mx-auto flex min-h-[52vh] w-full max-w-3xl flex-col justify-center gap-6 px-4 py-10 sm:px-6">
           <h1 className="text-4xl font-bold">{messages.providerPortal}</h1>
-          <p className="text-muted">{messages.providerPortalEmpty}</p>
+          <p className="text-muted">
+            {locale === "zh"
+              ? "先搜索机构名称。已收录的机构请提交认领，未收录的机构可新建资料。"
+              : locale === "fr"
+                ? "Recherchez votre établissement avant de créer une fiche."
+                : "Search for your organization first. Claim an existing listing or create one if it is missing."}
+          </p>
           <div className="flex flex-wrap gap-3">
             <Link
-              className="border-border rounded-md border px-4 py-3 font-semibold underline"
-              href="/providers"
+              className="bg-accent rounded-lg px-4 py-3 font-semibold text-white"
+              href="/provider/claims"
             >
               {messages.providerPortalClaimExisting}
             </Link>
@@ -54,7 +60,7 @@ export default async function ProviderPortalPage({
               {messages.providerPortalCreate}
             </Link>
           </div>
-        </main>
+        </section>
       </ProviderShell>
     );
   }
@@ -121,7 +127,7 @@ export default async function ProviderPortalPage({
             <p className="text-muted mt-3 text-sm">
               <Link
                 className="text-accent underline"
-                href={"/account/provider-claims#claim-" + claim.id}
+                href={"/provider/claims#claim-" + claim.id}
               >
                 {claim.status === "needs_information"
                   ? messages.providerClaimNeedsInformation
@@ -138,7 +144,7 @@ export default async function ProviderPortalPage({
   if (result.providers.length === 0) {
     return (
       <ProviderShell locale={locale} messages={messages}>
-        <main className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-10 sm:px-6">
+        <section className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-10 sm:px-6">
           <header className="space-y-2">
             <h1 className="text-4xl font-bold">{messages.providerPortal}</h1>
             <p className="text-muted">{messages.providerPortalDescription}</p>
@@ -146,13 +152,16 @@ export default async function ProviderPortalPage({
           <div className="flex flex-wrap gap-3">
             <Link
               className="border-border rounded-md border px-4 py-3 font-semibold underline"
-              href="/providers"
+              href="/provider/claims"
             >
               {messages.providerPortalClaimExisting}
             </Link>
           </div>
           {claimsSection}
-        </main>
+          <Link className="text-accent underline" href="/provider/create">
+            {messages.providerPortalCreate} →
+          </Link>
+        </section>
       </ProviderShell>
     );
   }
@@ -171,7 +180,7 @@ export default async function ProviderPortalPage({
         messages={messages}
         providers={result.providers}
       >
-        <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6">
+        <section className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6">
           <header className="space-y-2">
             <p className="text-accent text-xs font-bold tracking-wide uppercase">
               {messages.providerPortal}
@@ -201,19 +210,19 @@ export default async function ProviderPortalPage({
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
                 className="border-border rounded-md border px-4 py-3 font-semibold underline"
-                href="/providers"
+                href="/provider/claims"
               >
                 {messages.providerPortalClaimExisting}
               </Link>
               <Link
                 className="border-border rounded-md border px-4 py-3 font-semibold underline"
-                href="/account/profile"
+                href="/provider/create"
               >
-                {messages.editProfile}
+                {messages.providerPortalCreate}
               </Link>
             </div>
           </section>
-        </main>
+        </section>
       </ProviderShell>
     );
   }
@@ -254,24 +263,24 @@ export default async function ProviderPortalPage({
             [
               messages.providerNavLocations,
               locations.locations.length,
-              "#locations",
+              "/locations",
             ],
             [
               messages.providerNavPrograms,
               programs.programs.length,
-              "#programs",
+              "/programs",
             ],
             [
               messages.providerNavSessions,
               sessions.sessions.length,
-              "#sessions",
+              "/sessions",
             ],
             [
               messages.providerNavStatus,
               selected.status === "active"
                 ? messages.adminStatusActive
                 : messages.adminStatusInactive,
-              "#profile",
+              "/profile",
             ],
           ].map(([label, value, hash]) => (
             <Link
@@ -300,7 +309,7 @@ export default async function ProviderPortalPage({
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               className="bg-accent rounded-md px-4 py-3 font-semibold text-white"
-              href={`/provider/${selected.id}#profile`}
+              href={`/provider/${selected.id}/profile`}
             >
               {messages.providerPortalEdit}
             </Link>

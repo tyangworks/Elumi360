@@ -144,7 +144,7 @@ test("directory search, detail navigation, and mobile navigation remain usable",
     page.getByRole("link", { name: "Claim this provider" }),
   ).toHaveAttribute(
     "href",
-    "/sign-in?next=%2Faccount%2Fprovider-claims%3Fprovider%3Daaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "/provider/sign-in?next=%2Fprovider%2Fclaims%3Fprovider%3Daaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   );
   await page.getByRole("button", { name: "Open menu" }).click();
   await directoryLink.click();
@@ -215,7 +215,7 @@ test("foundation routes preserve shell and keyboard navigation", async ({
   await page.goto("/sign-in");
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toHaveAttribute("href", "/");
-  await page.getByRole("link", { name: "Sign in" }).focus();
+  await page.getByRole("link", { name: "Family sign-in" }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/sign-in$/);
   await page.getByRole("link", { name: "Create account" }).click();
@@ -257,7 +257,7 @@ test("protected foundation routes keep their safe redirect behavior", async ({
     "/account/provider-claims?provider=123e4567-e89b-12d3-a456-426614174000",
   );
   await expect(page).toHaveURL(
-    /\/sign-in\?next=%2Faccount%2Fprovider-claims(?:%3Fprovider%3D.*)?$/,
+    /\/provider\/sign-in\?next=%2Fprovider%2Fclaims(?:%3Fprovider%3D.*)?$/,
   );
 
   await page.goto("/admin/operations");
@@ -342,6 +342,6 @@ test("anonymous users see the safe claim sign-in CTA on an active Provider", asy
     page.getByRole("link", { name: "Claim this provider" }),
   ).toHaveAttribute(
     "href",
-    "/sign-in?next=%2Faccount%2Fprovider-claims%3Fprovider%3Daaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "/provider/sign-in?next=%2Fprovider%2Fclaims%3Fprovider%3Daaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
   );
 });

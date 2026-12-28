@@ -1,3 +1,4 @@
+import { WorkspaceSwitch } from "./workspace-switch";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -33,21 +34,15 @@ function ProviderWorkspaceNavigation({ messages }: { messages: Messages }) {
           </Link>
           <Link
             className="text-foreground hover:bg-surface-muted block rounded-lg px-3 py-2 text-sm font-medium"
-            href="/claim"
+            href="/provider/claims"
           >
             {messages.providerClaimAction}
           </Link>
           <Link
             className="text-foreground hover:bg-surface-muted block rounded-lg px-3 py-2 text-sm font-medium"
-            href="/account/provider-claims"
+            href="/provider/claims#provider-claims-history-title"
           >
             {messages.providerWorkspaceClaims}
-          </Link>
-          <Link
-            className="text-muted hover:bg-surface-muted hover:text-foreground block rounded-lg px-3 py-2 text-sm font-medium"
-            href="/account"
-          >
-            {messages.account}
           </Link>
         </div>
       </aside>
@@ -71,7 +66,7 @@ export function ProviderShell({
   return (
     <div className="bg-background flex min-h-screen flex-col">
       <header className="border-border bg-surface/95 sticky top-0 z-30 border-b backdrop-blur-md">
-        <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Link
             className="text-foreground flex items-center gap-2.5 text-lg font-bold tracking-tight"
             href="/provider"
@@ -82,7 +77,12 @@ export function ProviderShell({
             >
               E
             </span>
-            <span>{messages.providerPortal}</span>
+            <span>
+              Elumi360{" "}
+              <span className="text-accent block text-xs font-bold tracking-wider sm:inline">
+                Business
+              </span>
+            </span>
           </Link>
           <div className="flex items-center gap-2">
             <Link
@@ -91,12 +91,7 @@ export function ProviderShell({
             >
               {locale === "zh" ? "浏览前台" : "View site"}
             </Link>
-            <Link
-              className="text-muted hover:bg-surface-muted hover:text-foreground rounded-lg px-3 py-2 text-sm font-medium"
-              href="/account"
-            >
-              {messages.account}
-            </Link>
+            <WorkspaceSwitch locale={locale} current="business" />
             <LanguageSwitcher locale={locale} messages={messages} />
           </div>
         </div>

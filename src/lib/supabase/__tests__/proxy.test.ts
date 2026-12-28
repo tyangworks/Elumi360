@@ -51,4 +51,28 @@ describe("Supabase Proxy session helper", () => {
     );
     expect(response.cookies.get("sb-test")?.value).toBe("updated");
   });
+
+  it.each([
+    [
+      false,
+      "/account/provider-claims?provider=abc",
+      "/provider/sign-in?next=%2Fprovider%2Fclaims%3Fprovider%3Dabc",
+    ],
+    [true, "/provider/sign-in?next=%2Fprovider%2Fcreate", "/provider/create"],
+    [true, "/provider/sign-up?next=%2Faccount", "/provider"],
+    [true, "/sign-in?next=%2F%2Fevil.example", "/account"],
+    [true, "/sign-in?next=%2Fproviders", "/providers"],
+    [true, "/provider/sign-in?next=%2Fprovider%2Fsign-in", "/provider"],
+  ] as const)("routes signed-in=%s at %s", async (signedIn, path, expected) => {
+    getClaimsMock.mockResolvedValue({
+      data: { claims: signedIn ? { sub: "test" } : null },
+    });
+    const { NextRequest } = await import("next/server");
+    const { updateSupabaseAuthSession } = await import("../proxy");
+    const origin = "https://workspace.example";
+    const response = await updateSupabaseAuthSession(
+      new NextRequest(origin + path),
+    );
+    expect(response.headers.get("location")).toBe(origin + expected);
+  });
 });

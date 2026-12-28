@@ -1,5 +1,13 @@
 # 质量基线 · 2026-12-26
 
+## REL-17 · 家长与机构工作空间分离
+
+基线 06d7e8d 加本节所在提交。Windows 本地运行 `npm run lint`、`npm run typecheck`、`npm run build` 成功，构建列出 Proxy。`npm test -- --maxWorkers=4` 通过 79 文件 325 项。测试使用固定域名避免 NextRequest 将回环地址规范化为 localhost，并清理跨用例渲染残留。jsdom 仍输出两条导航未实现提示。
+
+`npm run dev:e2e` 配合 `npm run test:e2e -- --reporter=line` 与商家流程并跑时目录和分类页超时，单独复跑 19/19 通过，45.7 秒。未更改超时配置。隔离 Podman Supabase 运行 `scripts/test-merchant-journey.mjs` 首轮在已登录登录页回跳超时。按 Next.js 目录约定移动代理后使用第二组账号、另一家种子机构和不同课程名重跑通过。覆盖开店、认领证据、补件、审批、发布、排课、免费报名、候补、名册取消、越权拒绝、家庭与机构互切以及管理员入口。首组数据运行 `scripts/test-free-enrollment.sql` 断言通过并回滚。隔离环境已清理。
+
+线上 Supabase CLI dry-run 无待应用迁移。未对线上执行写入脚本。上述结果不覆盖邮件确认、支付、远程 CI 或正式发布。
+
 ## REL-14 · 1c5d9ee 加工作树修改
 
 - npm test 通过 75 个文件、287 项，118.17 秒。jsdom 仍有两条跨文档导航提示。含真实表单组件提交、校验、继承和过期编辑反馈。Stripe 请求通过拦截 fetch 检查机构付费条件、账户路由和平台费，不代表沙箱结算。

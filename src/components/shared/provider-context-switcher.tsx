@@ -29,11 +29,13 @@ export function ProviderContextSwitcher({
           </p>
         </div>
         <Link className="text-muted text-sm underline" href="/account">
-          {messages.account}
+          {messages.familyCenter}
         </Link>
       </div>
       <form
+        key={selectedProviderId ?? "all"}
         className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end"
+        action="/provider"
         method="get"
       >
         <label className="grid flex-1 gap-1 text-sm font-semibold">

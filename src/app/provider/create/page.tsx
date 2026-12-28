@@ -31,7 +31,7 @@ export default async function ProviderCreatePage() {
           title={messages.providerPortalCreate}
           description={messages.providerPortalDescription}
         />
-        <Link className="text-accent block underline" href="/providers">
+        <Link className="text-accent block underline" href="/provider/claims">
           {messages.providerPortalClaimExisting} →
         </Link>
         <ProviderPortalForm messages={messages} taxonomy={taxonomy.options} />

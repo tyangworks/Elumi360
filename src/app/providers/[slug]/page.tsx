@@ -123,7 +123,7 @@ export default async function ProviderDetailPage({
     ]),
   );
   return (
-    <AppShell locale={locale} messages={messages}>
+    <AppShell authenticated={!!claims} locale={locale} messages={messages}>
       <article
         className="mx-auto w-full max-w-5xl space-y-6"
         aria-labelledby="provider-title"
@@ -709,10 +709,10 @@ export default async function ProviderDetailPage({
                     className="bg-accent hover:bg-accent-strong inline-flex min-h-11 w-full items-center justify-center rounded-md px-4 py-2 text-sm font-semibold text-white"
                     href={
                       claims
-                        ? `/account/provider-claims?provider=${provider.id}`
+                        ? `/provider/claims?provider=${provider.id}`
                         : signInPath(
                             undefined,
-                            `/account/provider-claims?provider=${provider.id}`,
+                            `/provider/claims?provider=${provider.id}`,
                           )
                     }
                   >

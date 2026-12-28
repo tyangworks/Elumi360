@@ -25,10 +25,12 @@ export function PrimaryNavigation({
   const [isOpen, setIsOpen] = useState(false);
   const links = [
     ...publicLinks,
-    { href: "/for-providers", key: "forProviders" as const },
+    authenticated
+      ? { href: "/provider", key: "businessCenter" as const }
+      : { href: "/for-providers", key: "forProviders" as const },
     ...(authenticated
-      ? [{ href: "/account", key: "account" as const }]
-      : [{ href: "/sign-in", key: "signIn" as const }]),
+      ? [{ href: "/account", key: "familyCenter" as const }]
+      : [{ href: "/sign-in", key: "familySignIn" as const }]),
     ...(authenticated && isAdmin
       ? [{ href: "/admin", key: "adminWorkspace" as const }]
       : []),
@@ -54,8 +56,7 @@ export function PrimaryNavigation({
         id="primary-navigation-links"
       >
         {links.map(({ href, key }) => {
-          const active =
-            href === "/" ? pathname === "/" : pathname.startsWith(href);
+          const active = pathname === href || pathname.startsWith(href + "/");
           return (
             <Link
               aria-current={active ? "page" : undefined}

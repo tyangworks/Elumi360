@@ -15,7 +15,7 @@ export async function submitProviderClaim(
   const result = await submitClaim(providerId, declaration, evidence);
   if (result.status === "success") {
     revalidatePath("/provider");
-    revalidatePath("/account/provider-claims");
+    revalidatePath("/provider/claims");
   }
   switch (result.status) {
     case "success":
@@ -59,7 +59,7 @@ export async function resubmitProviderClaim(
   );
   if (result.status === "success") {
     revalidatePath("/provider");
-    revalidatePath("/account/provider-claims");
+    revalidatePath("/provider/claims");
   }
   switch (result.status) {
     case "success":

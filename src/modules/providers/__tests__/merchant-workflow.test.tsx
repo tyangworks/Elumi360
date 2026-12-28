@@ -15,7 +15,7 @@ import {
 import { SessionManager } from "@/modules/sessions/components/session-manager";
 import { parseSessionPayload } from "@/modules/sessions/types";
 import { ProviderPortalForm } from "../portal-form";
-import ProviderClaimsPage from "@/app/account/provider-claims/page";
+import ProviderClaimsPage from "@/app/provider/claims/page";
 
 const api = vi.hoisted(() => ({
   pricing: vi.fn(),

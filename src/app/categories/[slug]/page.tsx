@@ -1,3 +1,4 @@
+import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -36,7 +37,11 @@ export default async function CategoryPage({
   const result = await getPublicActivityCategoryBySlug((await params).slug);
   if (result.error)
     return (
-      <AppShell locale={locale} messages={messages}>
+      <AppShell
+        authenticated={!!(await getVerifiedAuthClaims().catch(() => null))}
+        locale={locale}
+        messages={messages}
+      >
         <ErrorState title={messages.categoryError} messages={messages} />
       </AppShell>
     );
@@ -46,7 +51,11 @@ export default async function CategoryPage({
     category.slug,
   );
   return (
-    <AppShell locale={locale} messages={messages}>
+    <AppShell
+      authenticated={!!(await getVerifiedAuthClaims().catch(() => null))}
+      locale={locale}
+      messages={messages}
+    >
       <section
         className="mx-auto w-full max-w-5xl space-y-6"
         aria-labelledby="category-title"

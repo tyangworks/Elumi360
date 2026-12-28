@@ -5,12 +5,16 @@ import HomePage from "@/app/page";
 import { getDiscoveryResults } from "@/modules/discovery/server";
 import { getPublicActivityCategories } from "@/modules/taxonomy/server";
 
+vi.mock("@/modules/auth/server", () => ({
+  getVerifiedAuthClaims: async () => null,
+}));
 vi.mock("@/lib/i18n/server", () => ({
   getRequestMessages: vi.fn(async () => ({
     locale: "en",
     messages: {
       brand: "Elumi360",
       home: "Home",
+      familySignIn: "Family sign-in",
       signIn: "Sign in",
       signUp: "Sign up",
       createAccount: "Create account",

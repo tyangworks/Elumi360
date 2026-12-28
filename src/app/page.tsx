@@ -1,3 +1,4 @@
+import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { appConfig } from "@/config/app";
@@ -30,7 +31,11 @@ export default async function HomePage() {
   ]);
 
   return (
-    <AppShell locale={locale} messages={messages}>
+    <AppShell
+      authenticated={!!(await getVerifiedAuthClaims().catch(() => null))}
+      locale={locale}
+      messages={messages}
+    >
       <div className="space-y-12 sm:space-y-16">
         {/* Hero Dashboard Card */}
         <section

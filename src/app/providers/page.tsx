@@ -1,3 +1,4 @@
+import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -88,7 +89,11 @@ export default async function ProvidersPage({
   ]);
 
   return (
-    <AppShell locale={locale} messages={messages}>
+    <AppShell
+      authenticated={!!(await getVerifiedAuthClaims().catch(() => null))}
+      locale={locale}
+      messages={messages}
+    >
       <section
         className="mx-auto w-full max-w-6xl space-y-8"
         aria-labelledby="providers-title"

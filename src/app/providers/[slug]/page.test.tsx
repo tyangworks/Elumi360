@@ -128,7 +128,7 @@ describe("Provider detail claim CTA", () => {
       screen.getByRole("link", { name: "Claim this provider" }),
     ).toHaveAttribute(
       "href",
-      "/sign-in?next=%2Faccount%2Fprovider-claims%3Fprovider%3D123e4567-e89b-12d3-a456-426614174000",
+      "/provider/sign-in?next=%2Fprovider%2Fclaims%3Fprovider%3D123e4567-e89b-12d3-a456-426614174000",
     );
   });
 
@@ -144,7 +144,7 @@ describe("Provider detail claim CTA", () => {
       screen.getByRole("link", { name: "Claim this provider" }),
     ).toHaveAttribute(
       "href",
-      "/account/provider-claims?provider=123e4567-e89b-12d3-a456-426614174000",
+      "/provider/claims?provider=123e4567-e89b-12d3-a456-426614174000",
     );
   });
 

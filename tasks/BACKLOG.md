@@ -1,5 +1,9 @@
 # 发布任务与审计发现
 
+## REL-17 · 家长与机构工作空间分离
+
+P1，依赖 REL-16E。原认领入口混入家庭，管理员访问家庭时显示错误导航。涉及 `src/app/account`、`src/app/provider`、`src/components/shared`、`src/lib/supabase/proxy.ts`。按路径隔离工作空间，保留旧链接。验收要求访客注册保留目标、同一账号双向切换、普通用户看不到管理入口。使用 Vitest、Playwright 和 `scripts/test-merchant-journey.mjs` 验证。状态见 TEST_REPORT。
+
 2026-12-26。共用审计和实施清单，避免重复维护。M 表示 supabase/migrations/20261225000000_commercial_marketplace_loop.sql，其他 SQL 也位于该目录。依赖数字均为 REL 编号。P0 阻断对应范围，P1 首发必验，P2 维护，P3 可选。常规开发已授权，业务决策按 DECISIONS.md 签批。
 
 | 编号   | 优先级 | 任务                   | 范围       | 定位                                                                                                   | 问题                                                                                 | 依赖     | 实施                                                                                   | 验收                                                 | 测试                                                    | 状态   |

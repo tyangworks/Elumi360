@@ -1,3 +1,4 @@
+import { isBusinessTarget } from "@/modules/auth/redirects";
 import { AuthShell } from "@/modules/auth/components/auth-shell";
 import { SignUpForm } from "@/modules/auth/components/sign-up-form";
 import { getRequestMessages } from "@/lib/i18n/server";
@@ -9,11 +10,10 @@ export default async function SignUpPage({
 }) {
   const params = await searchParams;
   const { locale, messages } = await getRequestMessages();
-  const merchant =
-    typeof params.next === "string" &&
-    /^\/(provider(?:\/|$)|account\/provider-claims(?:\?|$))/.test(params.next);
+  const merchant = isBusinessTarget(params.next);
   return (
     <AuthShell
+      business={merchant}
       title={messages.createAccount}
       locale={locale}
       messages={messages}

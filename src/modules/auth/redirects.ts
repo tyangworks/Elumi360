@@ -4,8 +4,12 @@ export function authLink(
   path: "/sign-in" | "/sign-up" | "/sign-up/check-email",
   next: unknown,
 ) {
-  const target = getSafeInternalRedirectPath(next, "");
-  return target ? `${path}?next=${encodeURIComponent(target)}` : path;
+  const target = workspaceTarget(next, "");
+  const route =
+    path !== "/sign-up/check-email" && isBusinessTarget(target)
+      ? "/provider" + path
+      : path;
+  return target ? `${route}?next=${encodeURIComponent(target)}` : route;
 }
 
 export function getSafeInternalRedirectPath(
@@ -35,9 +39,23 @@ export function getSafeInternalRedirectPath(
   return value;
 }
 
+export function workspaceTarget(value: unknown, fallback = "/account") {
+  const safe = getSafeInternalRedirectPath(value, fallback);
+  if (!safe) return "";
+  const url = new URL(safe, "https://local.invalid");
+  if (url.pathname === "/account/provider-claims" || url.pathname === "/claim")
+    url.pathname = "/provider/claims";
+  const route = url.pathname + url.search + url.hash;
+  if (/^\/(provider\/)?sign-(in|up)(\/|$)/.test(url.pathname)) return fallback;
+  return getSafeInternalRedirectPath(route, fallback);
+}
+export function isBusinessTarget(value: unknown) {
+  return /^\/provider(?:[/?#]|$)/.test(workspaceTarget(value, ""));
+}
+export function businessTarget(value: unknown) {
+  return isBusinessTarget(value) ? workspaceTarget(value) : "/provider";
+}
+
 export function signInPath(next: unknown, requestPath = "/account") {
-  const target = getSafeInternalRedirectPath(requestPath, "/account");
-  const url = new URL("/sign-in", "http://elumi360.local");
-  url.searchParams.set("next", target);
-  return `${url.pathname}${url.search}`;
+  return authLink("/sign-in", workspaceTarget(requestPath));
 }

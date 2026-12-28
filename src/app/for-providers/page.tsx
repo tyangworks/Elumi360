@@ -7,7 +7,7 @@ export default async function ForProvidersPage() {
   const { locale, messages } = await getRequestMessages();
   const authenticated = Boolean(await getVerifiedAuthClaims());
   return (
-    <AppShell locale={locale} messages={messages}>
+    <AppShell authenticated={authenticated} locale={locale} messages={messages}>
       <section
         className="mx-auto w-full max-w-3xl space-y-6"
         aria-labelledby="for-providers-title"
@@ -19,7 +19,11 @@ export default async function ForProvidersPage() {
           {messages.providerPortal}
         </h1>
         <p className="text-muted text-lg">
-          {messages.providerPortalDescription}
+          {locale === "zh"
+            ? "使用同一个账号入驻或认领机构，审核后即可维护课程、安排场次和管理招生。已有家长账号可直接登录。"
+            : locale === "fr"
+              ? "Utilisez votre compte pour créer ou revendiquer un établissement et gérer vos cours."
+              : "Create or claim an organization, then manage classes, dates and enrollment. You can use your existing family account."}
         </p>
         <div className="flex flex-wrap gap-3">
           {authenticated ? (

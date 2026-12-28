@@ -1,3 +1,4 @@
+import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import Link from "next/link";
 import type { Metadata } from "next";
 
@@ -73,7 +74,11 @@ export default async function DiscoverPage({
   );
 
   return (
-    <AppShell locale={locale} messages={messages}>
+    <AppShell
+      authenticated={!!(await getVerifiedAuthClaims().catch(() => null))}
+      locale={locale}
+      messages={messages}
+    >
       <div className="space-y-8" aria-labelledby="discover-title">
         {/* Page Header + KPI Summary */}
         <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

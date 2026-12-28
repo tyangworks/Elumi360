@@ -15,7 +15,7 @@ export function AccountDashboardNav({
   const pathname = usePathname() ?? "/account";
 
   const items = [
-    { href: "/account", label: isZh ? "账户概览" : "Overview", exact: true },
+    { href: "/account", label: isZh ? "家庭概览" : "Overview", exact: true },
     { href: "/account/family", label: isZh ? "家庭与收藏" : "Family & Saved" },
     { href: "/account/enrollments", label: isZh ? "我的报名" : "Enrollments" },
     { href: "/account/inquiries", label: isZh ? "我的咨询" : "Inquiries" },
@@ -24,7 +24,6 @@ export function AccountDashboardNav({
       label: isZh ? "消息通知" : "Notifications",
       badge: unreadCount > 0 ? unreadCount : undefined,
     },
-    { href: "/account/provider-claims", label: isZh ? "认领申请" : "Claims" },
     { href: "/account/profile", label: isZh ? "个人资料" : "Profile" },
     { href: "/account/security", label: isZh ? "安全设置" : "Security" },
   ];

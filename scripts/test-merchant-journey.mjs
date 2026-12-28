@@ -43,7 +43,7 @@ assert.equal(
 const pw = randomUUID();
 const browser = await chromium.launch();
 const merchant = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
-const claimUrl = "/account/provider-claims?provider=" + merchant;
+const claimUrl = "/provider/claims?provider=" + merchant;
 const target = "/provider/" + merchant;
 assert.equal(
   sql(
@@ -80,7 +80,9 @@ async function account(role, next) {
       .locator("form")
       .getByRole("link", { name: "Create account" })
       .click();
-    await p.waitForURL(host + "/sign-up?next=" + encodeURIComponent(next));
+    await p.waitForURL(
+      host + "/provider/sign-up?next=" + encodeURIComponent(next),
+    );
   } else
     await p.goto(
       (role === "parent" || role === "second"
@@ -375,6 +377,23 @@ try {
   await owner.waitForURL(/provider\?provider=all/);
   await expect(owner.getByText(title, { exact: true })).toHaveCount(0);
   console.log("released, waitlist preserved");
+  stage("workspace isolation", claimant);
+  for (const p of [claimant, admin]) {
+    await p.goto(host + "/account");
+    await p.locator("header summary").filter({ hasText: "Switch" }).click();
+    if (
+      (await p.locator('header details a[href="/admin"]').count()) !==
+      (p === admin ? 1 : 0)
+    )
+      throw Error("Unexpected admin entry");
+    await p.locator('header details a[href="/provider"]').click();
+    await p.waitForURL(host + "/provider");
+    await p.locator("header summary").filter({ hasText: "Switch" }).click();
+    await p.locator('header details a[href="/account"]').click();
+    await p.waitForURL(host + "/account");
+  }
+  await claimant.goto(host + "/provider/sign-in?next=%2Fprovider%2Fclaims");
+  await claimant.waitForURL(host + "/provider/claims");
   console.log("PASS");
 } catch (e) {
   console.log("STOP", step, e.name, current?.url().split("?")[0]);

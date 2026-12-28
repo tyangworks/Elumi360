@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AuthShell } from "@/modules/auth/components/auth-shell";
 import { getRequestMessages } from "@/lib/i18n/server";
 
-import { authLink } from "@/modules/auth/redirects";
+import { authLink, isBusinessTarget } from "@/modules/auth/redirects";
 
 export default async function CheckEmailPage({
   searchParams,
@@ -13,7 +13,12 @@ export default async function CheckEmailPage({
   const { next } = await searchParams;
   const { locale, messages } = await getRequestMessages();
   return (
-    <AuthShell title={messages.checkEmail} locale={locale} messages={messages}>
+    <AuthShell
+      business={isBusinessTarget(next)}
+      title={messages.checkEmail}
+      locale={locale}
+      messages={messages}
+    >
       <div className="space-y-4">
         <p>{messages.checkEmailDescription}</p>
         <Link className="underline" href={authLink("/sign-in", next)}>

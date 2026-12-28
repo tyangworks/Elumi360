@@ -1,3 +1,4 @@
+import { businessTarget } from "@/modules/auth/redirects";
 import SignInPage from "@/app/sign-in/page";
 
 export default async function ProviderSignInPage({
@@ -8,7 +9,7 @@ export default async function ProviderSignInPage({
   const params = await searchParams;
   return (
     <SignInPage
-      searchParams={Promise.resolve({ next: params.next ?? "/provider" })}
+      searchParams={Promise.resolve({ next: businessTarget(params.next) })}
     />
   );
 }

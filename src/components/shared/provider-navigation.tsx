@@ -342,10 +342,10 @@ export function ProviderNavigation({
           </Link>
           <Link
             className="text-muted hover:bg-surface-muted hover:text-foreground block rounded-lg px-3 py-2"
-            href="/account"
+            href="/provider/claims#provider-claims-history-title"
             onClick={() => setIsOpen(false)}
           >
-            {messages.account}
+            {messages.providerWorkspaceClaims}
           </Link>
           <Link
             className="text-muted hover:bg-surface-muted hover:text-foreground block rounded-lg px-3 py-2"
@@ -356,7 +356,7 @@ export function ProviderNavigation({
           </Link>
           <Link
             className="text-muted hover:bg-surface-muted hover:text-foreground block rounded-lg px-3 py-2"
-            href="/claim"
+            href="/provider/claims"
             onClick={() => setIsOpen(false)}
           >
             {messages.providerClaimAction}

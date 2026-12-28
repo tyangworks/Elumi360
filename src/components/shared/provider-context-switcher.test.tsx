@@ -9,7 +9,7 @@ describe("ProviderContextSwitcher", () => {
       <ProviderContextSwitcher
         messages={
           {
-            account: "Account",
+            familyCenter: "Family center",
             providerWorkspaceChoose: "Choose a Provider workspace",
             providerWorkspaceAccountDescription: "Choose a managed Provider.",
             providerNavSelectProvider: "Provider workspace",
@@ -30,7 +30,11 @@ describe("ProviderContextSwitcher", () => {
     expect(
       screen.queryByRole("option", { name: "Pending Claim" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Account" })).toHaveAttribute(
+    expect(screen.getByRole("combobox").closest("form")).toHaveAttribute(
+      "action",
+      "/provider",
+    );
+    expect(screen.getByRole("link", { name: "Family center" })).toHaveAttribute(
       "href",
       "/account",
     );

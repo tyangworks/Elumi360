@@ -67,7 +67,10 @@ export async function ProviderProfileModule({
           {messages.providerManagersHelp}
         </p>
         <p className="mt-3 text-sm">
-          <Link className="underline" href={`/claim?provider=${provider.id}`}>
+          <Link
+            className="underline"
+            href={`/provider/claims?provider=${provider.id}`}
+          >
             {messages.providerClaimAction}
           </Link>
         </p>

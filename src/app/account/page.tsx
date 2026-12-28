@@ -40,7 +40,7 @@ export default async function AccountPage() {
       <div className="dashboard-card flex flex-wrap items-center justify-between gap-4 p-6">
         <div className="space-y-1">
           <h1 id="account-title" className="text-2xl font-bold sm:text-3xl">
-            {messages.yourAccount}
+            {messages.familyCenter}
           </h1>
           <p className="text-muted text-sm">
             {profile?.display_name ? `${profile.display_name} · ` : ""}
@@ -120,8 +120,8 @@ export default async function AccountPage() {
               href="/account/enrollments"
             >
               {isZh
-                ? "查看报名订单与模拟支付 →"
-                : "View Enrollments & Checkout →"}
+                ? "查看报名与上课信息 →"
+                : "View enrollments and class details →"}
             </Link>
             <Link
               className="text-accent hover:underline"
@@ -135,25 +135,18 @@ export default async function AccountPage() {
         </div>
 
         <div className="dashboard-card space-y-3 p-5">
-          <h2 className="text-base font-bold">{messages.providerPortal}</h2>
-          <nav
-            aria-label={messages.providerNavigation}
-            className="grid gap-2 text-sm"
-          >
-            <Link
-              className="text-accent hover:underline"
-              href="/provider?provider=all"
-            >
-              {messages.providerPortalMyProviders} →
+          <h2 className="text-base font-bold">
+            {isZh ? "探索新课程" : "Find new activities"}
+          </h2>
+          <nav className="grid gap-2 text-sm">
+            <Link className="text-accent hover:underline" href="/discover">
+              {messages.discoverActivities} →
             </Link>
-            <Link
-              className="text-accent hover:underline"
-              href="/provider/create"
-            >
-              {messages.providerPortalCreate} →
+            <Link className="text-accent hover:underline" href="/categories">
+              {messages.browseByCategory} →
             </Link>
-            <Link className="text-accent hover:underline" href="/claim">
-              {messages.providerClaimAction} →
+            <Link className="text-accent hover:underline" href="/providers">
+              {messages.providers} →
             </Link>
           </nav>
         </div>

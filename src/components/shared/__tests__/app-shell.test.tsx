@@ -34,7 +34,7 @@ describe("AppShell", () => {
       </AppShell>,
     );
 
-    expect(screen.getByRole("link", { name: "Account" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Family center" })).toHaveAttribute(
       "href",
       "/account",
     );

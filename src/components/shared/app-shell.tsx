@@ -6,6 +6,7 @@ import type { Locale } from "@/lib/i18n/locales";
 
 import { LanguageSwitcher } from "./language-switcher";
 import { PrimaryNavigation } from "./primary-navigation";
+import { WorkspaceSwitch } from "./workspace-switch";
 import { AdminNavigation } from "./admin-navigation";
 
 function BrandMark() {
@@ -67,7 +68,7 @@ function AdminHeader({
 }) {
   return (
     <header className="border-border bg-surface/95 sticky top-0 z-30 border-b backdrop-blur-md">
-      <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex min-h-16 w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
         <Link
           className="text-foreground flex items-center gap-2.5 text-lg font-bold tracking-tight"
           href="/admin"
@@ -82,12 +83,7 @@ function AdminHeader({
           >
             {messages.adminViewSite}
           </Link>
-          <Link
-            className="text-muted hover:bg-surface-muted hover:text-foreground rounded-lg px-3 py-2 text-sm font-medium"
-            href="/account"
-          >
-            {messages.account}
-          </Link>
+          <WorkspaceSwitch current="admin" locale={locale} />
           <LanguageSwitcher locale={locale} messages={messages} />
         </div>
       </div>
@@ -149,7 +145,7 @@ function MobileBottomNav({
       </Link>
       <Link
         aria-label={isZh ? "快捷：机构工作台" : "Quick provider portal"}
-        href="/for-providers"
+        href={authenticated ? "/provider" : "/for-providers"}
         className="text-muted hover:text-accent flex flex-col items-center gap-0.5 rounded-lg py-1 text-[11px] font-medium"
       >
         <svg
@@ -185,7 +181,13 @@ function MobileBottomNav({
           <path strokeLinecap="round" d="M4 20c1.5-4 14.5-4 16 0" />
         </svg>
         <span aria-hidden="true">
-          {isZh ? "我的" : authenticated ? "Me" : "Sign in"}
+          {isZh
+            ? authenticated
+              ? "家长中心"
+              : "家长登录"
+            : locale === "fr"
+              ? "Famille"
+              : "Family"}
         </span>
       </Link>
     </nav>
@@ -244,7 +246,7 @@ function Footer({ locale, messages }: { locale: Locale; messages: Messages }) {
               </Link>
             </li>
             <li>
-              <Link className="hover:text-accent" href="/claim">
+              <Link className="hover:text-accent" href="/provider/claims">
                 {isZh ? "认领机构" : "Claim a Provider"}
               </Link>
             </li>
@@ -302,7 +304,6 @@ export function AppShell({
           <AdminNavigation messages={messages} />
           <main className="min-w-0 flex-1">{children}</main>
         </div>
-        <Footer locale={locale} messages={messages} />
       </div>
     );
   }
