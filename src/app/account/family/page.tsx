@@ -1,3 +1,4 @@
+import { StudentBoard } from "@/modules/learning/board";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getRequestMessages } from "@/lib/i18n/server";
@@ -27,11 +28,12 @@ export default async function FamilyPage() {
         </h1>
         <p className="text-muted text-sm">
           {isZh
-            ? "孩子资料仅对您本人可见，支持随时编辑；删除操作需要二次确认以防误删。"
-            : "Child profiles are private to your account. Edit anytime; removal requires confirmation."}
+            ? "报名时机构和授课教师可按权限查看孩子姓名。已有报名记录的档案可编辑，不能删除。"
+            : "Providers and assigned teachers can see enrolled names. Profiles with booking history can be edited but not removed."}
         </p>
       </div>
 
+      <StudentBoard mode="family" locale={locale} />
       <section className="space-y-4">
         <h2 className="text-lg font-bold">
           {isZh

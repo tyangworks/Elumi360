@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-21 · 多孩报名与学习记录
+
+student_board 按 family、teacher 或 office 返回当前家庭、授课教师或机构待审记录，教师仅见已签到或迟到学员。student_action 接收报名、操作、版本和可选内容。转班或补课附目标课次与版本，复用 submit_reviewed_enrollment 和 cancel_enrollment，失败整笔回滚。
+
 ## REL-20 · 教师排班、请假与签到
 
 lesson_board(p_provider) 返回机构排班与确认报名。省略机构参数返回本人负责的有效课次及取消状态，不含名册。manage_lesson 以课次和预期版本执行 lead、assign、clear、leave、withdraw、decline、move 或签到状态变更。签到另校验报名原状态，调课按课次 IANA 时区接收本地分钟。23P01 为时段冲突，40001 为数据变化，42501 为权限不足。内部通知辅助函数不向 API 调用者开放。

@@ -43,11 +43,13 @@ export async function createEnrollmentAction(formData: FormData): Promise<{
     return {
       ok: false,
       error:
-        error?.code === "P0001"
-          ? "review_changed"
-          : error?.code === "P0002"
-            ? "checkout_unavailable"
-            : "enrollment_failed",
+        error?.code === "23505"
+          ? "duplicate_child"
+          : error?.code === "P0001"
+            ? "review_changed"
+            : error?.code === "P0002"
+              ? "checkout_unavailable"
+              : "enrollment_failed",
     };
   revalidatePath("/account/enrollments");
   revalidatePath("/account/notifications");

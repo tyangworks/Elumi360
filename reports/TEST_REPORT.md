@@ -1,5 +1,17 @@
 # 质量基线 · 2026-12-26
 
+## REL-21 · 多孩报名与学习记录
+
+基于 23e6315 引入本节的候选提交。npm run typecheck、npm run lint、npm run build 通过。npm run test:e2e -- --reporter=line 通过 20/20。
+
+隔离 Podman Supabase，使用真实 Auth、PostgREST、PostgreSQL 和 Playwright 测试账号。MERCHANT_LOCAL_TEST=isolated node scripts/test-merchant-journey.mjs 在创建第二个班次的夹具时因缺少 session_locations 中断，修正并另行回滚验证夹具。商家认领、排课和添加两个孩子已走页面。复用同一隔离库重新登录，从报名分段续跑，未声称整份脚本一次通过。
+
+首次英文报名页面存在时间格式空格不一致和选项丢失。修复后核对确认页姓名和两条不同 child_id。机构批假后第一名学员补课，第二人转班，原课次占用 2 → 0，新班 0 → 2。只给第一人签到，测试夹具推进至 completed，授课教师发布反馈，家长查看，第二人仍未点名。测试未等待真实下课时间。
+
+psql 运行 scripts/test-student.sql 和 test-teaching.sql 均回滚通过，后者使用重试后的隔离账号别名。包含跨家庭隔离、撤回、驳回、版本过期、未签到禁止反馈、历史保护、重复报名和目标班满员保留原名额。未在 hosted 环境写入测试账号或学员数据。
+
+npm test -- --maxWorkers=4 通过 83 个文件 353 项。jsdom 两次提示未实现跨文档导航。
+
 ## REL-20 · 教师排班、请假与签到
 
 候选为 7c0f0ab 后引入本节的提交。本地 npm run typecheck、npm run lint、npm run build 通过。npm test -- --maxWorkers=4 通过 82 个文件、350 项，jsdom 两次提示未实现跨文档导航。npm run test:e2e -- --reporter=line 通过 20/20。

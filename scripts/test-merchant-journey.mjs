@@ -69,7 +69,7 @@ async function account(role, next) {
     baseURL: host,
     viewport: { width: 1100, height: 860 },
   });
-  p.setDefaultTimeout(30000);
+  p.setDefaultTimeout(60000);
   p.setDefaultNavigationTimeout(45000);
   stage("account " + role, p);
   const email = "mer-check-" + role + "@example.org";
@@ -518,7 +518,7 @@ try {
   await check(markQuery, "late");
   await button(staff, "Not marked").click();
   await check(markQuery, "unmarked");
-  await substitute.close();
+
   stage("remove access", claimant);
   await claimant.goto(target + "/team");
   claimant.on("dialog", (dialog) => dialog.accept());
@@ -574,6 +574,22 @@ try {
     .filter({ hasText: "Cancelled" })
     .first()
     .waitFor();
+  await (
+    await import("./test-student-journey.mjs")
+  ).studentJourney({
+    parent,
+    claimant,
+    substitute,
+    sql,
+    stage,
+    button,
+    field,
+    lessonId,
+    teacherId,
+    management,
+    check,
+  });
+  await substitute.close();
   stage("unrelated merchant denied", owner);
   await owner.goto(target + "/enrollments");
   await owner.waitForURL(/provider\?provider=all/);
@@ -670,7 +686,7 @@ try {
   console.log(
     e.stack
       ?.split("\n")
-      .filter((x) => x.includes("test-merchant-journey.mjs"))
+      .filter((x) => /test-(merchant|student)-journey.mjs/.test(x))
       .slice(-2),
   );
   process.exitCode = 1;

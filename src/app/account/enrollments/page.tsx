@@ -31,6 +31,11 @@ export default async function FamilyEnrollmentsPage() {
         <h1 className="text-2xl font-bold sm:text-3xl">
           {isZh ? "我的报名与订单" : "My Enrollments"}
         </h1>
+        <Link href="/account/family#students" className="text-accent underline">
+          {isZh
+            ? "孩子课表、签到、请假与补课"
+            : "Child schedules, attendance, leave and makeup"}
+        </Link>
         <p className="text-muted text-sm">
           {isZh
             ? "请核对每笔订单的金额、币种和报名状态。"

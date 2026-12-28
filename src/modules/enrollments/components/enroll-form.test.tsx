@@ -60,12 +60,15 @@ it("reviews and edits before submitting once", async () => {
   expect(screen.getByText(/测试学员/)).toBeVisible();
   click("返回修改");
   expect(screen.getByRole("textbox")).toHaveValue("请确认教室");
-  expect(screen.getByRole("spinbutton")).toHaveValue(2);
+  expect(screen.getByRole("spinbutton")).toHaveValue(1);
+  expect(screen.getByRole("spinbutton")).toBeDisabled();
   click("下一步：核对订单");
   expect(save).not.toHaveBeenCalled();
   click("确认免费报名");
   expect(await screen.findByText("报名已确认")).toBeVisible();
   expect(save).toHaveBeenCalledOnce();
+  expect(save.mock.calls[0][0].get("quantity")).toBe("1");
+  expect(save.mock.calls[0][0].get("child_id")).toBe("child");
   expect(screen.getByText("查看报名记录")).toHaveAttribute(
     "href",
     "/account/enrollments#order-abc",
@@ -95,4 +98,17 @@ it("asks for explicit waitlist consent and retries the same review", async () =>
     save.mock.calls[1][0].get("review_id"),
   );
   expect(save.mock.calls[1][0].get("waitlist")).toBe("yes");
+});
+
+it("preserves multiple places for an unlinked group", async () => {
+  show();
+  save.mockResolvedValue({ ok: true, enrollmentId: "g", status: "confirmed" });
+  fireEvent.change(screen.getByRole("spinbutton"), { target: { value: "2" } });
+  click("下一步：核对订单");
+  click("返回修改");
+  expect(screen.getByRole("spinbutton")).toHaveValue(2);
+  click("下一步：核对订单");
+  click("确认免费报名");
+  await screen.findByText("报名已确认");
+  expect(save.mock.calls[0][0].get("quantity")).toBe("2");
 });

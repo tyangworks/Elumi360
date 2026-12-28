@@ -1,3 +1,4 @@
+import { StudentBoard } from "@/modules/learning/board";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { lessonSchema } from "./model";
 import { LessonList } from "./lesson-list";
@@ -27,6 +28,13 @@ export async function TeachingBoard({
       </p>
     );
   return (
-    <LessonList provider={provider} lessons={parsed.data} locale={locale} />
+    <>
+      <StudentBoard
+        mode={provider ? "office" : "teacher"}
+        provider={provider}
+        locale={locale}
+      />
+      <LessonList provider={provider} lessons={parsed.data} locale={locale} />
+    </>
   );
 }

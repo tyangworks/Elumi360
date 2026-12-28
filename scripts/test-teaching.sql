@@ -16,7 +16,7 @@ begin
  select id into strict north from public.locations where provider_id=org and name='North Campus';
  select id into strict south from public.locations where provider_id=org and name='South Campus';
  select id into strict north_inv from public.provider_invitations where provider_id=org and status='accepted' and teacher_location_id=north and accepted_by_profile_id=instructor;
- select s.id into strict sid from public.sessions s join public.programs g on g.id=s.program_id where g.provider_id=org and g.title_en='Music Lab';
+ select s.id into strict sid from public.sessions s join public.programs g on g.id=s.program_id where g.provider_id=org and g.title_en='Music Lab' and s.title_en='Weekend Music';
  insert into public.session_locations(session_id,location_id) values(sid,south) on conflict do nothing;
  insert into public.occurrences(session_id,location_id,starts_at,ends_at,timezone) values(sid,north,base,base+interval '1 hour','America/Toronto') returning id into a;
  insert into public.occurrences(session_id,location_id,starts_at,ends_at,timezone) values(sid,south,base+interval '30 minutes',base+interval '90 minutes','America/Vancouver') returning id into b;

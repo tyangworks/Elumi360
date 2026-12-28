@@ -1,5 +1,9 @@
 # Database
 
+## REL-21 · 多孩报名与学习记录
+
+20270102000000_student_learning.sql 引入 student_learning，按 enrollment_id 记录请假状态、后续报名、教师反馈和并发版本。启用 RLS，禁止客户端直接读写。触发器阻止同一孩子重复报名、关联多人和删除有历史的孩子。保留历史多人订单。
+
 ## REL-20 · 教师排班、请假与签到
 
 20270101000000_teaching_operations.sql 使用 btree_gist 排斥约束，以教师账号和左闭右开时间区间限制跨机构、跨校区重叠。class_leads 按班次与校区，lesson_teaching 按课次，lesson_attendance 按确认报名，lesson_events 保留操作。四表开启 RLS，不向客户端直接授权。lesson_board 与 manage_lesson 使用服务端验证身份，在库内校验成员、教师校区授权和版本。课次变更触发冲突检查与通知，撤销教师权限释放未来课次，更新失败整体回滚。

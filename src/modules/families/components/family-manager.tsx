@@ -64,7 +64,16 @@ export function FamilyChildrenManager({
   function handleDelete(id: string) {
     setFeedback(null);
     startTransition(async () => {
-      await deleteFamilyChildAction(id);
+      const result = await deleteFamilyChildAction(id);
+      if (!result.ok) {
+        setConfirmDeleteId(null);
+        setFeedback(
+          isZh
+            ? "无法删除，请检查是否已有报名记录。"
+            : "Could not remove. Check for linked bookings.",
+        );
+        return;
+      }
       setConfirmDeleteId(null);
       setFeedback(isZh ? "已删除孩子档案。" : "Child profile removed.");
       router.refresh();

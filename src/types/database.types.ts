@@ -1965,6 +1965,55 @@ export type Database = {
           },
         ];
       };
+      student_learning: {
+        Row: {
+          author: string | null;
+          enrollment_id: string;
+          feedback: string | null;
+          replacement: string | null;
+          revision: string;
+          state: string;
+        };
+        Insert: {
+          author?: string | null;
+          enrollment_id: string;
+          feedback?: string | null;
+          replacement?: string | null;
+          revision?: string;
+          state?: string;
+        };
+        Update: {
+          author?: string | null;
+          enrollment_id?: string;
+          feedback?: string | null;
+          replacement?: string | null;
+          revision?: string;
+          state?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "student_learning_author_fkey";
+            columns: ["author"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "student_learning_enrollment_id_fkey";
+            columns: ["enrollment_id"];
+            isOneToOne: true;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "student_learning_replacement_fkey";
+            columns: ["replacement"];
+            isOneToOne: true;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       taxonomy_aliases: {
         Row: {
           activity_category_id: string | null;
@@ -3328,6 +3377,19 @@ export type Database = {
       session_validate_payload: {
         Args: { p_payload: Json };
         Returns: undefined;
+      };
+      student_action: {
+        Args: {
+          p_action: string;
+          p_id: string;
+          p_token: string;
+          p_value?: string;
+        };
+        Returns: undefined;
+      };
+      student_board: {
+        Args: { p_mode: string; p_provider?: string };
+        Returns: Json[];
       };
       submit_reviewed_enrollment: {
         Args: {

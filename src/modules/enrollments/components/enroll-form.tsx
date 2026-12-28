@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatMoney } from "@/modules/payments/commission";
@@ -9,6 +9,7 @@ import { authLink } from "@/modules/auth/redirects";
 import type { EnrollmentQuote } from "../types";
 import { createEnrollmentAction } from "../actions";
 
+const subscribe = () => () => {};
 export function EnrollmentSteps({
   occurrenceId,
   existingId,
@@ -22,6 +23,11 @@ export function EnrollmentSteps({
   locale: string;
   childrenOptions: readonly { id: string; display_name: string }[];
 }) {
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const zh = locale === "zh";
   const [review, setReview] = useState("");
   const [quantity, setQuantity] = useState("1");
@@ -124,8 +130,10 @@ export function EnrollmentSteps({
         </h2>
         <p>{zh ? q.session_zh : q.session_en}</p>
         <p className="mt-3">
-          {date.formatRange(new Date(q.starts_at), new Date(q.ends_at))} ·{" "}
-          {q.timezone}
+          {date
+            .formatRange(new Date(q.starts_at), new Date(q.ends_at))
+            .replace(/[\u00a0\u202f]/g, " ")}{" "}
+          · {q.timezone}
         </p>
         <p>
           {q.place ||
@@ -183,6 +191,11 @@ export function EnrollmentSteps({
           >
             {zh ? "查看报名记录" : "View enrollment"}
           </Link>
+          {childrenOptions.length > 1 && (
+            <a className="block underline" href={path}>
+              {zh ? "为另一个孩子报名" : "Enroll another child"}
+            </a>
+          )}
         </div>
       ) : !priced ? (
         <p role="alert">
@@ -207,17 +220,30 @@ export function EnrollmentSteps({
               required
               min={1}
               max={20}
+              disabled={!ready || !!child}
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
             />
           </label>
+          <p className="text-sm">
+            {zh
+              ? "每位孩子请单独报名，以便独立签到和请假。不关联的团体报名共用签到。"
+              : "Book each child separately for individual attendance and leave. Unlinked groups share attendance."}{" "}
+            <Link className="underline" href="/account/family">
+              {zh ? "添加孩子" : "Add a child"}
+            </Link>
+          </p>
           {childrenOptions.length ? (
             <label className="block">
               {zh ? "关联孩子（可选）" : "Child profile (optional)"}
               <select
                 className="border-border bg-surface mt-2 block min-h-11 w-full rounded-md border px-3"
+                disabled={!ready}
                 value={child}
-                onChange={(e) => setChild(e.target.value)}
+                onChange={(e) => {
+                  setChild(e.target.value);
+                  if (e.target.value) setQuantity("1");
+                }}
               >
                 <option value="">{zh ? "不关联" : "None"}</option>
                 {childrenOptions.map((c) => (
@@ -243,7 +269,7 @@ export function EnrollmentSteps({
               ? "下一步核对信息，暂不占位或扣款。"
               : "Review first. No reservation or charge yet."}
           </p>
-          <Button type="submit">
+          <Button type="submit" disabled={!ready}>
             {zh ? "下一步：核对订单" : "Review enrollment"}
           </Button>
         </form>
@@ -274,7 +300,13 @@ export function EnrollmentSteps({
           ) : null}
           {failure ? (
             <div role="alert" className="space-y-2">
-              {failure === "unauthorized" ? (
+              {failure === "duplicate_child" ? (
+                <a href={path} className="underline">
+                  {zh
+                    ? "此孩子已报名或候补，点击改选其他孩子。"
+                    : "Already enrolled or waitlisted. Choose another child."}
+                </a>
+              ) : failure === "unauthorized" ? (
                 <Link className="underline" href={authLink("/sign-in", path)}>
                   {zh ? "登录已过期，请重新登录" : "Sign in again to continue"}
                 </Link>
@@ -313,6 +345,7 @@ export function EnrollmentSteps({
               <Button
                 disabled={
                   pending ||
+                  failure === "duplicate_child" ||
                   failure === "review_changed" ||
                   failure === "unauthorized"
                 }
