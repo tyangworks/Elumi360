@@ -699,29 +699,47 @@ export type Database = {
       };
       profiles: {
         Row: {
+          address_line1: string | null;
+          address_line2: string | null;
+          city: string | null;
           contact_phone: string | null;
+          country: string | null;
           created_at: string;
           display_name: string | null;
           id: string;
+          postal_code: string | null;
           preferred_language: string;
+          region: string | null;
           timezone: string;
           updated_at: string;
         };
         Insert: {
+          address_line1?: string | null;
+          address_line2?: string | null;
+          city?: string | null;
           contact_phone?: string | null;
+          country?: string | null;
           created_at?: string;
           display_name?: string | null;
           id: string;
+          postal_code?: string | null;
           preferred_language?: string;
+          region?: string | null;
           timezone?: string;
           updated_at?: string;
         };
         Update: {
+          address_line1?: string | null;
+          address_line2?: string | null;
+          city?: string | null;
           contact_phone?: string | null;
+          country?: string | null;
           created_at?: string;
           display_name?: string | null;
           id?: string;
+          postal_code?: string | null;
           preferred_language?: string;
+          region?: string | null;
           timezone?: string;
           updated_at?: string;
         };

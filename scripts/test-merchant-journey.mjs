@@ -111,6 +111,7 @@ try {
   if (!sql("select id from public.providers where name='Journey Academy'")) {
     await field(owner, "name").fill("Journey Academy");
     await field(owner, "initial_location_name").fill("Main studio");
+    await field(owner, "initial_location_address_line1").fill("10 Test Lane");
     await field(owner, "initial_location_city").fill("Toronto");
     await field(owner, "category").selectOption({ index: 1 });
     await field(owner, "activity_category_ids").selectOption({ index: 0 });
@@ -394,6 +395,61 @@ try {
   }
   await claimant.goto(host + "/provider/sign-in?next=%2Fprovider%2Fclaims");
   await claimant.waitForURL(host + "/provider/claims");
+  stage("private family address", parent);
+  await parent.goto("/account/profile");
+  await field(parent, "address_line1").fill("21 Example Lane");
+  await field(parent, "city").fill("Ottawa");
+  await field(parent, "postal_code").fill("K1A 0A1");
+  await button(parent, "Save profile").click();
+  await parent.getByText("Profile saved.", { exact: true }).waitFor();
+  await parent.reload();
+  await expect(field(parent, "address_line1")).toHaveValue("21 Example Lane");
+  await second.goto("/account/profile");
+  await expect(field(second, "address_line1")).toHaveValue("");
+  stage("second organization", owner);
+  await owner.goto("/provider/create");
+  await field(owner, "name").fill("Second Journey Studio");
+  await field(owner, "initial_location_name").fill("East studio");
+  await field(owner, "initial_location_address_line1").fill("20 Test Lane");
+  await field(owner, "initial_location_city").fill("Ottawa");
+  await field(owner, "category").selectOption({ index: 1 });
+  await field(owner, "activity_category_ids").selectOption({ index: 0 });
+  await field(owner, "provider_type_ids").selectOption({ index: 0 });
+  await button(owner, "Save Provider profile").click();
+  await owner.waitForURL(/\/provider\/[a-f0-9-]{36}$/);
+  const other = new URL(owner.url()).pathname.split("/").pop();
+  assert.notEqual(created, other);
+  stage("switch between both organizations", owner);
+  await owner.goto("/provider");
+  for (const [id, name, room, hidden] of [
+    [created, "Journey Academy", "Main studio", "East studio"],
+    [other, "Second Journey Studio", "East studio", "Main studio"],
+    [created, "Journey Academy", "Main studio", "East studio"],
+  ]) {
+    await owner.locator('select[name="provider"]').selectOption(id);
+    await button(owner, "Open workspace").click();
+    await owner.waitForURL(host + "/provider?provider=" + id);
+    await expect(owner.locator("#provider-dashboard-title")).toHaveText(name);
+    await owner.goto("/provider/" + id + "/locations");
+    await owner.getByRole("heading", { name: room, exact: true }).waitFor();
+    await expect(
+      owner.getByRole("heading", { name: hidden, exact: true }),
+    ).toHaveCount(0);
+    await expect(
+      owner.locator('a[href*="google.com/maps/dir"]').first(),
+    ).toHaveAttribute(
+      "href",
+      new RegExp(id === created ? "Toronto" : "Ottawa"),
+    );
+  }
+  stage("public directions", owner);
+  await owner.goto(
+    "/providers/" +
+      sql("select slug from providers where id='" + created + "'"),
+  );
+  await expect(
+    owner.locator('a[href*="google.com/maps/dir"]').first(),
+  ).toHaveAttribute("href", /10%20Test%20Lane/);
   console.log("PASS");
 } catch (e) {
   console.log("STOP", step, e.name, current?.url().split("?")[0]);

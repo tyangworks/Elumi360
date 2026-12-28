@@ -1,4 +1,8 @@
 "use client";
+import {
+  AddressAssist,
+  addressTokens,
+} from "@/components/shared/address-assist";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -174,9 +178,11 @@ export function ProviderPortalForm({
           className="border-border min-h-24 rounded-md border px-3 py-2"
         />
       </label>
+      <AddressAssist messages={messages} locality />
       <label className="grid gap-1 text-sm">
         {messages.providerLocality}
         <input
+          autoComplete="section-org address-level2"
           name="locality"
           defaultValue={value("locality")}
           className="border-border min-h-10 rounded-md border px-3"
@@ -185,6 +191,7 @@ export function ProviderPortalForm({
       <label className="grid gap-1 text-sm">
         {messages.providerRegion}
         <input
+          autoComplete="section-org address-level1"
           name="region"
           defaultValue={value("region")}
           className="border-border min-h-10 rounded-md border px-3"
@@ -342,9 +349,39 @@ export function ProviderPortalForm({
                 className="border-border min-h-10 rounded-md border px-3"
               />
             </label>
+            <button
+              type="button"
+              className="text-accent min-h-10 text-left text-sm underline sm:col-span-2"
+              onClick={(e) => {
+                const form = e.currentTarget.form;
+                for (const [source, target] of [
+                  ["locality", "city"],
+                  ["region", "region"],
+                ]) {
+                  const from = form?.elements.namedItem(source);
+                  const to = form?.elements.namedItem(
+                    "initial_location_" + target,
+                  );
+                  if (
+                    from instanceof HTMLInputElement &&
+                    to instanceof HTMLInputElement &&
+                    !to.value.trim()
+                  )
+                    to.value = from.value;
+                }
+              }}
+            >
+              {messages.addressLocale === "zh"
+                ? "从机构资料补全空白城市和省份"
+                : messages.addressLocale === "fr"
+                  ? "Compléter la ville et la région depuis la fiche"
+                  : "Fill missing city and region from organization"}
+            </button>
+            <AddressAssist messages={messages} prefix="initial_location_" />
             <label className="grid gap-1 text-sm sm:col-span-2">
               {messages.providerLocationAddressLine1}
               <input
+                autoComplete={"section-site " + addressTokens.address_line1}
                 name="initial_location_address_line1"
                 className="border-border min-h-10 rounded-md border px-3"
               />
@@ -352,6 +389,7 @@ export function ProviderPortalForm({
             <label className="grid gap-1 text-sm">
               {messages.providerLocationCity}
               <input
+                autoComplete={"section-site " + addressTokens.city}
                 name="initial_location_city"
                 className="border-border min-h-10 rounded-md border px-3"
               />
@@ -359,6 +397,7 @@ export function ProviderPortalForm({
             <label className="grid gap-1 text-sm">
               {messages.providerLocationRegion}
               <input
+                autoComplete={"section-site " + addressTokens.region}
                 name="initial_location_region"
                 className="border-border min-h-10 rounded-md border px-3"
               />
@@ -366,6 +405,7 @@ export function ProviderPortalForm({
             <label className="grid gap-1 text-sm">
               {messages.providerLocationPostalCode}
               <input
+                autoComplete={"section-site " + addressTokens.postal_code}
                 name="initial_location_postal_code"
                 className="border-border min-h-10 rounded-md border px-3"
               />
@@ -373,6 +413,7 @@ export function ProviderPortalForm({
             <label className="grid gap-1 text-sm">
               {messages.providerLocationCountry}
               <input
+                autoComplete={"section-site " + addressTokens.country}
                 name="initial_location_country"
                 className="border-border min-h-10 rounded-md border px-3"
               />

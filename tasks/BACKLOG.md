@@ -1,5 +1,9 @@
 # 发布任务与审计发现
 
+## REL-18 · 商家入驻、多机构与地址
+
+P1 依赖 REL-17，解决新建与认领进度不清、同账号管理多机构与地址录入问题。涉及 `src/app/provider`、`src/modules/profiles`、场地表单、地址组件和 profiles 迁移。验收要求按实际状态指引，切换机构不串场地，私人地址可清空且跨账号读写被拒，导航指向公开地点。执行商家脚本及地址 SQL 断言，证据见 TEST_REPORT。
+
 ## REL-17 · 家长与机构工作空间分离
 
 P1，依赖 REL-16E。原认领入口混入家庭，管理员访问家庭时显示错误导航。涉及 `src/app/account`、`src/app/provider`、`src/components/shared`、`src/lib/supabase/proxy.ts`。按路径隔离工作空间，保留旧链接。验收要求访客注册保留目标、同一账号双向切换、普通用户看不到管理入口。使用 Vitest、Playwright 和 `scripts/test-merchant-journey.mjs` 验证。状态见 TEST_REPORT。

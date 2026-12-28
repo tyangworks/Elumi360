@@ -26,7 +26,9 @@ describe("profile update action", () => {
   });
 
   it("updates only the verified user's normalized display name", async () => {
-    const maybeSingle = vi.fn().mockResolvedValue({ data: null, error: null });
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValue({ data: { id: "user-1" }, error: null });
     const select = vi.fn(() => ({ maybeSingle }));
     const eq = vi.fn(() => ({ select }));
     const update = vi.fn(() => ({ eq }));
@@ -35,13 +37,18 @@ describe("profile update action", () => {
 
     const { updateCurrentProfile } = await import("../actions");
     await expect(
-      updateCurrentProfile({ displayName: "  Elumi  " }),
+      updateCurrentProfile({
+        displayName: "  Elumi  ",
+        address: { city: " Ottawa ", address_line2: " " },
+      }),
     ).resolves.toEqual({
       status: "success",
       message: "Profile saved.",
     });
     expect(update).toHaveBeenCalledWith({
       display_name: "Elumi",
+      city: "Ottawa",
+      address_line2: null,
       contact_phone: "",
       preferred_language: "en",
       timezone: "UTC",
@@ -50,6 +57,24 @@ describe("profile update action", () => {
     expect(revalidatePathMock).toHaveBeenCalledWith("/account/profile");
   });
 
+  it("does not report a save when no owner row was updated", async () => {
+    getClaimsMock.mockResolvedValue({ sub: "user-1" });
+    createClientMock.mockResolvedValue({
+      from: () => ({
+        update: () => ({
+          eq: () => ({
+            select: () => ({
+              maybeSingle: async () => ({ data: null, error: null }),
+            }),
+          }),
+        }),
+      }),
+    });
+    const { updateCurrentProfile } = await import("../actions");
+    expect((await updateCurrentProfile({ displayName: "Name" })).status).toBe(
+      "error",
+    );
+  });
   it("does not expose provider failures", async () => {
     const maybeSingle = vi.fn().mockResolvedValue({
       data: null,

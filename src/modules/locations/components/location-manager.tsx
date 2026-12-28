@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  AddressAssist,
+  addressTokens,
+} from "@/components/shared/address-assist";
+import { DirectionsLink } from "@/components/shared/directions-link";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import type { Messages } from "@/lib/i18n/messages";
@@ -46,11 +51,13 @@ function LocationFields({
       </label>
       <p className="text-muted text-xs">{messages.providerLocationNameHelp}</p>
       <div className="grid gap-3 sm:grid-cols-2">
+        <AddressAssist messages={messages} />
         {fields.map(([key, label]) => (
           <label key={key} className="grid gap-1 text-sm">
             <span>{label}</span>
             <input
               maxLength={120}
+              autoComplete={addressTokens[key]}
               name={key}
               defaultValue={location?.[key] ?? ""}
               className="border-border rounded-md border p-2"
@@ -179,6 +186,10 @@ export function LocationManager({
                       .filter(Boolean)
                       .join(", ")}
                   </p>
+                  <DirectionsLink
+                    label={messages.mapDirections}
+                    address={location}
+                  />
                   <p className="text-muted mt-1 text-xs">
                     {messages.providerLocationStatus}: {location.status}
                     {location.is_default

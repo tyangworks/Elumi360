@@ -39,9 +39,28 @@ const timezoneSchema = z
     }
   }, "Enter a valid timezone.");
 
+const line = (limit = 120) =>
+  z
+    .string()
+    .trim()
+    .max(limit)
+    .refine((v) => !/[\u0000-\u001f\u007f]/u.test(v))
+    .transform((v) => v || null)
+    .optional();
+const addressSchema = z
+  .object({
+    address_line1: line(),
+    address_line2: line(),
+    city: line(),
+    region: line(),
+    postal_code: line(20),
+    country: line(80),
+  })
+  .strict();
 export const profileUpdateSchema = z
   .object({
     displayName: displayNameSchema,
+    address: addressSchema.optional(),
     contactPhone: optionalPhoneSchema.optional().default(""),
     preferredLanguage: languageSchema.default("en"),
     timezone: timezoneSchema.default("UTC"),

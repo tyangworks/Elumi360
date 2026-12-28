@@ -1,3 +1,5 @@
+import { getManageableProviders } from "@/modules/providers/portal-server";
+import { OnboardingGuide } from "@/modules/providers/components/onboarding";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 
@@ -50,12 +52,27 @@ export default async function ProviderEditPage({
       ? data
       : null;
   if (!provider) notFound();
-  const { locale, messages } = await getRequestMessages();
+  const [{ locale, messages }, portfolio] = await Promise.all([
+    getRequestMessages(),
+    getManageableProviders(),
+  ]);
   const loading = (label: string) => `${messages.loadingPage}: ${label}`;
   return (
-    <ProviderShell locale={locale} messages={messages} provider={provider}>
+    <ProviderShell
+      locale={locale}
+      messages={messages}
+      provider={provider}
+      providers={portfolio.providers}
+    >
       <section className="space-y-6">
-        <h1 className="text-4xl font-bold">{messages.providerPortalEdit}</h1>
+        <h1 className="text-4xl font-bold">
+          {provider.name} · {messages.providerPortalEdit}
+        </h1>
+        <OnboardingGuide
+          locale={locale}
+          id={id}
+          active={provider.status === "active"}
+        />
         <Suspense
           fallback={
             <ModuleFallback

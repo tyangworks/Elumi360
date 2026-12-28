@@ -1,5 +1,15 @@
 # 质量基线 · 2026-12-26
 
+## REL-18 · 商家入驻、多机构与地址
+
+基线 a81fa89 加本节所在提交。Windows 本地 `npm run typecheck`、`npm run lint`、`npm run build` 成功。`npm test -- --maxWorkers=4` 80 文件 330 项通过，jsdom 仍有两条导航未实现提示。`npm run dev:e2e` 配合 `npm run test:e2e -- --reporter=line` 19/19 通过。
+
+隔离 Supabase 运行 `scripts/test-merchant-journey.mjs` 通过。包括新建、认领、补件、审核、发布、排课、报名与候补、取消、越权拒绝、家长地址保存回显、其他账号为空、同一账号创建两机构并 A → B → A 切换。核对每次工作台名称、场地可见性和地图链接，并检查公开机构导航目的地。两份 SQL 断言 `scripts/test-private-address.sql` 和 `scripts/test-free-enrollment.sql` 均通过并回滚。隔离库已移除。
+
+375px 浏览器实测资料、机构入口、创建、认领页无横向溢出。拒绝定位仍可手填。复制地区时保留已填城市。定位成功建议仅做单元测试，未发送真实设备位置。未启动实际导航。
+
+已向绑定的线上测试库执行 `supabase db push --linked`，仅应用 20261229000000 私人地址迁移，后续 dry-run 无待迁移项。未在线上写入测试账号或家庭资料。以上不代表远程 CI、真实 GPS 或正式发布验收。
+
 ## REL-17 · 家长与机构工作空间分离
 
 基线 06d7e8d 加本节所在提交。Windows 本地运行 `npm run lint`、`npm run typecheck`、`npm run build` 成功，构建列出 Proxy。`npm test -- --maxWorkers=4` 通过 79 文件 325 项。测试使用固定域名避免 NextRequest 将回环地址规范化为 localhost，并清理跨用例渲染残留。jsdom 仍输出两条导航未实现提示。

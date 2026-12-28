@@ -19,7 +19,7 @@ export async function getCurrentProfile(): Promise<CurrentProfile> {
     const client = await createSupabaseServerClient();
     const { data, error } = await getProfilesTable(client)
       .select(
-        "id,display_name,contact_phone,preferred_language,timezone,created_at,updated_at",
+        "id,display_name,contact_phone,preferred_language,timezone,address_line1,address_line2,city,region,postal_code,country,created_at,updated_at",
       )
       .eq("id", claims.sub)
       .maybeSingle();

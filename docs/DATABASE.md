@@ -1,5 +1,9 @@
 # Database
 
+## REL-18 · 商家入驻、多机构与地址
+
+迁移 `20261229000000_private_profile_address.sql` 在 profiles 添加六个可空字段，address_line1、address_line2、city、region 各 120 字符，postal_code 20，country 80。沿用 profiles_select_own 和 profiles_update_own，补充 authenticated 列更新授权。客户端不得指定归属 ID。类型由隔离库 postgres-meta 重新生成。应用可回退并保留可空字段，禁止清库。
+
 ## REL-14 待发布迁移
 
 20261226000000_commission_rules.sql 为第 55 份。commission_rules 用唯一的空 provider_id 表示平台，机构行按列继承。RLS 仅允许 admin 查询，客户端无表写权限。admin_save_commission_rule 验证角色与版本并记录最后修改者，provider_commission_bps 只向所属成员或管理员返回当前费率。内部计算函数不对普通会话授权。报名 RPC 在数据库计算并保存佣金和机构应收，乘法中间值使用 bigint。类型由隔离库的 postgres-meta 生成。尚未执行线上迁移。

@@ -1,4 +1,16 @@
-export type Profile = {
+import type { Database } from "@/types/database.types";
+export type HomeAddress = Partial<
+  Pick<
+    Database["public"]["Tables"]["profiles"]["Row"],
+    | "address_line1"
+    | "address_line2"
+    | "city"
+    | "region"
+    | "postal_code"
+    | "country"
+  >
+>;
+export type Profile = HomeAddress & {
   id: string;
   display_name: string | null;
   contact_phone: string | null;
@@ -8,10 +20,11 @@ export type Profile = {
   updated_at: string;
 };
 
-export type ProfileUpdate = Pick<
-  Profile,
-  "display_name" | "contact_phone" | "preferred_language" | "timezone"
->;
+export type ProfileUpdate = HomeAddress &
+  Pick<
+    Profile,
+    "display_name" | "contact_phone" | "preferred_language" | "timezone"
+  >;
 
 type QueryResult<T> = Promise<{
   data: T;

@@ -1,3 +1,7 @@
+import {
+  OnboardingGuide,
+  ClaimProgress,
+} from "@/modules/providers/components/onboarding";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
@@ -39,6 +43,7 @@ export default async function ProviderPortalPage({
       <ProviderShell locale={locale} messages={messages}>
         <section className="mx-auto flex min-h-[52vh] w-full max-w-3xl flex-col justify-center gap-6 px-4 py-10 sm:px-6">
           <h1 className="text-4xl font-bold">{messages.providerPortal}</h1>
+          <OnboardingGuide locale={locale} />
           <p className="text-muted">
             {locale === "zh"
               ? "先搜索机构名称。已收录的机构请提交认领，未收录的机构可新建资料。"
@@ -74,7 +79,7 @@ export default async function ProviderPortalPage({
         {result.providers.map((provider) => (
           <Link
             className="border-accent bg-surface rounded-xl border-2 p-4 shadow-sm"
-            href={`/provider/${provider.id}`}
+            href={"/provider?provider=" + provider.id}
             key={provider.id}
           >
             <span className="text-accent text-xs font-bold tracking-wide uppercase">
@@ -124,6 +129,7 @@ export default async function ProviderPortalPage({
                         ? messages.providerClaimUnderReview
                         : messages.providerClaimPending}
             </span>
+            <ClaimProgress claim={claim} locale={locale} />
             <p className="text-muted mt-3 text-sm">
               <Link
                 className="text-accent underline"
@@ -253,6 +259,70 @@ export default async function ProviderPortalPage({
           </h1>
           <p className="text-muted">{messages.providerPortalDescription}</p>
         </header>
+        <section className="dashboard-card space-y-3 p-5">
+          <h2 className="text-lg font-bold">
+            {locale === "zh"
+              ? "入驻清单"
+              : locale === "fr"
+                ? "Étapes de configuration"
+                : "Setup checklist"}
+          </h2>
+          {locations.error || programs.error || sessions.error ? (
+            <p role="alert">{messages.providerPortalLoadError}</p>
+          ) : (
+            <ol className="grid gap-2 sm:grid-cols-2">
+              {(
+                [
+                  [
+                    true,
+                    locale === "zh"
+                      ? "已建档 · 编辑资料"
+                      : locale === "fr"
+                        ? "Fiche créée · Modifier"
+                        : "Listing created · Edit profile",
+                    "profile",
+                  ],
+                  [
+                    locations.locations.some((l) => l.status === "active"),
+                    messages.providerNavLocations,
+                    "locations",
+                  ],
+                  [
+                    selected.status === "active",
+                    (locale === "zh"
+                      ? "机构状态 · "
+                      : locale === "fr"
+                        ? "Établissement · "
+                        : "Organization · ") +
+                      (selected.status === "active"
+                        ? messages.adminStatusActive
+                        : messages.adminStatusInactive),
+                    "preview",
+                  ],
+                  [
+                    programs.programs.some((p) => p.status === "published"),
+                    messages.providerNavPrograms,
+                    "programs",
+                  ],
+                  [
+                    sessions.sessions.some((p) => p.status === "published"),
+                    messages.providerNavSessions,
+                    "sessions",
+                  ],
+                ] as const
+              ).map(([done, label, path]) => (
+                <li key={path}>
+                  <Link
+                    className="hover:bg-surface-muted block rounded-lg p-2 underline"
+                    href={"/provider/" + selected.id + "/" + path}
+                  >
+                    {done ? "✓" : "○"} {label}
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
         {managedSection}
         {claimsSection}
         <div

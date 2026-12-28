@@ -1,5 +1,10 @@
 "use client";
 
+import {
+  AddressAssist,
+  addressTokens,
+} from "@/components/shared/address-assist";
+import type { HomeAddress } from "../types";
 import { useState, useTransition } from "react";
 
 import { updateCurrentProfile } from "../actions";
@@ -14,6 +19,7 @@ import {
 } from "@/lib/i18n/messages";
 
 export function ProfileForm({
+  initialAddress = {},
   initialDisplayName,
   initialContactPhone,
   initialPreferredLanguage,
@@ -21,6 +27,7 @@ export function ProfileForm({
   email,
   messages = getMessages("en"),
 }: {
+  initialAddress?: HomeAddress;
   initialDisplayName: string | null;
   initialContactPhone?: string | null;
   initialPreferredLanguage?: string;
@@ -42,6 +49,9 @@ export function ProfileForm({
     startTransition(async () => {
       setState(
         await updateCurrentProfile({
+          address: Object.fromEntries(
+            Object.keys(addressTokens).map((k) => [k, formData.get(k)]),
+          ),
           displayName,
           contactPhone,
           preferredLanguage,
@@ -75,6 +85,7 @@ export function ProfileForm({
           id="profile-display-name"
           maxLength={80}
           name="displayName"
+          autoComplete="name"
           type="text"
         />
       </div>
@@ -88,6 +99,7 @@ export function ProfileForm({
           id="profile-contact-phone"
           maxLength={40}
           name="contactPhone"
+          autoComplete="tel"
           defaultValue={initialContactPhone ?? ""}
           type="tel"
         />
@@ -118,6 +130,43 @@ export function ProfileForm({
           type="text"
         />
       </div>
+      <fieldset className="grid gap-3 sm:grid-cols-2">
+        <legend className="mb-3 font-semibold">
+          {messages.privateAddress}
+        </legend>
+        <AddressAssist messages={messages} />
+        {(
+          [
+            ["address_line1", messages.providerLocationAddressLine1],
+            ["address_line2", messages.providerLocationAddressLine2],
+            ["city", messages.providerLocationCity],
+            ["region", messages.providerLocationRegion],
+            ["postal_code", messages.providerLocationPostalCode],
+            ["country", messages.providerLocationCountry],
+          ] as const
+        ).map(([key, label]) => (
+          <label className="grid min-w-0 gap-1 text-sm" key={key}>
+            {label}
+            <Input
+              name={key}
+              autoComplete={addressTokens[key]}
+              defaultValue={initialAddress[key] ?? ""}
+              maxLength={
+                key === "postal_code" ? 20 : key === "country" ? 80 : 120
+              }
+            />
+          </label>
+        ))}
+      </fieldset>
+      {state.fieldErrors ? (
+        <p role="alert">
+          {messages.addressLocale === "zh"
+            ? "请检查填写内容，确认电话、地址和时区格式正确。"
+            : messages.addressLocale === "fr"
+              ? "Vérifiez les coordonnées et le fuseau horaire."
+              : "Check your contact details, address and time zone."}
+        </p>
+      ) : null}
       {state.message ? (
         <p
           className="text-muted text-sm"

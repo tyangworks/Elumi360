@@ -3,6 +3,18 @@ import { describe, expect, it } from "vitest";
 import { parseProfileUpdatePayload } from "../validation";
 
 describe("profile validation", () => {
+  it("rejects invalid fields and owner IDs in private addresses", () => {
+    for (const address of [
+      { id: "someone" },
+      { postal_code: "x".repeat(21) },
+      { city: "A\nB" },
+      { country: 34 },
+    ]) {
+      expect(
+        parseProfileUpdatePayload({ displayName: "Name", address }).success,
+      ).toBe(false);
+    }
+  });
   it("accepts and preserves Unicode display names", () => {
     const result = parseProfileUpdatePayload({ displayName: "  Elumi 用户  " });
     expect(result.success).toBe(true);

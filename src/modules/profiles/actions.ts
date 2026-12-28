@@ -24,8 +24,9 @@ export async function updateCurrentProfile(
 
   try {
     const client = await createSupabaseServerClient();
-    const { error } = await getProfilesTable(client)
+    const { data, error } = await getProfilesTable(client)
       .update({
+        ...parsed.data.address,
         display_name: parsed.data.displayName,
         contact_phone: parsed.data.contactPhone,
         preferred_language: parsed.data.preferredLanguage,
@@ -37,7 +38,7 @@ export async function updateCurrentProfile(
       )
       .maybeSingle();
 
-    if (error) return profileSafeError();
+    if (error || data?.id !== claims.sub) return profileSafeError();
 
     revalidatePath("/account");
     revalidatePath("/account/profile");

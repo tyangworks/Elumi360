@@ -1,3 +1,4 @@
+import { DirectionsLink } from "@/components/shared/directions-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -312,6 +313,19 @@ export default async function ProviderDetailPage({
                         {messages.tryAgain}
                       </Link>
                     </div>
+                  ) : locations.locations.length === 0 &&
+                    provider.public_address?.trim() ? (
+                    <div>
+                      <p>{provider.public_address}</p>
+                      <DirectionsLink
+                        label={messages.mapDirections}
+                        address={{
+                          address_line1: provider.public_address,
+                          city: provider.locality,
+                          region: provider.region,
+                        }}
+                      />
+                    </div>
                   ) : locations.locations.length === 0 ? (
                     <p className="text-muted text-sm">
                       {messages.providerLocationsEmpty}
@@ -336,6 +350,10 @@ export default async function ProviderDetailPage({
                               .filter(Boolean)
                               .join(", ")}
                           </p>
+                          <DirectionsLink
+                            label={messages.mapDirections}
+                            address={location}
+                          />
                         </li>
                       ))}
                     </ul>

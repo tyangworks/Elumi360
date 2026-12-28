@@ -1,3 +1,4 @@
+import { ClaimProgress } from "@/modules/providers/components/onboarding";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
@@ -228,8 +229,12 @@ export default async function ProviderClaimsPage({
                               : messages.providerClaimPending}
                   </span>
                 </div>
+                <ClaimProgress claim={claim} locale={locale} />
                 {claim.status === "approved" ? (
-                  <Link className="text-accent underline" href="/provider">
+                  <Link
+                    className="text-accent underline"
+                    href={"/provider?provider=" + claim.provider_id}
+                  >
                     {messages.providerPortal} →
                   </Link>
                 ) : null}
@@ -244,9 +249,23 @@ export default async function ProviderClaimsPage({
                     {messages.providerClaimTimeline}
                   </summary>
                   <ol className="text-muted mt-2 list-inside list-disc space-y-1">
-                    <li>{new Date(claim.created_at).toLocaleString()}</li>
+                    <li>
+                      {locale === "zh"
+                        ? "提交时间"
+                        : locale === "fr"
+                          ? "Envoi"
+                          : "Submitted"}{" "}
+                      · {new Date(claim.created_at).toLocaleString(locale)}
+                    </li>
                     {claim.updated_at !== claim.created_at ? (
-                      <li>{new Date(claim.updated_at).toLocaleString()}</li>
+                      <li>
+                        {locale === "zh"
+                          ? "最近更新"
+                          : locale === "fr"
+                            ? "Mise à jour"
+                            : "Updated"}{" "}
+                        · {new Date(claim.updated_at).toLocaleString(locale)}
+                      </li>
                     ) : null}
                     {claim.decision_reason ? (
                       <li>

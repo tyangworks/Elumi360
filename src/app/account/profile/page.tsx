@@ -24,14 +24,19 @@ export default async function ProfilePage() {
         <p className="text-muted text-sm">{messages.profileDescription}</p>
       </div>
       <div className="dashboard-card p-6">
-        <ProfileForm
-          email={claims.email}
-          initialDisplayName={profile?.display_name ?? null}
-          initialContactPhone={profile?.contact_phone ?? null}
-          initialPreferredLanguage={profile?.preferred_language ?? "en"}
-          initialTimezone={profile?.timezone ?? "UTC"}
-          messages={messages}
-        />
+        {!profile ? (
+          <p role="alert">{messages.tryAgain}</p>
+        ) : (
+          <ProfileForm
+            initialAddress={profile}
+            email={claims.email}
+            initialDisplayName={profile?.display_name ?? null}
+            initialContactPhone={profile?.contact_phone ?? null}
+            initialPreferredLanguage={profile?.preferred_language ?? "en"}
+            initialTimezone={profile?.timezone ?? "UTC"}
+            messages={messages}
+          />
+        )}
       </div>
     </section>
   );
