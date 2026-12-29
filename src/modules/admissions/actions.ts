@@ -16,6 +16,16 @@ export async function save(
     return false;
   const read = (key: string) => String(form.get(key) ?? "").trim();
   const db = await createSupabaseServerClient();
+  if (family && form.has("tags")) {
+    const { error } = await db.rpc("route_family", {
+      p_org: org,
+      p_family: family,
+      p_assignee: read("assignee"),
+      p_tags: read("tags"),
+      p_version: revision,
+    });
+    return !error;
+  }
   const { error } = family
     ? await db.rpc("admission_followup", {
         p_org: org,

@@ -59,3 +59,23 @@ it("keeps pending leave separate from transfer and feedback controls", () => {
   expect(screen.queryByText("转班或换课次")).toBeNull();
   expect(screen.queryByRole("textbox")).toBeNull();
 });
+
+it("uses trial rescheduling only for an open trial within the transfer window", () => {
+  const { rerender } = render(
+    <StudentList
+      mode="family"
+      zh={false}
+      rows={[{ ...row, trial: true, canMove: true }]}
+    />,
+  );
+  expect(screen.getByText("Reschedule trial")).toBeInTheDocument();
+  expect(screen.queryByText("Transfer lesson")).toBeNull();
+  rerender(
+    <StudentList
+      mode="family"
+      zh={false}
+      rows={[{ ...row, trial: true, canMove: false }]}
+    />,
+  );
+  expect(screen.queryByText("Reschedule trial")).toBeNull();
+});

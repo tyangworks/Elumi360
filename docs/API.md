@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-25 · 学员档案与招生运营
+
+`route_family(p_org,p_family,p_assignee,p_tags,p_version)` 校验成员、已建立的家庭关系及更新版本，负责人可以分配或清空负责人。`admission_board` 增加 members、accounts、records、renewals，`student_board` 增加 trial。家长通过原 student_action 的 transfer 提交目标场次及版本，失败保留原席位。
+
 ## REL-24 · 学员与招生
 
 机构页面 `/provider/[id]/students` 通过 `admission_board(p_org)` 获取家庭、咨询、已关联学员和可邀请场次。`admission_followup` 校验机构成员、家庭关系、最近记录版本和实时场次报价。`renewal_rules` 限负责人，空字符串关闭对应阈值。前端收到冲突时提示刷新，保留未提交内容。通知中心复用 `/account/notifications`。

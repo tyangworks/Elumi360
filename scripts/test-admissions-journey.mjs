@@ -30,8 +30,8 @@ export async function admissionsJourney({
     .last();
   for (const kind of ["trial", "pack"]) {
     const program = randomUUID(),
-      session = randomUUID(),
-      slot = randomUUID();
+      session = randomUUID();
+    let slot = randomUUID();
     stage("create " + kind + " fixture", claimant);
     sql(`begin;
 insert into programs(id,provider_id,activity_category_id,slug,title_en,title_zh,status,price_cents,course_kind,pack_size)
@@ -43,6 +43,19 @@ insert into occurrence_inventory(occurrence_id,capacity) values ('${slot}',3);co
     stage("staff follow-up " + kind, claimant);
     await claimant.goto(board);
     if (kind === "trial") {
+      stage("assign intake and tag family", claimant);
+      await card
+        .locator("summary")
+        .filter({ hasText: "Assignment & tags" })
+        .click();
+      await field(card, "assignee").selectOption({ index: 1 });
+      await field(card, "tags").fill("Piano, Beginner，Piano");
+      await button(card, "Save assignment").click();
+      await check(
+        "select count(*) from family_accounts where assignee is not null and cardinality(tags)=2",
+        "1",
+      );
+      await card.locator("summary").filter({ hasText: "Beginner" }).waitFor();
       await claimant.getByText("Renewal settings", { exact: true }).click();
       await field(claimant, "low").fill("1");
       await field(claimant, "days").fill("0");
@@ -77,6 +90,43 @@ insert into occurrence_inventory(occurrence_id,capacity) values ('${slot}',3);co
         "'",
       "0",
     );
+    if (kind === "trial") {
+      stage("calendar and alternate trial invitation", claimant);
+      const alternate = randomUUID();
+      sql(
+        "insert into occurrences(id,session_id,location_id,starts_at,ends_at,timezone,status) select '" +
+          alternate +
+          "',session_id,location_id,starts_at+interval '2 days',ends_at+interval '2 days',timezone,status from occurrences where id='" +
+          slot +
+          "';insert into occurrence_inventory(occurrence_id,capacity) values('" +
+          alternate +
+          "',3)",
+      );
+      await claimant.goto(board);
+      await claimant.getByRole("button", { name: /Today .*1/ }).click();
+      await claimant
+        .getByRole("combobox", { name: /Customer tag/ })
+        .selectOption("Beginner");
+      await card
+        .locator("summary")
+        .filter({ hasText: "Follow-up & invitations" })
+        .click();
+      await card.getByRole("checkbox", { name: /Re-invite/ }).check();
+      await expect(
+        field(card, "slot").locator("option").filter({ hasText: "Regular" }),
+      ).toHaveCount(0);
+      await field(card, "note").fill("Alternative date");
+      await field(card, "due").fill(
+        sql("select (now() at time zone 'America/Toronto')::date"),
+      );
+      await field(card, "slot").selectOption(alternate);
+      await button(card, "Save follow-up").click();
+      await check(
+        "select count(*) from admission_events where slot='" + alternate + "'",
+        "1",
+      );
+      slot = alternate;
+    }
     stage("parent confirms " + kind, parent);
     await parent.goto("/account/notifications");
     await expect(parent.getByText(/Private piano intake/)).toHaveCount(0);
@@ -89,6 +139,37 @@ insert into occurrence_inventory(occurrence_id,capacity) values ('${slot}',3);co
     await parent
       .getByRole("heading", { name: "Enrollment confirmed" })
       .waitFor();
+    if (kind === "trial") {
+      stage("reschedule trial", parent);
+      const next = randomUUID();
+      sql(
+        "insert into occurrences(id,session_id,location_id,starts_at,ends_at,timezone,status) select '" +
+          next +
+          "',session_id,location_id,starts_at+interval '1 day',ends_at+interval '1 day',timezone,status from occurrences where id='" +
+          slot +
+          "';insert into occurrence_inventory(occurrence_id,capacity) values('" +
+          next +
+          "',3)",
+      );
+      await parent.goto("/account/family");
+      const trial = parent.locator('[data-student="Piper"]');
+      await trial.getByText("Reschedule trial", { exact: true }).click();
+      await trial.locator('input[value^="' + next + '"]').check();
+      await button(trial, "Confirm reschedule").click();
+      await check(
+        "select confirmed_count from occurrence_inventory where occurrence_id='" +
+          next +
+          "'",
+        "1",
+      );
+      await check(
+        "select confirmed_count from occurrence_inventory where occurrence_id='" +
+          slot +
+          "'",
+        "0",
+      );
+      slot = next;
+    }
     stage("attendance " + kind, claimant);
     sql(
       "update occurrences set starts_at=now()-interval '1 hour',ends_at=now()-interval '1 minute' where id='" +
@@ -125,4 +206,84 @@ insert into occurrence_inventory(occurrence_id,capacity) values ('${slot}',3);co
       .filter({ hasText: "Low lesson balance" })
       .filter({ hasText: "Piper" }),
   ).toHaveCount(1);
+  stage("learning record and pack renewal", claimant);
+  const record = card
+    .locator("section")
+    .filter({ hasText: "Piper · Converted" });
+  const detail = record.locator("details");
+  if (!(await detail.evaluate((el) => el.open)))
+    await detail.locator("summary").click();
+  await record.getByRole("link", { name: /Balance & renewal/ }).click();
+  const pack = claimant
+    .locator('[data-balance="Piper"]')
+    .filter({ hasText: "Piano pack" });
+  await pack.getByText("Manage pack", { exact: true }).click();
+  await field(pack, "pack_action").selectOption("renew");
+  await field(pack, "units").fill("3");
+  await field(pack, "days").fill("30");
+  await button(pack, "Renew").click();
+  await check(
+    "select units from course_packs b join programs g on g.id=b.program_id where g.slug='piano-pack'",
+    "5",
+  );
+  await claimant.goto(board);
+  await record.locator("summary").click();
+  await record.getByText(/Renewal .*3/).waitFor();
+  await parent.goto("/account/family");
+  await expect(
+    parent.locator('[data-balance="Piper"]').filter({ hasText: "Piano pack" }),
+  ).toContainText("Remaining 4");
+  stage("returning learner after renewal", parent);
+  const repeat = randomUUID();
+  sql(
+    "insert into occurrences(id,session_id,location_id,starts_at,ends_at,timezone,status) select '" +
+      repeat +
+      "',o.session_id,o.location_id,now()+interval '9 days',now()+interval '9 days 1 hour',o.timezone,'scheduled' from occurrences o join sessions s on s.id=o.session_id where s.slug='piano-pack' limit 1;insert into occurrence_inventory(occurrence_id,capacity) values('" +
+      repeat +
+      "',3)",
+  );
+  await parent.goto("/enroll/" + repeat);
+  await parent
+    .getByRole("combobox", { name: /Child profile/ })
+    .selectOption({ label: "Piper" });
+  await button(parent, "Review enrollment").click();
+  await button(parent, "Confirm free enrollment").click();
+  await parent.getByRole("heading", { name: "Enrollment confirmed" }).waitFor();
+  sql(
+    "update occurrences set starts_at=now()-interval '15 minutes',ends_at=now()-interval '1 minute' where id='" +
+      repeat +
+      "'",
+  );
+  await claimant.goto(management);
+  const recurring = claimant.locator("#lesson-" + repeat);
+  await recurring.locator("summary").filter({ hasText: "Attendance" }).click();
+  await button(recurring, "Present").click();
+  await check(
+    "select count(*) from lesson_attendance a join enrollments e on e.id=a.enrollment_id where e.occurrence_id='" +
+      repeat +
+      "' and mark='present'",
+    "1",
+  );
+  await parent.goto("/account/family");
+  await expect(
+    parent.locator('[data-balance="Piper"]').filter({ hasText: "Piano pack" }),
+  ).toContainText("Remaining 3");
+  await claimant.setViewportSize({ width: 375, height: 820 });
+  await claimant.goto(board);
+  const stats = claimant.locator("dl").filter({ hasText: "Trial attendees" });
+  await expect(stats).toContainText("100%");
+  await expect(
+    stats.locator("div").filter({ hasText: "Renewed lessons" }).locator("dd"),
+  ).toHaveText("7");
+  await card
+    .locator("summary")
+    .filter({ hasText: "Follow-up & invitations" })
+    .click();
+  await expect(card.getByText(/Piper .*Transferred/i).first()).toBeVisible();
+  expect(
+    await claimant.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await claimant.setViewportSize({ width: 1100, height: 860 });
 }

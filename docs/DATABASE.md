@@ -1,5 +1,9 @@
 # Database
 
+## REL-25 · 学员档案与招生运营
+
+迁移 `20270106000000_student_operations.sql` 增加仅通过 RPC 操作的 family_accounts。机构与家庭联合主键，成员停用或删除自动解除分配。旧查询改为内部函数 admission_base 和 student_board_terms，撤回客户端执行权限，公开入口保持原签名并返回学习及运营数据。沿用现有课时包、转班和通知事务。
+
 ## REL-24 · 学员与招生
 
 迁移 `20270105000000_admissions.sql` 增加 admission_events、renewal_settings、admission_alerts，开启 RLS，客户端无直接表权限。公开的三个受限 RPC 负责读写，其他函数仅由数据库触发器和 pg_cron 调用。咨询更新仅授权回复字段和状态。定时任务 `elumi-admissions-hourly` 依赖 pg_cron，部署后检查 cron.job 和 job_run_details。无历史订单改写。

@@ -1,5 +1,15 @@
 # 质量基线 · 2026-12-26
 
+## REL-25 · 学员档案与招生运营
+
+npm test -- --maxWorkers=3 通过 86 个文件、370 项，jsdom 输出两条跨文档导航未实现提示。npm run typecheck、npm run lint 和 npm run format:check 通过。
+
+候选为基于 7ffb9c9 引入本节的提交。隔离 Supabase + 本地生产构建通过 MERCHANT_LOCAL_TEST=isolated node scripts/test-merchant-journey.mjs 验证。家长咨询，机构在分配选单选中当前在职负责人，混合逗号标签去重，按日期与标签筛选，发送另一个日期的试听邀请。家长确认后改期，原场次确认数 1→0，新场次 0→1。试听出席后报名正式课并签到，2 节剩 1 节，手工续 3 节后剩 4 节，再预约并出席后剩 3 节。课程和时间由隔离夹具准备，未收款。
+
+首次脚本在续包后按姓名定位余额卡时匹配到试听和正式课两条记录。改用姓名和课程共同定位，在原夹具从续包验证处继续，后续步骤通过。最后增强二次邀请筛选、邀请记录和改期文案，npm run build 通过。用同一隔离数据在 375px 重新登录，核对改期历史、二次邀请筛选、累计转正率（样本 1/1）、续包增加 7 节（两个孩子分别 4 和 3，排除赠课）、无横向溢出及家长剩余 3 节，独立检查通过。补入相应脚本断言后未从空库整段复跑。npm run test:e2e -- --reporter=line 20/20。
+
+psql 回滚事务验证 student-operations、admissions、course-plans、student、teaching、booking-rules、free-enrollment 共七组通过。包括机构员工分配与移除、通知、标签、并发版本冲突、档案反馈和内部函数权限。线上未创建测试学员。
+
 ## REL-24 · 学员与招生
 
 npm test -- --maxWorkers=2 通过 86 个文件、368 项，jsdom 输出两条跨文档导航未实现提示。npm run typecheck、npm run lint、npm run format:check 均通过。

@@ -6,6 +6,7 @@ const label = z.string(),
   optional = label.nullable();
 const row = z.object({
   id: z.uuid(),
+  trial: z.boolean().optional(),
   child: label,
   tag: label,
   course: label,

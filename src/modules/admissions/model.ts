@@ -26,6 +26,21 @@ const pack = z.object({
 });
 export const schema = z.object({
   owner: b,
+  me: s,
+  members: z.array(z.object({ id: s, role: s, name: s.nullable() })),
+  accounts: z.record(
+    s,
+    z.object({ agent: s.nullable(), tags: z.array(s), revision: s }),
+  ),
+  records: z.record(
+    s,
+    z.object({
+      state: s.nullable(),
+      feedback: s.nullable(),
+      pack: s.nullable(),
+    }),
+  ),
+  renewals: z.array(z.object({ ...title, child: s, pack: s, at: s, added: n })),
   today: s,
   settings: z
     .object({ revision: s, low_units: n.nullable(), days_left: n.nullable() })
@@ -102,4 +117,27 @@ export function warning(p: z.infer<typeof pack>, rules: Data["settings"]) {
   if (rules?.low_units != null && p.units - p.used <= rules.low_units)
     return "low";
   return null;
+}
+
+export function metrics(data: Pick<Data, "families" | "renewals">) {
+  const children = data.families.flatMap((f) => f.students);
+  const attended = (l: History[number]) =>
+    l.status === "confirmed" && (l.mark === "late" || l.mark === "present");
+  const tried = children.filter((c) =>
+    c.lessons.some((l) => l.trial && attended(l)),
+  ).length;
+  const converted = children.filter(
+    (c) => stage(c.lessons) === "converted",
+  ).length;
+  return {
+    inquiries: data.families.reduce((n, f) => n + f.inquiries.length, 0),
+    tried,
+    converted,
+    rate: tried ? Math.round((100 * converted) / tried) + "%" : "—",
+    attendance: children
+      .flatMap((c) => c.lessons)
+      .filter((l) => !l.trial && attended(l)).length,
+    renewals: data.renewals.length,
+    units: data.renewals.reduce((n, r) => n + r.added, 0),
+  };
 }

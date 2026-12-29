@@ -76,6 +76,7 @@ export async function Balances({
           {data.map((x, i) => (
             <article
               key={i}
+              id={x.id ? "pack-" + x.id : undefined}
               data-balance={x.child}
               className="dashboard-card space-y-2 p-4"
             >

@@ -468,6 +468,52 @@ export type Database = {
           },
         ];
       };
+      family_accounts: {
+        Row: {
+          assignee: string | null;
+          family_id: string;
+          provider_id: string;
+          revision: string;
+          tags: string[];
+        };
+        Insert: {
+          assignee?: string | null;
+          family_id: string;
+          provider_id: string;
+          revision?: string;
+          tags?: string[];
+        };
+        Update: {
+          assignee?: string | null;
+          family_id?: string;
+          provider_id?: string;
+          revision?: string;
+          tags?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "family_accounts_assignee_fkey";
+            columns: ["assignee"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "family_accounts_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "family_accounts_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       family_children: {
         Row: {
           allergies_notes: string | null;
@@ -2649,6 +2695,7 @@ export type Database = {
         Args: { p_locations: Json; p_provider_id: string };
         Returns: number;
       };
+      admission_base: { Args: { p_org: string }; Returns: Json };
       admission_board: { Args: { p_org: string }; Returns: Json };
       admission_followup: {
         Args: {
@@ -3741,6 +3788,16 @@ export type Database = {
         Args: { p_claim_id: string; p_decision: string; p_reason?: string };
         Returns: string;
       };
+      route_family: {
+        Args: {
+          p_assignee: string;
+          p_family: string;
+          p_org: string;
+          p_tags: string;
+          p_version: string;
+        };
+        Returns: undefined;
+      };
       save_booking_rules: {
         Args: { p_org: string; p_rules: Json; p_token: string };
         Returns: undefined;
@@ -3823,6 +3880,10 @@ export type Database = {
         Returns: Json[];
       };
       student_board_internal: {
+        Args: { p_mode: string; p_provider?: string };
+        Returns: Json[];
+      };
+      student_board_terms: {
         Args: { p_mode: string; p_provider?: string };
         Returns: Json[];
       };

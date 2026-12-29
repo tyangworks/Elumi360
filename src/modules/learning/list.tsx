@@ -120,9 +120,15 @@ export function StudentList({
                 {r.origin === "made_up"
                   ? t("补课 · ", "Makeup · ")
                   : r.origin === "transferred"
-                    ? t("转入 · ", "Transfer · ")
+                    ? r.trial
+                      ? t("试听改期 · ", "Rescheduled trial · ")
+                      : t("转入 · ", "Transfer · ")
                     : ""}
-                {name(r.status)} {r.state !== "none" && name(r.state)}{" "}
+                {name(r.status)}{" "}
+                {r.state !== "none" &&
+                  (r.state === "transferred" && r.trial
+                    ? t("已改期", "Rescheduled")
+                    : name(r.state))}{" "}
                 {r.status === "confirmed" && name(r.mark)}
               </p>
               {r.rules && mode !== "teacher" && (
@@ -212,7 +218,9 @@ export function StudentList({
                     <summary className="cursor-pointer font-medium">
                       {makeup
                         ? t("选择补课", "Choose makeup")
-                        : t("转班或换课次", "Transfer lesson")}
+                        : r.trial
+                          ? t("试听改期", "Reschedule trial")
+                          : t("转班或换课次", "Transfer lesson")}
                     </summary>
                     <p className="my-2 text-sm">
                       {t(
@@ -231,10 +239,15 @@ export function StudentList({
                           if (
                             makeup ||
                             confirm(
-                              t(
-                                "确认转班？成功后原名额将释放。",
-                                "Transfer and release the original seat?",
-                              ),
+                              r.trial
+                                ? t(
+                                    "确认试听改期？新预约成功后才会释放原名额。",
+                                    "Reschedule this trial? The original seat is released only after the new booking succeeds.",
+                                  )
+                                : t(
+                                    "确认转班？成功后原名额将释放。",
+                                    "Transfer and release the original seat?",
+                                  ),
                             )
                           )
                             save(r, makeup ? "makeup" : "transfer", value);
@@ -257,7 +270,9 @@ export function StudentList({
                         <Button disabled={pending} type="submit">
                           {makeup
                             ? t("确认补课", "Confirm makeup")
-                            : t("确认转班", "Confirm transfer")}
+                            : r.trial
+                              ? t("确认改期", "Confirm reschedule")
+                              : t("确认转班", "Confirm transfer")}
                         </Button>
                       </form>
                     ) : (
