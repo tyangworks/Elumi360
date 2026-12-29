@@ -659,6 +659,7 @@ try {
     parent,
     claimant,
     childProfile,
+    teacherId,
     sql,
     stage,
     button,

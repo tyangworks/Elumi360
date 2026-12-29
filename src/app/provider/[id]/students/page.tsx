@@ -4,10 +4,15 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { schema } from "@/modules/admissions/model";
 export default async function Students({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ queue?: string }>;
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const q = (await searchParams)?.queue;
+  const queue =
+    q === "renew" || q === "due" || q === "mine" || q === "open" ? q : "all";
   return ProviderModulePage({
     id,
     title: (m) =>
@@ -24,7 +29,15 @@ export default async function Students({
               : "Could not load students. Please refresh."}
           </p>
         );
-      return <Board org={id} locale={locale} data={result.data} />;
+      return (
+        <Board
+          key={id + queue}
+          queue={queue}
+          org={id}
+          locale={locale}
+          data={result.data}
+        />
+      );
     },
   });
 }

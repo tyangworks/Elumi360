@@ -1,5 +1,9 @@
 # Database
 
+## REL-27 · 机构经营与每日工作台
+
+依次应用 `20270107000000_provider_operations.sql` 与 `20270107000100_operations_queues.sql`。enrollment_agents 在确认报名时记录家庭当前有效负责人，不回填历史。instructor_marks 与学生点名分开，记录教师、状态、操作人、更新时间和版本。两个表开启 RLS，无客户端直接权限。operations_month 为内部查询，公开受限 RPC provider_operations 追加今日与逾期清单。
+
 ## REL-25 · 学员档案与招生运营
 
 迁移 `20270106000000_student_operations.sql` 增加仅通过 RPC 操作的 family_accounts。机构与家庭联合主键，成员停用或删除自动解除分配。旧查询改为内部函数 admission_base 和 student_board_terms，撤回客户端执行权限，公开入口保持原签名并返回学习及运营数据。沿用现有课时包、转班和通知事务。

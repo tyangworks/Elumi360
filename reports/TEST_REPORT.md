@@ -1,5 +1,15 @@
 # 质量基线 · 2026-12-26
 
+## REL-27 · 机构经营与每日工作台
+
+npm test -- --maxWorkers=3 通过 87 个文件、373 项，jsdom 输出两条跨文档导航未实现提示。npm run typecheck、npm run lint 和 npm run format:check 通过。
+
+候选版本为基于 25d6d11 引入本节的提交。隔离 Supabase + 本地 Next 生产构建，MERCHANT_LOCAL_TEST=isolated node scripts/test-merchant-journey.mjs。机构从首页咨询待办进入，完成分配、跟进、二次邀约、家长预约和改期。第一次给正式课排教师时，脚本选用了上一阶段已撤权的账号，未能提交。修正为仍获校区授权的代课教师后，复用原夹具重新登录，从本次课排课继续。完成试听转正、正式课签到、人工续包、再次签到和负责人登记教师出勤。对照本月 1 人转正、3 节课包消耗、7 节续包，南校区 0 人转正，2020-01 无课次。课程及时间由隔离夹具准备，未收款。
+
+新增跨月待办及按咨询家庭分组的漏斗后重新生成类型并 npm run build 通过。375px 浏览器重新登录复核 5 个阶段均为 1 户、消课与续包、本人的到期跟进筛选、点名清单和横向溢出，继续执行机构隔离、切换及导航检查通过。未从空库一次性重跑整段。npm run test:e2e -- --reporter=line 20/20。
+
+psql 回滚验证 test-provider-operations.sql 及 REL-25 七份 SQL 全部通过，覆盖负责人改派保留历史业绩、教师更正不改变学员出勤、重复提交版本冲突、非法校区、员工和家长权限。测试站带账号业务旅程未执行。
+
 ## REL-25 · 学员档案与招生运营
 
 npm test -- --maxWorkers=3 通过 86 个文件、370 项，jsdom 输出两条跨文档导航未实现提示。npm run typecheck、npm run lint 和 npm run format:check 通过。

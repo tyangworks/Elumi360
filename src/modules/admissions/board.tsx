@@ -68,6 +68,7 @@ function Editor({
   );
 }
 export function Board({
+  queue = "all",
   org,
   locale,
   data,
@@ -75,13 +76,14 @@ export function Board({
   org: string;
   locale: string;
   data: Data;
+  queue?: string;
 }) {
   const zh = locale === "zh",
     t = (cn: string, en: string) => (zh ? cn : en);
   const [query, setQuery] = useState(""),
-    [filter, setFilter] = useState("all");
+    [filter, setFilter] = useState(queue === "mine" ? "due" : queue);
   const [trialOnly, setTrialOnly] = useState<Record<string, boolean>>({});
-  const [agent, setAgent] = useState(""),
+  const [agent, setAgent] = useState(queue === "mine" ? data.me : ""),
     [day, setDay] = useState(""),
     [tag, setTag] = useState("");
   const member = (id: string | null) => {

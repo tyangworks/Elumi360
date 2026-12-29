@@ -4,6 +4,7 @@ export async function admissionsJourney({
   parent,
   claimant,
   childProfile,
+  teacherId,
   sql,
   stage,
   button,
@@ -23,6 +24,13 @@ export async function admissionsJourney({
     "select count(*) from provider_inquiries where subject='Piano introduction'",
     "1",
   );
+  const org = management.split("/")[2];
+  const home = "/provider?provider=" + org;
+  stage("owner daily inquiry task", claimant);
+  await claimant.goto(home);
+  await claimant.getByRole("link", { name: /Open inquiries.*1/ }).click();
+  await claimant.waitForURL(/queue=open/);
+  let instructorSlot;
   const board = management.replace("/teaching", "/students");
   const card = claimant
     .locator("article")
@@ -170,6 +178,22 @@ insert into occurrence_inventory(occurrence_id,capacity) values ('${slot}',3);co
       );
       slot = next;
     }
+    if (kind === "pack") {
+      stage("assign teacher for operating report", claimant);
+      instructorSlot = slot;
+      await claimant.goto(management);
+      const classCard = claimant.locator("#lesson-" + slot);
+      await classCard
+        .locator("select[name=teacher]")
+        .selectOption(teacherId("substitute"));
+      await button(classCard, "Assign this lesson").click();
+      await check(
+        "select count(*) from lesson_teaching where occurrence_id='" +
+          slot +
+          "'",
+        "1",
+      );
+    }
     stage("attendance " + kind, claimant);
     sql(
       "update occurrences set starts_at=now()-interval '1 hour',ends_at=now()-interval '1 minute' where id='" +
@@ -285,5 +309,50 @@ insert into occurrence_inventory(occurrence_id,capacity) values ('${slot}',3);co
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+  stage("operator checks and instructor attendance", claimant);
+  await claimant.goto(home);
+  const work = claimant.locator("#operations");
+  await expect(work.locator("ol li strong")).toHaveText([
+    "1",
+    "1",
+    "1",
+    "1",
+    "1",
+  ]);
+  await expect(work).toContainText("All-campus renewed credits · 7");
+  await expect(
+    work.locator("dl div").filter({ hasText: "Converted" }).locator("dd"),
+  ).toHaveText("1");
+  await expect(
+    work.locator("li").filter({ hasText: /Cohort conversions 1/ }),
+  ).toHaveCount(1);
+  await expect(
+    work.locator("dl div").filter({ hasText: "Credits used" }).locator("dd"),
+  ).toHaveText("3");
+  const cls = work.locator('[data-slot="' + instructorSlot + '"]');
+  await field(cls, "mark").selectOption("present");
+  await button(cls, "Save instructor attendance").click();
+  await check(
+    "select mark from instructor_marks where slot='" + instructorSlot + "'",
+    "present",
+  );
+  await expect(work.getByText(/Attended 1/).first()).toBeVisible({
+    timeout: 15000,
+  });
+  expect(
+    await claimant.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+  await field(work, "campus").selectOption({ label: "South Campus" });
+  await button(work, "Apply report").click();
+  await claimant.waitForURL(/campus=.+#operations/);
+  await expect(
+    work.locator("dl div").filter({ hasText: "Converted" }).locator("dd"),
+  ).toHaveText("0");
+  await field(work, "month").fill("2020-01");
+  await button(work, "Apply report").click();
+  await claimant.waitForURL(/month=2020-01/);
+  await expect(work).toContainText("No matching lessons");
   await claimant.setViewportSize({ width: 1100, height: 860 });
 }

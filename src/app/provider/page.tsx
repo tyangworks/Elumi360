@@ -1,3 +1,4 @@
+import { Operations } from "@/modules/operations/board";
 import {
   OnboardingGuide,
   ClaimProgress,
@@ -18,7 +19,11 @@ import { resolveProviderEntryDestination } from "@/modules/providers/portal";
 export default async function ProviderPortalPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ provider?: string }>;
+  searchParams?: Promise<{
+    provider?: string;
+    month?: string;
+    campus?: string;
+  }>;
 }) {
   const claims = await getVerifiedAuthClaims();
   if (!claims)
@@ -172,7 +177,9 @@ export default async function ProviderPortalPage({
     );
   }
 
-  const requestedProvider = (await searchParams)?.provider?.trim();
+  const params = await searchParams;
+  const requestedProvider =
+    typeof params?.provider === "string" ? params.provider.trim() : undefined;
   const entryDestination = resolveProviderEntryDestination(
     result.providers.length,
   );
@@ -259,6 +266,16 @@ export default async function ProviderPortalPage({
           </h1>
           <p className="text-muted">{messages.providerPortalDescription}</p>
         </header>
+        {selected.status === "active" && (
+          <Operations
+            org={selected.id}
+            zh={locale === "zh"}
+            month={typeof params?.month === "string" ? params.month : undefined}
+            campus={
+              typeof params?.campus === "string" ? params.campus : undefined
+            }
+          />
+        )}
         <section className="dashboard-card space-y-3 p-5">
           <h2 className="text-lg font-bold">
             {locale === "zh"

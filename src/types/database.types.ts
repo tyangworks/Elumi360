@@ -344,6 +344,36 @@ export type Database = {
           },
         ];
       };
+      enrollment_agents: {
+        Row: {
+          agent: string | null;
+          enrollment_id: string;
+        };
+        Insert: {
+          agent?: string | null;
+          enrollment_id: string;
+        };
+        Update: {
+          agent?: string | null;
+          enrollment_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "enrollment_agents_agent_fkey";
+            columns: ["agent"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "enrollment_agents_enrollment_id_fkey";
+            columns: ["enrollment_id"];
+            isOneToOne: true;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       enrollments: {
         Row: {
           booking_rules: Json;
@@ -600,6 +630,55 @@ export type Database = {
             columns: ["provider_id"];
             isOneToOne: false;
             referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      instructor_marks: {
+        Row: {
+          actor: string | null;
+          changed_at: string;
+          instructor: string;
+          mark: string;
+          revision: string;
+          slot: string;
+        };
+        Insert: {
+          actor?: string | null;
+          changed_at?: string;
+          instructor: string;
+          mark: string;
+          revision?: string;
+          slot: string;
+        };
+        Update: {
+          actor?: string | null;
+          changed_at?: string;
+          instructor?: string;
+          mark?: string;
+          revision?: string;
+          slot?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "instructor_marks_actor_fkey";
+            columns: ["actor"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instructor_marks_instructor_fkey";
+            columns: ["instructor"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "instructor_marks_slot_fkey";
+            columns: ["slot"];
+            isOneToOne: true;
+            referencedRelation: "occurrences";
             referencedColumns: ["id"];
           },
         ];
@@ -3150,6 +3229,15 @@ export type Database = {
         };
         Returns: undefined;
       };
+      mark_instructor: {
+        Args: {
+          p_mark: string;
+          p_org: string;
+          p_slot: string;
+          p_token: string;
+        };
+        Returns: undefined;
+      };
       my_teaching_schedule: {
         Args: never;
         Returns: {
@@ -3169,6 +3257,10 @@ export type Database = {
       occurrence_validate_payload: {
         Args: { p_payload: Json };
         Returns: undefined;
+      };
+      operations_month: {
+        Args: { p_campus: string; p_month: string; p_org: string };
+        Returns: Json;
       };
       owns_booking_rules: { Args: { p_org: string }; Returns: boolean };
       pack_overview: { Args: { p_org?: string }; Returns: Json[] };
@@ -3463,6 +3555,10 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      provider_operations: {
+        Args: { p_campus: string; p_month: string; p_org: string };
+        Returns: Json;
       };
       provider_set_free_enrollment: {
         Args: {

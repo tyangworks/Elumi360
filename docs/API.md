@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-27 · 机构经营与每日工作台
+
+`provider_operations(p_org,p_month,p_campus)` 仅限有效机构成员。月份为 YYYY-MM，空值采用多伦多当前月，校区为空时汇总全机构。返回当日待办、跨月逾期待办、家庭进度、试听学员分组、工作人员和课次。`mark_instructor(p_org,p_slot,p_token,p_mark)` 限负责人对已开始且已排教师的有效课次登记或更正，令牌核对教师、课次及上次考勤版本。家长与教师账号不会因排课获得机构工作台权限。
+
 ## REL-25 · 学员档案与招生运营
 
 `route_family(p_org,p_family,p_assignee,p_tags,p_version)` 校验成员、已建立的家庭关系及更新版本，负责人可以分配或清空负责人。`admission_board` 增加 members、accounts、records、renewals，`student_board` 增加 trial。家长通过原 student_action 的 transfer 提交目标场次及版本，失败保留原席位。

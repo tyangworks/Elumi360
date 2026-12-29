@@ -1,5 +1,9 @@
 # 发布评估 · 1c5d9ee
 
+## REL-27 · 机构经营与每日工作台
+
+候选版本为基于 25d6d11 引入本节的提交。测试库按顺序应用 provider_operations、operations_queues，确认内部函数及直接表访问受限。线上仅验访客入口，仍待带账号验收、大机构压测、财务流程与正式上线批准。master 推送当前不会启动 GitHub Actions。
+
 ## REL-25 · 学员档案与招生运营
 
 基于 7ffb9c9 引入本节的提交。测试环境需先应用 student_operations 迁移，验证受限 RPC 和私有表授权。商业上线仍待真实多角色验收、机构规模压测、收款退款及业务口径确认。当前 GitHub Actions 不监听 master 推送。

@@ -1,5 +1,9 @@
 # 发布任务与审计发现
 
+## REL-27 · 机构经营与每日工作台
+
+REL-27 · P1 · 机构首页工作台。依赖 REL-25，涉及 operations、provider 首页和两份迁移。验收以隔离商家旅程及 test-provider-operations.sql 核对咨询分配、转正归属、校区和月份筛选、教师出勤与学员消课隔离。结果见 TEST_REPORT。REL-26 仍为分页压测。
+
 ## REL-25 · 学员档案与招生运营
 
 REL-25 · P1 · 机构学员档案、招生负责人、标签、跟进日历、试听改期与续包统计。依赖 REL-24，涉及 admissions、learning、student_operations 迁移及旅程脚本。按机构与学员隔离，改期前后查名额，续包后查课时、档案和运营汇总。执行结果见 TEST_REPORT。
