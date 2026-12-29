@@ -1,3 +1,4 @@
+import { kinds, parsePrice, type Price } from "./offer";
 import type { Database, Json } from "@/types/database.types";
 
 export type ProgramStatus = Database["public"]["Enums"]["program_status"];
@@ -10,27 +11,40 @@ export type ProgramMediaItem = Readonly<{
 export type ProgramWithLocations = ProgramRow &
   Readonly<{ location_ids: readonly string[] }>;
 
-export type ProgramPayload = Readonly<{
-  activity_category_id: string;
-  slug?: string | null;
-  title_en: string;
-  title_zh: string;
-  short_description_en?: string | null;
-  short_description_zh?: string | null;
-  description_en?: string | null;
-  description_zh?: string | null;
-  skill_level?: string | null;
-  age_min?: number | null;
-  age_max?: number | null;
-  media?: Json;
-  location_ids?: readonly string[];
-}>;
+export type ProgramPayload = Price &
+  Readonly<{
+    course_kind?: string;
+    pack_size?: number | null;
+    activity_category_id: string;
+    slug?: string | null;
+    title_en: string;
+    title_zh: string;
+    short_description_en?: string | null;
+    short_description_zh?: string | null;
+    description_en?: string | null;
+    description_zh?: string | null;
+    skill_level?: string | null;
+    age_min?: number | null;
+    age_max?: number | null;
+    media?: Json;
+    location_ids?: readonly string[];
+  }>;
 
 export function parseProgramPayload(formData: FormData): ProgramPayload | null {
   const text = (key: string) => {
     const value = formData.get(key);
     return typeof value === "string" && value.trim() ? value.trim() : null;
   };
+  const price = parsePrice(formData),
+    course_kind = text("course_kind") ?? "single",
+    pack_size = course_kind === "pack" ? Number(text("pack_size")) : null;
+  if (
+    !price ||
+    !Object.hasOwn(kinds, course_kind) ||
+    (pack_size !== null &&
+      (!Number.isInteger(pack_size) || pack_size < 1 || pack_size > 100000))
+  )
+    return null;
   const category = text("activity_category_id");
   const titleEn = text("title_en");
   const titleZh = text("title_zh");
@@ -73,6 +87,9 @@ export function parseProgramPayload(formData: FormData): ProgramPayload | null {
   )
     return null;
   return {
+    ...price,
+    course_kind,
+    pack_size,
     activity_category_id: category,
     slug: normalizedSlug,
     title_en: titleEn,

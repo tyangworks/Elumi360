@@ -10,6 +10,10 @@ declare
   stamp timestamptz;
 begin
   select * into strict course from public.programs where title_en='Music Lab' and provider_id='dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+  -- The journey now prices the main program. Exercise the legacy free toggle on a separate free offering.
+  insert into public.programs(provider_id,activity_category_id,slug,title_en,title_zh,price_cents,updated_at)
+  values(course.provider_id,course.activity_category_id,'free-'||gen_random_uuid()::text,'Free trial','免费体验',0,now()-interval '1 day')
+  returning * into course;
   select id into strict owner_id from auth.users where email='mer-check-claim@example.org';
   select id into strict outsider_id from auth.users where email='mer-check-new@example.org';
   assert not has_function_privilege('anon','public.provider_set_free_enrollment(uuid,uuid,timestamptz,boolean)','execute');

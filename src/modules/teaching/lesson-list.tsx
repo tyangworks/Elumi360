@@ -137,6 +137,11 @@ function LessonCard({
   const router = useRouter();
   const copy: Record<string, string> = {
     saved: t("Saved", "已保存", "Enregistré"),
+    credits: t(
+      "No credit available for this correction. Check the student's reservations.",
+      "本次更正需要额外课时，请先核对学员的课时余额和预约。",
+      "Crédit insuffisant pour cette correction. Vérifiez les réservations.",
+    ),
     overlap: t(
       "Teacher already booked at this time. Check other campuses or choose another teacher.",
       "教师在此时段已有课，请检查其他校区或改选教师。",

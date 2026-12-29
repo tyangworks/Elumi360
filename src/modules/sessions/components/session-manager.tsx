@@ -1,4 +1,6 @@
 "use client";
+import { OfferFields } from "../../programs/components/offer-fields";
+import { priceLabel } from "../../programs/offer";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import type { Messages } from "@/lib/i18n/messages";
@@ -121,6 +123,11 @@ export function SessionManager({
   );
   const fields = (p: ProgramWithLocations, s?: SessionWithLocations) => (
     <>
+      <OfferFields
+        session
+        zh={zh}
+        offer={{ ...s, course_kind: p.course_kind }}
+      />
       {s ? <input type="hidden" name="slug" value={s.slug} /> : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1 text-sm">
@@ -387,6 +394,12 @@ export function SessionManager({
                   <div className="flex flex-wrap justify-between gap-2">
                     <div>
                       <strong>{zh ? s.title_zh : s.title_en}</strong>
+                      <p>
+                        {s.price_cents == null
+                          ? label("Inherited", "继承课程价格")
+                          : ""}{" "}
+                        {priceLabel(s.price_cents == null ? p : s, zh)}
+                      </p>
                       <p className="text-muted text-xs">
                         {
                           {

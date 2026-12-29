@@ -87,8 +87,9 @@ export async function createProviderProgram(
     if (!(await getVerifiedAuthClaims()))
       return { status: "unauthenticated" as const };
     const client = await createSupabaseServerClient();
-    const { data, error } = await client.rpc("provider_create_program", {
-      p_provider_id: providerId,
+    const { data, error } = await client.rpc("save_course_offer", {
+      p_scope: "program",
+      p_id: providerId,
       p_payload: programPayloadJson(payload),
     });
     if (error) {
@@ -141,10 +142,11 @@ export async function updateProviderProgram(
     if (!(await getVerifiedAuthClaims()))
       return { status: "unauthenticated" as const };
     const client = await createSupabaseServerClient();
-    const { error } = await client.rpc("provider_update_program", {
-      p_program_id: id,
+    const { error } = await client.rpc("save_course_offer", {
+      p_scope: "program",
+      p_id: id,
       p_payload: programPayloadJson(payload),
-      p_expected_updated_at: expected,
+      p_expected: expected,
     });
     if (error) {
       await recordProgramAuditEvent(

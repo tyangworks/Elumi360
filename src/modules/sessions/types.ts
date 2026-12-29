@@ -1,22 +1,26 @@
+import { parsePrice, type Price } from "../programs/offer";
 import type { Database, Json } from "@/types/database.types";
 
 export type SessionStatus = Database["public"]["Enums"]["session_status"];
 export type SessionRow = Database["public"]["Tables"]["sessions"]["Row"];
 export type SessionWithLocations = SessionRow &
   Readonly<{ location_ids: readonly string[] }>;
-export type SessionPayload = Readonly<{
-  slug?: string | null;
-  title_en: string;
-  title_zh: string;
-  term_en?: string | null;
-  term_zh?: string | null;
-  starts_on?: string | null;
-  ends_on?: string | null;
-  recurrence?: Json;
-  location_ids?: readonly string[];
-}>;
+export type SessionPayload = Price &
+  Readonly<{
+    slug?: string | null;
+    title_en: string;
+    title_zh: string;
+    term_en?: string | null;
+    term_zh?: string | null;
+    starts_on?: string | null;
+    ends_on?: string | null;
+    recurrence?: Json;
+    location_ids?: readonly string[];
+  }>;
 
 export function parseSessionPayload(formData: FormData): SessionPayload | null {
+  const price = parsePrice(formData);
+  if (!price) return null;
   const text = (key: string) => {
     const value = formData.get(key);
     return typeof value === "string" && value.trim() ? value.trim() : null;
@@ -99,6 +103,7 @@ export function parseSessionPayload(formData: FormData): SessionPayload | null {
   )
     return null;
   return {
+    ...price,
     slug: slug?.toLowerCase() ?? null,
     title_en: titleEn,
     title_zh: titleZh,

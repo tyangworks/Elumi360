@@ -14,6 +14,12 @@ begin
  assert learner.occurrence_id=sibling.occurrence_id and original.status='cancelled';
  -- Exercise pre-class writes in the rollback-only fixture.
  update public.occurrences set status='scheduled' where id=sibling.occurrence_id;
+ -- Do not depend on the time of day that the browser suite finished.
+ if (select starts_at<=now() from public.occurrences where id=sibling.occurrence_id) then
+  update public.lesson_attendance set mark='unmarked' where enrollment_id=learner.id;
+  update public.occurrences set starts_at=now()+interval '6 days',ends_at=now()+interval '6 days 1 hour' where id=sibling.occurrence_id;
+  update public.lesson_attendance set mark='present' where enrollment_id=learner.id;
+ end if;
  perform set_config('request.jwt.claim.sub',other::text,true);
  assert not exists(select from public.student_board('family') x where x->>'id'=learner.id::text);
  assert not exists(select from public.student_board('teacher') x);

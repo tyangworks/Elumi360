@@ -1,3 +1,4 @@
+import { Balances } from "@/modules/learning/balances";
 import { StudentBoard } from "@/modules/learning/board";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -33,6 +34,7 @@ export default async function FamilyPage() {
         </p>
       </div>
 
+      <Balances locale={locale} />
       <StudentBoard mode="family" locale={locale} />
       <section className="space-y-4">
         <h2 className="text-lg font-bold">

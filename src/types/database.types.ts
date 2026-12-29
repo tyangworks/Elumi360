@@ -216,6 +216,42 @@ export type Database = {
           },
         ];
       };
+      course_packs: {
+        Row: {
+          child_id: string;
+          created_at: string;
+          program_id: string;
+          units: number;
+        };
+        Insert: {
+          child_id: string;
+          created_at?: string;
+          program_id: string;
+          units: number;
+        };
+        Update: {
+          child_id?: string;
+          created_at?: string;
+          program_id?: string;
+          units?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "course_packs_child_id_fkey";
+            columns: ["child_id"];
+            isOneToOne: false;
+            referencedRelation: "family_children";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "course_packs_program_id_fkey";
+            columns: ["program_id"];
+            isOneToOne: false;
+            referencedRelation: "programs";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       enrollments: {
         Row: {
           cancelled_at: string | null;
@@ -963,12 +999,14 @@ export type Database = {
           activity_category_id: string;
           age_max: number | null;
           age_min: number | null;
+          course_kind: string;
           created_at: string;
           currency: string;
           description_en: string | null;
           description_zh: string | null;
           id: string;
           media: Json;
+          pack_size: number | null;
           price_cents: number | null;
           provider_id: string;
           short_description_en: string | null;
@@ -984,12 +1022,14 @@ export type Database = {
           activity_category_id: string;
           age_max?: number | null;
           age_min?: number | null;
+          course_kind?: string;
           created_at?: string;
           currency?: string;
           description_en?: string | null;
           description_zh?: string | null;
           id?: string;
           media?: Json;
+          pack_size?: number | null;
           price_cents?: number | null;
           provider_id: string;
           short_description_en?: string | null;
@@ -1005,12 +1045,14 @@ export type Database = {
           activity_category_id?: string;
           age_max?: number | null;
           age_min?: number | null;
+          course_kind?: string;
           created_at?: string;
           currency?: string;
           description_en?: string | null;
           description_zh?: string | null;
           id?: string;
           media?: Json;
+          pack_size?: number | null;
           price_cents?: number | null;
           provider_id?: string;
           short_description_en?: string | null;
@@ -2195,12 +2237,14 @@ export type Database = {
           activity_category_id: string;
           age_max: number | null;
           age_min: number | null;
+          course_kind: string;
           created_at: string;
           currency: string;
           description_en: string | null;
           description_zh: string | null;
           id: string;
           media: Json;
+          pack_size: number | null;
           price_cents: number | null;
           provider_id: string;
           short_description_en: string | null;
@@ -2386,6 +2430,46 @@ export type Database = {
         Args: { p_locations: Json; p_provider_id: string };
         Returns: number;
       };
+      book_course_series: {
+        Args: {
+          p_child: string;
+          p_notes: string;
+          p_plan: Json;
+          p_review: string;
+          p_slot: string;
+        };
+        Returns: {
+          cancelled_at: string | null;
+          checkout_session_id: string | null;
+          child_id: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          currency: string;
+          family_profile_id: string;
+          id: string;
+          notes: string | null;
+          occurrence_id: string;
+          payment_intent_id: string | null;
+          payment_mode: string;
+          platform_fee_cents: number;
+          program_id: string;
+          provider_id: string;
+          provider_payout_cents: number;
+          quantity: number;
+          review_id: string | null;
+          session_id: string;
+          status: string;
+          subtotal_cents: number;
+          unit_price_cents: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "enrollments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       cancel_enrollment: {
         Args: { p_enrollment_id: string };
         Returns: {
@@ -2465,6 +2549,28 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      course_balances: {
+        Args: { p_provider?: string };
+        Returns: {
+          booked: number;
+          child: string;
+          course: string;
+          kind: string;
+          provider: string;
+          tag: string;
+          units: number;
+          used: number;
+          zh: string;
+        }[];
+      };
+      course_plan: { Args: { p_slot: string }; Returns: Json };
+      course_usage: {
+        Args: { p_child: string; p_program: string };
+        Returns: {
+          booked: number;
+          used: number;
+        }[];
       };
       create_enrollment_hold: {
         Args: {
@@ -2970,12 +3076,14 @@ export type Database = {
           activity_category_id: string;
           age_max: number | null;
           age_min: number | null;
+          course_kind: string;
           created_at: string;
           currency: string;
           description_en: string | null;
           description_zh: string | null;
           id: string;
           media: Json;
+          pack_size: number | null;
           price_cents: number | null;
           provider_id: string;
           short_description_en: string | null;
@@ -3195,12 +3303,14 @@ export type Database = {
           activity_category_id: string;
           age_max: number | null;
           age_min: number | null;
+          course_kind: string;
           created_at: string;
           currency: string;
           description_en: string | null;
           description_zh: string | null;
           id: string;
           media: Json;
+          pack_size: number | null;
           price_cents: number | null;
           provider_id: string;
           short_description_en: string | null;
@@ -3330,6 +3440,15 @@ export type Database = {
       };
       review_provider_claim_request: {
         Args: { p_claim_id: string; p_decision: string; p_reason?: string };
+        Returns: string;
+      };
+      save_course_offer: {
+        Args: {
+          p_expected?: string;
+          p_id: string;
+          p_payload: Json;
+          p_scope: string;
+        };
         Returns: string;
       };
       search_public_providers: {

@@ -24,7 +24,7 @@ export async function studentJourney({
   const from = randomUUID(),
     to = randomUUID(),
     session = randomUUID();
-  sql(`begin;insert into sessions(id,program_id,slug,title_en,title_zh,status) select '${session}',program_id,'student-lab','Practice group','练习班','published' from sessions where id=(select session_id from occurrences where id='${lessonId}');
+  sql(`begin;insert into sessions(id,program_id,slug,title_en,title_zh,status,price_cents) select '${session}',program_id,'student-lab','Practice group','练习班','published',0 from sessions where id=(select session_id from occurrences where id='${lessonId}');
 insert into session_locations(session_id,location_id) select '${session}',location_id from occurrences where id='${lessonId}';
 insert into occurrences(id,session_id,location_id,starts_at,ends_at,timezone,status) select '${from}',session_id,location_id,starts_at+interval '2 days',ends_at+interval '2 days',timezone,status from occurrences where id='${lessonId}';
 insert into occurrences(id,session_id,location_id,starts_at,ends_at,timezone,status) select '${to}','${session}',location_id,starts_at-interval '2 hours',ends_at-interval '2 hours',timezone,status from occurrences where id='${lessonId}';
@@ -120,6 +120,12 @@ insert into occurrence_inventory(occurrence_id,capacity) values ('${from}',2),('
     .waitFor();
   stage("family record", parent);
   await parent.reload();
+  await expect(parent.locator('[data-balance="River"]')).toContainText(
+    "Remaining 3",
+  );
+  await expect(parent.locator('[data-balance="Sky"]')).toContainText(
+    "Reserved 1",
+  );
   await expect(
     row(parent, "River").filter({ hasText: "Present" }),
   ).toContainText("Practice rhythm slowly");

@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-22 · 课程定价、课时与分类
+
+save_course_offer 在课程或班次保存事务中处理价格、币种和课程形式。course_plan 返回同班连报范围，book_course_series 在提交时比对复核快照并逐次调用既有免费报名，任一失败整组回滚。course_balances 仅返回当前家庭或可管理机构的课时统计。
+
 ## REL-21 · 多孩报名与学习记录
 
 student_board 按 family、teacher 或 office 返回当前家庭、授课教师或机构待审记录，教师仅见已签到或迟到学员。student_action 接收报名、操作、版本和可选内容。转班或补课附目标课次与版本，复用 submit_reviewed_enrollment 和 cancel_enrollment，失败整笔回滚。

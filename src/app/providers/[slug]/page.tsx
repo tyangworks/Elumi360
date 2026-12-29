@@ -1,3 +1,4 @@
+import { kinds, priceLabel, type Kind } from "@/modules/programs/offer";
 import { DirectionsLink } from "@/components/shared/directions-link";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -117,6 +118,31 @@ export default async function ProviderDetailPage({
   }
 
   const requestTime = new Date().getTime();
+  const byProgram = new Map(programs.programs.map((p) => [p.id, p]));
+  const sessionFees = new Map(
+    sessions.sessions.map((session) => {
+      const p = byProgram.get(session.program_id);
+      const zh = locale === "zh";
+      const kind = p?.course_kind as Kind;
+      const price = session.price_cents == null ? p : session;
+      return [
+        session.id,
+        price
+          ? [
+              kinds[kind]?.[zh ? 0 : 1],
+              p?.pack_size
+                ? zh
+                  ? p.pack_size + " 课时"
+                  : p.pack_size + " lessons"
+                : "",
+              priceLabel(price, zh),
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : "",
+      ];
+    }),
+  );
   const sessionNames = new Map(
     sessions.sessions.map((s) => [
       s.id,
@@ -438,6 +464,11 @@ export default async function ProviderDetailPage({
                           className="border-border rounded-md border p-4"
                           key={item.occurrence_id}
                         >
+                          {sessionFees.get(item.session_id) && (
+                            <p className="text-sm font-medium">
+                              {sessionFees.get(item.session_id)}
+                            </p>
+                          )}
                           {sessionNames.has(item.session_id) ? (
                             <h3 className="text-accent mb-1 font-semibold">
                               {sessionNames.get(item.session_id)}

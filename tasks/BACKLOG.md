@@ -1,5 +1,9 @@
 # 发布任务与审计发现
 
+## REL-22 · 课程定价、课时与分类
+
+REL-22 P1 依赖 REL-21。商家只能设为免费，家长没有课时余额。涉及 programs、sessions、enrollments、learning 及 course_plans 迁移。验收为有价课程、零价班次和继承价均可保存，连报复核和课时扣减无重复，管理员维护的类别可用于入驻。使用商家浏览器、test-course-plans.sql 和单元测试验证。
+
 ## REL-21 · 多孩报名与学习记录
 
 REL-21 P1 依赖 REL-20。原报名数量与孩子档案未一一对应，英文时间首次渲染可能丢失选项。涉及 learning、families、enrollments、teaching 及学生迁移。验收要求双孩同课独立名额、审批和换课原子性、仅有权教师发布反馈。见商家浏览器脚本、test-student.sql 和 TEST_REPORT。

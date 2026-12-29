@@ -9,10 +9,15 @@ afterEach(() => {
   cleanup();
   save.mockReset();
 });
-function show(price = 0, remaining = 4) {
+function show(
+  price = 0,
+  remaining = 4,
+  plan?: import("../../programs/offer").CoursePlan,
+) {
   render(
     <EnrollmentSteps
       occurrenceId="one"
+      plan={plan}
       locale="zh"
       childrenOptions={[{ id: "child", display_name: "测试学员" }]}
       quote={{
@@ -111,4 +116,34 @@ it("preserves multiple places for an unlinked group", async () => {
   click("确认免费报名");
   await screen.findByText("报名已确认");
   expect(save.mock.calls[0][0].get("quantity")).toBe("2");
+});
+
+it("requires a child for packs and reviews a frozen list for a series", async () => {
+  show(0, 2, { kind: "pack", size: 4, dates: [] });
+  expect(screen.getByRole("button", { name: /下一步/ })).toBeDisabled();
+  cleanup();
+  const dates = ["one", "two"].map((id) => ({
+    id,
+    time: id + " 14:00",
+    start: "",
+    end: "",
+    available: true,
+    campus: null,
+  }));
+  show(0, 2, { kind: "term", size: null, dates });
+  fireEvent.click(screen.getByRole("checkbox"));
+  expect(screen.getByRole("button", { name: /下一步/ })).toBeDisabled();
+  fireEvent.change(screen.getByRole("combobox"), {
+    target: { value: "child" },
+  });
+  save.mockResolvedValue({
+    ok: true,
+    enrollmentId: "lesson",
+    status: "confirmed",
+  });
+  click("下一步：核对订单");
+  expect(screen.getByText("two 14:00")).toBeVisible();
+  click("确认免费报名");
+  await screen.findByText("报名已确认");
+  expect(JSON.parse(save.mock.calls[0][0].get("series")).dates).toEqual(dates);
 });

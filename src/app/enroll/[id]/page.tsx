@@ -1,3 +1,4 @@
+import { planSchema } from "@/modules/programs/offer";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -19,20 +20,23 @@ export default async function EnrollPage({
   const claims = await getVerifiedAuthClaims();
   if (!claims) redirect(authLink("/sign-in", `/enroll/${id}`));
   const client = await createSupabaseServerClient();
-  const [{ locale, messages }, quote, family, existing] = await Promise.all([
-    getRequestMessages(),
-    client.rpc("enrollment_quote", { p_occurrence: id }).maybeSingle(),
-    getFamilyChildren(),
-    client
-      .from("enrollments")
-      .select("id")
-      .eq("family_profile_id", claims.sub)
-      .eq("occurrence_id", id)
-      .in("status", ["confirmed", "pending_payment", "waitlisted"])
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ]);
+  const [{ locale, messages }, quote, family, existing, plan] =
+    await Promise.all([
+      getRequestMessages(),
+      client.rpc("enrollment_quote", { p_occurrence: id }).maybeSingle(),
+      getFamilyChildren(),
+      client
+        .from("enrollments")
+        .select("id")
+        .eq("family_profile_id", claims.sub)
+        .eq("occurrence_id", id)
+        .in("status", ["confirmed", "pending_payment", "waitlisted"])
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      client.rpc("course_plan", { p_slot: id }),
+    ]);
+  const schedule = planSchema.nullable().safeParse(plan.data);
   const zh = locale === "zh";
   return (
     <AppShell authenticated locale={locale} messages={messages}>
@@ -50,7 +54,11 @@ export default async function EnrollPage({
         <h1 className="text-3xl font-semibold">
           {zh ? "课程报名" : "Enrollment"}
         </h1>
-        {quote.error || family.error || existing.error ? (
+        {!schedule.success ||
+        plan.error ||
+        quote.error ||
+        family.error ||
+        existing.error ? (
           <div role="alert">
             {zh
               ? "报名信息加载失败，尚未下单。"
@@ -70,6 +78,7 @@ export default async function EnrollPage({
             key={id}
             occurrenceId={id}
             existingId={existing.data?.id}
+            plan={schedule.data ?? undefined}
             quote={quote.data}
             locale={locale}
             childrenOptions={family.children.map(({ id, display_name }) => ({

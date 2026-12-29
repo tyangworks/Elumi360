@@ -1,5 +1,15 @@
 # 质量基线 · 2026-12-26
 
+## REL-22 · 课程定价、课时与分类
+
+基于 c3f3e03 引入本节的候选提交。npm run typecheck、npm run lint、npm run build 均通过。npm test -- --maxWorkers=3 通过 84 个文件 363 项，jsdom 提示两次未实现跨文档导航。
+
+MERCHANT_LOCAL_TEST=isolated node scripts/test-merchant-journey.mjs 一次通过。全新隔离 Supabase、真实 Auth 与 Playwright 测试账号，覆盖后台分类、机构审核、邀请、创建 CAD 89.90 四课时包、班次免费覆盖、排课、家长报名与候补、请假代课、双孩补课与转班、点名、反馈、余额及跨机构隔离。补课目标班由测试夹具创建并推进完成状态，未等待真实下课时间。家长页面核对已签到孩子剩余 3，另一人预约 1。未实际收款。
+
+psql 事务回滚通过 test-course-plans.sql、test-student.sql、test-teaching.sql、test-free-enrollment.sql。五种形式都有数据库实测，包含 12.99 CAD 继承、班次覆盖、整班连报与重放、名额变化、超额阻止、迟到更正及缺席。学员测试最初在开课时间之后失败，隔离夹具调整到未来后通过。
+
+npm run test:e2e -- --reporter=line 在开发服务器先后 19/20 和 18/20，首页超时及目录导航等待失败。在同一隔离库用 next start 运行生产构建，原超时配置下 20/20 通过，33 秒。Next 日志出现响应流提前关闭，需继续关注路由切换。以上为本地结果，未声明云端 CI 或线上多角色验收。
+
 ## REL-21 · 多孩报名与学习记录
 
 基于 23e6315 引入本节的候选提交。npm run typecheck、npm run lint、npm run build 通过。npm run test:e2e -- --reporter=line 通过 20/20。

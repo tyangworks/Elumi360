@@ -109,8 +109,9 @@ export async function createProviderSession(
     }
     const { data, error } = await (
       await createSupabaseServerClient()
-    ).rpc("provider_create_session", {
-      p_program_id: programId,
+    ).rpc("save_course_offer", {
+      p_scope: "session",
+      p_id: programId,
       p_payload: sessionPayloadJson(payload),
     });
     if (error) {
@@ -158,10 +159,11 @@ export async function updateProviderSession(
     }
     const { error } = await (
       await createSupabaseServerClient()
-    ).rpc("provider_update_session", {
-      p_session_id: id,
+    ).rpc("save_course_offer", {
+      p_scope: "session",
+      p_id: id,
       p_payload: sessionPayloadJson(payload),
-      p_expected_updated_at: expected,
+      p_expected: expected,
     });
     if (error) {
       await recordSessionAuditEvent(

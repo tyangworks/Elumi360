@@ -52,6 +52,7 @@ export const operation = z.union([
     .refine((x) => x.start < x.end),
 ]);
 export function lessonError(code: string) {
+  if (code === "P0022") return "credits";
   if (code === "23P01") return "overlap";
   if (code === "40001" || code === "40P01") return "stale";
   if (code === "42501") return "denied";

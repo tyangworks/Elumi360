@@ -43,6 +43,16 @@ export default async function AdminTaxonomyPage() {
           <p className="text-muted max-w-3xl">
             {messages.adminTaxonomyDescription}
           </p>
+          <p className="text-sm">
+            {locale === "zh"
+              ? "启用的机构类型和服务大类会直接显示在机构入驻表单中。课程创建也使用这些服务分类。"
+              : "Active provider types and categories appear on onboarding forms. Courses use the same activity categories."}
+          </p>
+          <a className="text-accent underline" href="#new-taxonomy">
+            {locale === "zh"
+              ? "添加机构类型或服务大类"
+              : "Add a provider type or activity category"}
+          </a>
         </header>
         {result.error ? (
           <ErrorState title={messages.adminTaxonomyError} messages={messages} />
@@ -117,6 +127,7 @@ export default async function AdminTaxonomyPage() {
               }))}
               messages={messages}
             />
+            <div id="new-taxonomy" className="scroll-mt-24" />
             <TaxonomyCreatePanel
               messages={messages}
               parentOptions={result.categories

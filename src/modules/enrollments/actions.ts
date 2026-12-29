@@ -8,6 +8,7 @@ import {
   getPaymentAdapter,
 } from "@/modules/payments/adapter";
 import { normalizeCurrency } from "@/modules/payments/commission";
+import { planSchema } from "../programs/offer";
 import { enrollmentHoldSchema } from "./types";
 
 export async function createEnrollmentAction(formData: FormData): Promise<{
@@ -24,33 +25,53 @@ export async function createEnrollmentAction(formData: FormData): Promise<{
   if (!parsed.success) return { ok: false, error: "invalid_input" };
   const review = parsed.data;
   const client = await createSupabaseServerClient();
-  const { data: enrollment, error } = await client.rpc(
-    "submit_reviewed_enrollment",
-    {
-      p_occurrence: review.occurrence_id,
-      p_review: review.review_id,
-      p_quantity: review.quantity,
-      p_child: review.child_id ?? "",
-      p_notes: review.notes ?? "",
-      p_start: review.starts_at,
-      p_end: review.ends_at,
-      p_currency: review.currency,
-      p_unit: review.unit_cents,
-      p_waitlist: review.waitlist === "yes",
-    },
-  );
+  let series;
+  if (formData.has("series")) {
+    try {
+      series = planSchema.parse(JSON.parse(String(formData.get("series"))));
+    } catch {
+      return { ok: false, error: "invalid_input" };
+    }
+    if (!review.child_id || review.quantity !== 1 || review.unit_cents !== 0)
+      return { ok: false, error: "invalid_input" };
+  }
+  const { data: enrollment, error } = series
+    ? await client.rpc("book_course_series", {
+        p_slot: review.occurrence_id,
+        p_review: review.review_id,
+        p_child: review.child_id!,
+        p_notes: review.notes ?? "",
+        p_plan: series,
+      })
+    : await client.rpc("submit_reviewed_enrollment", {
+        p_occurrence: review.occurrence_id,
+        p_review: review.review_id,
+        p_quantity: review.quantity,
+        p_child: review.child_id ?? "",
+        p_notes: review.notes ?? "",
+        p_start: review.starts_at,
+        p_end: review.ends_at,
+        p_currency: review.currency,
+        p_unit: review.unit_cents,
+        p_waitlist: review.waitlist === "yes",
+      });
   if (error || !enrollment)
     return {
       ok: false,
       error:
-        error?.code === "23505"
-          ? "duplicate_child"
-          : error?.code === "P0001"
-            ? "review_changed"
-            : error?.code === "P0002"
-              ? "checkout_unavailable"
-              : "enrollment_failed",
+        error?.code === "P0022"
+          ? "empty_pack"
+          : error?.code === "23P01"
+            ? "conflict"
+            : error?.code === "23505"
+              ? "duplicate_child"
+              : error?.code === "P0001"
+                ? "review_changed"
+                : error?.code === "P0002"
+                  ? "checkout_unavailable"
+                  : "enrollment_failed",
     };
+  revalidatePath("/account/family");
   revalidatePath("/account/enrollments");
   revalidatePath("/account/notifications");
   revalidatePath(`/provider/${enrollment.provider_id}/enrollments`);

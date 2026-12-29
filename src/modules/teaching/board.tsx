@@ -1,3 +1,4 @@
+import { Balances } from "@/modules/learning/balances";
 import { StudentBoard } from "@/modules/learning/board";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { lessonSchema } from "./model";
@@ -34,6 +35,7 @@ export async function TeachingBoard({
         provider={provider}
         locale={locale}
       />
+      {provider && <Balances provider={provider} locale={locale} />}
       <LessonList provider={provider} lessons={parsed.data} locale={locale} />
     </>
   );

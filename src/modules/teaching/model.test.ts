@@ -52,6 +52,7 @@ describe("teaching operations", () => {
     expect(operation.safeParse({ ...mark, target: "" }).success).toBe(false);
   });
   it.each([
+    ["P0022", "credits"],
     ["23P01", "overlap"],
     ["42501", "denied"],
     ["40001", "stale"],

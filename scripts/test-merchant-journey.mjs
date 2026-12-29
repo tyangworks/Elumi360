@@ -187,6 +187,10 @@ try {
     ),
     "1",
   );
+  stage("admin categories", admin);
+  await admin.goto("/admin/taxonomy");
+  await admin.locator("#new-taxonomy").waitFor({ state: "attached" });
+  await expect(admin.locator("body")).toContainText("Independent instructor");
   stage("review", admin);
   await admin.goto("/admin/operations#claims");
   if (sql(status) === "pending") {
@@ -308,9 +312,16 @@ try {
     await field(claimant, "activity_category_id").selectOption({ index: 1 });
     await field(claimant, "title_en").fill(title);
     await field(claimant, "title_zh").fill("音乐实验室");
+    await field(claimant, "course_kind").selectOption("pack");
+    await field(claimant, "pack_size").fill("4");
+    await field(claimant, "amount").fill("89.90");
     await field(claimant, "description_en").fill("Learn to draw and paint.");
     await button(claimant, "Save program").click();
     await check(programQuery, "draft");
+    await check(
+      "select price_cents||'-'||course_kind||'-'||pack_size from programs where title_en='Music Lab'",
+      "8990-pack-4",
+    );
   }
   if (sql(programQuery) !== "published") {
     await button(claimant, "Publish").first().click();
@@ -343,6 +354,7 @@ try {
     await expect(field(claimant, "location_ids")).toBeChecked();
     await field(claimant, "title_en").fill("Weekend Music");
     await field(claimant, "title_zh").fill("音乐班");
+    await field(claimant, "amount").fill("0");
     await field(claimant, "starts_on").fill(day);
     await field(claimant, "ends_on").fill(day);
     await field(claimant, "recurrence_frequency").selectOption("once");
@@ -350,6 +362,10 @@ try {
     await field(claimant, "end_time").fill("10:00");
     await button(claimant, "Save session").click();
     await check(sessionQuery, "draft");
+    await check(
+      "select price_cents from sessions where title_en='Weekend Music'",
+      "0",
+    );
   }
   if (sql(sessionQuery) !== "published") {
     await button(claimant, "Publish").first().click();
@@ -415,6 +431,14 @@ try {
     .first()
     .waitFor();
   const parent = await account("parent", "/providers/bright-path-music");
+  async function childProfile(page, name) {
+    await page.goto("/account/family");
+    await page.locator("#child-name").fill(name);
+    await button(page, "Save Child Profile").click();
+    await page.getByRole("heading", { name, exact: true }).waitFor();
+    await page.goto("/providers/bright-path-music");
+  }
+  await childProfile(parent, "Casey");
   stage("enroll", parent);
   const orders =
     "select count(*) from public.enrollments where provider_id='" +
@@ -426,6 +450,9 @@ try {
       .first()
       .click();
     await parent.getByRole("heading", { name: title, exact: true }).waitFor();
+    await parent
+      .getByRole("combobox", { name: /Child profile/ })
+      .selectOption({ label: "Casey" });
     await button(parent, "Review enrollment").click();
     await button(parent, "Confirm free enrollment").click();
     await parent
@@ -433,12 +460,16 @@ try {
       .waitFor();
   }
   const second = await account("second", "/providers/bright-path-music");
+  await childProfile(second, "Lee");
   stage("waitlist", second);
   if (sql(orders + "'waitlisted'") === "0") {
     await second
       .getByRole("link", { name: "View waitlist", exact: true })
       .first()
       .click();
+    await second
+      .getByRole("combobox", { name: /Child profile/ })
+      .selectOption({ label: "Lee" });
     await button(second, "Review enrollment").click();
     await button(second, "Join waitlist").click();
     await second.getByRole("heading", { name: "On the waitlist" }).waitFor();

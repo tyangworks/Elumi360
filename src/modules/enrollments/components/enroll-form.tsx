@@ -1,5 +1,6 @@
 "use client";
 
+import { kinds, type CoursePlan } from "../../programs/offer";
 import Link from "next/link";
 import { useRef, useState, useTransition, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,12 +14,14 @@ const subscribe = () => () => {};
 export function EnrollmentSteps({
   occurrenceId,
   existingId,
+  plan,
   quote: q,
   locale,
   childrenOptions,
 }: {
   occurrenceId: string;
   existingId?: string;
+  plan?: CoursePlan;
   quote: EnrollmentQuote;
   locale: string;
   childrenOptions: readonly { id: string; display_name: string }[];
@@ -29,6 +32,9 @@ export function EnrollmentSteps({
     () => false,
   );
   const zh = locale === "zh";
+  const [series, setSeries] = useState(false);
+  const pack = plan?.kind === "pack",
+    needsChild = pack || series;
   const [review, setReview] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [child, setChild] = useState("");
@@ -66,6 +72,7 @@ export function EnrollmentSteps({
     busy.current = true;
     setFailure("");
     const data = new FormData();
+    if (series && plan) data.set("series", JSON.stringify(plan));
     for (const [k, v] of Object.entries({
       occurrence_id: occurrenceId,
       review_id: review,
@@ -128,7 +135,27 @@ export function EnrollmentSteps({
         <h2 className="mt-1 text-xl font-semibold">
           {zh ? q.program_zh : q.program_en}
         </h2>
-        <p>{zh ? q.session_zh : q.session_en}</p>
+        <p>
+          {zh ? q.session_zh : q.session_en} ·{" "}
+          {plan && kinds[plan.kind][zh ? 0 : 1]}
+        </p>
+        {pack && (
+          <p className="text-accent font-semibold">
+            {zh
+              ? `每包 ${plan?.size} 课时 · 以下为整包价格。首次确认时开通，之后每次预约占用 1 课时。已有课时包以家庭档案为准。`
+              : `${plan?.size} lessons per pack · Pack price below. The first confirmation activates the pack. Each booking holds one credit. Check existing balances in Family.`}
+          </p>
+        )}
+        {series && plan && (
+          <div className="rounded-xl border p-3">
+            <strong>
+              {zh ? "连报课次" : "Series dates"} × {plan.dates.length}
+            </strong>
+            {plan.dates.map((x) => (
+              <p key={x.id}>{x.time}</p>
+            ))}
+          </div>
+        )}
         <p className="mt-3">
           {date
             .formatRange(new Date(q.starts_at), new Date(q.ends_at))
@@ -220,7 +247,7 @@ export function EnrollmentSteps({
               required
               min={1}
               max={20}
-              disabled={!ready || !!child}
+              disabled={!ready || !!child || needsChild}
               value={quantity}
               onChange={(e) => setQuantity(e.target.value)}
             />
@@ -233,12 +260,46 @@ export function EnrollmentSteps({
               {zh ? "添加孩子" : "Add a child"}
             </Link>
           </p>
+          {plan &&
+            plan.dates.length > 1 &&
+            plan.dates.some((x) => x.id === occurrenceId) &&
+            q.unit_cents === 0 && (
+              <label className="block rounded-xl border p-3">
+                <input
+                  type="checkbox"
+                  checked={series}
+                  disabled={!ready || plan.dates.some((x) => !x.available)}
+                  onChange={(e) => {
+                    setSeries(e.target.checked);
+                    setQuantity("1");
+                  }}
+                />{" "}
+                {zh
+                  ? "连报本班同校区剩余免费课次"
+                  : "Book remaining free lessons at this campus"}{" "}
+                × {plan.dates.length}{" "}
+                {plan.dates.some((x) => !x.available) &&
+                  (zh
+                    ? "（部分课次暂无名额或未开放）"
+                    : "(Some dates unavailable)")}
+              </label>
+            )}
+          {needsChild && (
+            <p>{zh ? "请为孩子单独报名。" : "Select a child to continue."}</p>
+          )}
           {childrenOptions.length ? (
             <label className="block">
-              {zh ? "关联孩子（可选）" : "Child profile (optional)"}
+              {needsChild
+                ? zh
+                  ? "选择孩子"
+                  : "Child profile"
+                : zh
+                  ? "关联孩子（可选）"
+                  : "Child profile (optional)"}
               <select
                 className="border-border bg-surface mt-2 block min-h-11 w-full rounded-md border px-3"
                 disabled={!ready}
+                required={needsChild}
                 value={child}
                 onChange={(e) => {
                   setChild(e.target.value);
@@ -269,7 +330,7 @@ export function EnrollmentSteps({
               ? "下一步核对信息，暂不占位或扣款。"
               : "Review first. No reservation or charge yet."}
           </p>
-          <Button type="submit" disabled={!ready}>
+          <Button type="submit" disabled={!ready || (needsChild && !child)}>
             {zh ? "下一步：核对订单" : "Review enrollment"}
           </Button>
         </form>
@@ -300,7 +361,17 @@ export function EnrollmentSteps({
           ) : null}
           {failure ? (
             <div role="alert" className="space-y-2">
-              {failure === "duplicate_child" ? (
+              {failure === "empty_pack" || failure === "conflict" ? (
+                <Link href="/account/family" className="underline">
+                  {failure === "empty_pack"
+                    ? zh
+                      ? "可预约课时不足，查看课时记录"
+                      : "Not enough available credits. Check balances."
+                    : zh
+                      ? "该孩子已有时间冲突，查看课表"
+                      : "Schedule conflict. Check the child’s lessons."}
+                </Link>
+              ) : failure === "duplicate_child" ? (
                 <a href={path} className="underline">
                   {zh
                     ? "此孩子已报名或候补，点击改选其他孩子。"
@@ -333,8 +404,12 @@ export function EnrollmentSteps({
           <div className="flex flex-wrap gap-3">
             <Button
               variant="outline"
-              disabled={pending || !!failure}
+              disabled={
+                pending ||
+                (!!failure && !["empty_pack", "conflict"].includes(failure))
+              }
               onClick={() => {
+                setFailure("");
                 setReview("");
                 focus();
               }}

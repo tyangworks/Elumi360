@@ -1,4 +1,6 @@
 "use client";
+import { OfferFields } from "./offer-fields";
+import { kinds, type Kind, priceLabel } from "../offer";
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
@@ -75,7 +77,7 @@ export function ProgramManager({
               )
             : label(
                 "Could not save the program. Check the category, ages and HTTPS links.",
-                "无法保存课程，请检查分类、年龄和 HTTPS 链接。",
+                "无法保存课程，请检查分类、价格和年龄。已有报名后请保留课程形式。",
               ),
       );
       if (result.status === "success") {
@@ -129,6 +131,7 @@ export function ProgramManager({
             ))}
           </select>
         </label>
+        <OfferFields zh={zh} offer={copy ? undefined : program} />
         {program && !copy ? (
           <input type="hidden" name="slug" value={program.slug} />
         ) : null}
@@ -436,7 +439,7 @@ export function ProgramManager({
                             ? label("Program saved.", "课程已保存。")
                             : label(
                                 "Could not save the program. Check the category, ages and HTTPS links.",
-                                "无法保存课程，请检查分类、年龄和 HTTPS 链接。",
+                                "无法保存课程，请检查分类、价格和年龄。已有报名后请保留课程形式。",
                               ),
                         );
                       })
@@ -450,14 +453,16 @@ export function ProgramManager({
               </div>
               <div className="bg-surface-muted my-3 space-y-2 rounded-lg p-3 text-sm">
                 <p>
+                  {kinds[program.course_kind as Kind]?.[zh ? 0 : 1]}{" "}
+                  {program.pack_size ? `× ${program.pack_size}` : ""} ·{" "}
                   {program.price_cents === null
                     ? label(
-                        "No default price. Choose free enrollment or use a separately priced session.",
-                        "未设置默认价格。请选择免费报名，或使用已单独定价的开课计划。",
+                        "Edit this program to set a default price, or price each session separately.",
+                        "点击编辑设置课程费用，也可在开课计划里单独定价。",
                       )
                     : program.price_cents === 0
                       ? label("Default: free enrollment", "默认免费报名")
-                      : label("Paid program", "收费课程")}
+                      : priceLabel(program, zh)}
                 </p>
                 {pricing?.id === program.id ? (
                   <div className="space-y-2">

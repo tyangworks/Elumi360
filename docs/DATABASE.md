@@ -1,5 +1,9 @@
 # Database
 
+## REL-22 · 课程定价、课时与分类
+
+20270103000000_course_plans.sql 扩展 programs.course_kind 和 pack_size，新增受 RLS 保护的 course_packs，直接读写关闭。按孩子和课程锁定开包数量。通过延迟约束校验报名、签到更正及恢复课次后的额度。更新班次时保留未变化的校区关系。新增分类按已用名称和唯一键去重。
+
 ## REL-21 · 多孩报名与学习记录
 
 20270102000000_student_learning.sql 引入 student_learning，按 enrollment_id 记录请假状态、后续报名、教师反馈和并发版本。启用 RLS，禁止客户端直接读写。触发器阻止同一孩子重复报名、关联多人和删除有历史的孩子。保留历史多人订单。
