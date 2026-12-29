@@ -1,3 +1,4 @@
+import { describeRules, canCancel } from "@/modules/learning/rules";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getRequestMessages } from "@/lib/i18n/server";
@@ -147,11 +148,25 @@ export default async function FamilyEnrollmentsPage() {
                     ) : null}
                   </div>
                 ) : null}
-                {item.occurrence_status === "scheduled" &&
-                !!item.ends_at &&
+                {item.booking_rules && item.status === "confirmed" && (
+                  <p className="text-muted text-sm">
+                    {describeRules(item.booking_rules, isZh)}
+                  </p>
+                )}
+                {item.status === "confirmed" &&
+                !canCancel(item.booking_rules, item.starts_at, requestTime) &&
                 !ended &&
-                !cancelled &&
-                !(item.status === "confirmed" && item.subtotal_cents > 0) ? (
+                !cancelled ? (
+                  <p>
+                    {isZh
+                      ? "已不能自行取消，请联系机构。"
+                      : "Cancellation closed. Contact the provider."}
+                  </p>
+                ) : item.occurrence_status === "scheduled" &&
+                  !!item.ends_at &&
+                  !ended &&
+                  !cancelled &&
+                  !(item.status === "confirmed" && item.subtotal_cents > 0) ? (
                   <EnrollmentActions
                     enrollmentId={item.id}
                     status={item.status}

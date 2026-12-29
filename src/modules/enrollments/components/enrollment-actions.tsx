@@ -42,7 +42,16 @@ export function EnrollmentActions({
             const res = await cancelEnrollmentAction(enrollmentId).catch(
               () => ({ ok: false }),
             );
-            if (!res.ok) setError(isZh ? "取消失败" : "Cancel failed");
+            if (!res.ok)
+              setError(
+                "error" in res && res.error === "policy"
+                  ? isZh
+                    ? "已签到或超过取消期限，请联系机构。"
+                    : "Attendance recorded or cancellation closed. Contact the provider."
+                  : isZh
+                    ? "取消失败"
+                    : "Cancel failed",
+              );
             router.refresh();
           });
         }}

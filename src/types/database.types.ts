@@ -220,19 +220,31 @@ export type Database = {
         Row: {
           child_id: string;
           created_at: string;
+          expires_at: string | null;
+          frozen_at: string | null;
+          pack_id: string;
           program_id: string;
+          revision: string;
           units: number;
         };
         Insert: {
           child_id: string;
           created_at?: string;
+          expires_at?: string | null;
+          frozen_at?: string | null;
+          pack_id?: string;
           program_id: string;
+          revision?: string;
           units: number;
         };
         Update: {
           child_id?: string;
           created_at?: string;
+          expires_at?: string | null;
+          frozen_at?: string | null;
+          pack_id?: string;
           program_id?: string;
+          revision?: string;
           units?: number;
         };
         Relationships: [
@@ -254,6 +266,7 @@ export type Database = {
       };
       enrollments: {
         Row: {
+          booking_rules: Json;
           cancelled_at: string | null;
           checkout_session_id: string | null;
           child_id: string | null;
@@ -279,6 +292,7 @@ export type Database = {
           updated_at: string;
         };
         Insert: {
+          booking_rules?: Json;
           cancelled_at?: string | null;
           checkout_session_id?: string | null;
           child_id?: string | null;
@@ -304,6 +318,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          booking_rules?: Json;
           cancelled_at?: string | null;
           checkout_session_id?: string | null;
           child_id?: string | null;
@@ -817,6 +832,54 @@ export type Database = {
           },
         ];
       };
+      pack_changes: {
+        Row: {
+          actor: string | null;
+          added: number;
+          after_expiry: string | null;
+          before_expiry: string | null;
+          created_at: string;
+          id: string;
+          kind: string;
+          pack_id: string;
+        };
+        Insert: {
+          actor?: string | null;
+          added: number;
+          after_expiry?: string | null;
+          before_expiry?: string | null;
+          created_at?: string;
+          id?: string;
+          kind: string;
+          pack_id: string;
+        };
+        Update: {
+          actor?: string | null;
+          added?: number;
+          after_expiry?: string | null;
+          before_expiry?: string | null;
+          created_at?: string;
+          id?: string;
+          kind?: string;
+          pack_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "pack_changes_actor_fkey";
+            columns: ["actor"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "pack_changes_pack_id_fkey";
+            columns: ["pack_id"];
+            isOneToOne: false;
+            referencedRelation: "course_packs";
+            referencedColumns: ["pack_id"];
+          },
+        ];
+      };
       payment_records: {
         Row: {
           amount_cents: number;
@@ -1109,6 +1172,53 @@ export type Database = {
             foreignKeyName: "provider_activity_categories_provider_id_fkey";
             columns: ["provider_id"];
             isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      provider_booking_rules: {
+        Row: {
+          allow_cancel: boolean;
+          allow_leave: boolean;
+          allow_makeup: boolean;
+          cancel_hours: number | null;
+          charge_absent: boolean;
+          leave_hours: number;
+          makeup_days: number | null;
+          provider_id: string;
+          revision: string;
+          validity_days: number | null;
+        };
+        Insert: {
+          allow_cancel?: boolean;
+          allow_leave?: boolean;
+          allow_makeup?: boolean;
+          cancel_hours?: number | null;
+          charge_absent?: boolean;
+          leave_hours?: number;
+          makeup_days?: number | null;
+          provider_id: string;
+          revision?: string;
+          validity_days?: number | null;
+        };
+        Update: {
+          allow_cancel?: boolean;
+          allow_leave?: boolean;
+          allow_makeup?: boolean;
+          cancel_hours?: number | null;
+          charge_absent?: boolean;
+          leave_hours?: number;
+          makeup_days?: number | null;
+          provider_id?: string;
+          revision?: string;
+          validity_days?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "provider_booking_rules_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: true;
             referencedRelation: "providers";
             referencedColumns: ["id"];
           },
@@ -2439,6 +2549,7 @@ export type Database = {
           p_slot: string;
         };
         Returns: {
+          booking_rules: Json;
           cancelled_at: string | null;
           checkout_session_id: string | null;
           child_id: string | null;
@@ -2470,9 +2581,47 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      booking_settings: { Args: { p_org: string }; Returns: Json };
+      booking_terms: { Args: { p_slot: string }; Returns: Json };
       cancel_enrollment: {
         Args: { p_enrollment_id: string };
         Returns: {
+          booking_rules: Json;
+          cancelled_at: string | null;
+          checkout_session_id: string | null;
+          child_id: string | null;
+          confirmed_at: string | null;
+          created_at: string;
+          currency: string;
+          family_profile_id: string;
+          id: string;
+          notes: string | null;
+          occurrence_id: string;
+          payment_intent_id: string | null;
+          payment_mode: string;
+          platform_fee_cents: number;
+          program_id: string;
+          provider_id: string;
+          provider_payout_cents: number;
+          quantity: number;
+          review_id: string | null;
+          session_id: string;
+          status: string;
+          subtotal_cents: number;
+          unit_price_cents: number;
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "enrollments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      cancel_enrollment_internal: {
+        Args: { p_enrollment_id: string };
+        Returns: {
+          booking_rules: Json;
           cancelled_at: string | null;
           checkout_session_id: string | null;
           child_id: string | null;
@@ -2519,6 +2668,7 @@ export type Database = {
           p_payment_intent_id?: string;
         };
         Returns: {
+          booking_rules: Json;
           cancelled_at: string | null;
           checkout_session_id: string | null;
           child_id: string | null;
@@ -2581,6 +2731,7 @@ export type Database = {
           p_quantity?: number;
         };
         Returns: {
+          booking_rules: Json;
           cancelled_at: string | null;
           checkout_session_id: string | null;
           child_id: string | null;
@@ -2809,6 +2960,16 @@ export type Database = {
         Args: { p_payload: Json };
         Returns: undefined;
       };
+      manage_course_pack: {
+        Args: {
+          p_action: string;
+          p_days: number;
+          p_pack: string;
+          p_token: string;
+          p_units: number;
+        };
+        Returns: undefined;
+      };
       manage_lesson: {
         Args: {
           p_action: string;
@@ -2840,6 +3001,8 @@ export type Database = {
         Args: { p_payload: Json };
         Returns: undefined;
       };
+      owns_booking_rules: { Args: { p_org: string }; Returns: boolean };
+      pack_overview: { Args: { p_org?: string }; Returns: Json[] };
       program_media_is_valid: { Args: { p_media: Json }; Returns: boolean };
       program_validate_payload: {
         Args: { p_payload: Json };
@@ -3359,6 +3522,7 @@ export type Database = {
         Args: { p_record_id: string };
         Returns: string;
       };
+      read_booking_rules: { Args: { p_org: string }; Returns: Json };
       reap_claim_evidence_reservations: {
         Args: { p_claim_id: string };
         Returns: undefined;
@@ -3442,6 +3606,10 @@ export type Database = {
         Args: { p_claim_id: string; p_decision: string; p_reason?: string };
         Returns: string;
       };
+      save_booking_rules: {
+        Args: { p_org: string; p_rules: Json; p_token: string };
+        Returns: undefined;
+      };
       save_course_offer: {
         Args: {
           p_expected?: string;
@@ -3506,7 +3674,20 @@ export type Database = {
         };
         Returns: undefined;
       };
+      student_action_internal: {
+        Args: {
+          p_action: string;
+          p_id: string;
+          p_token: string;
+          p_value?: string;
+        };
+        Returns: undefined;
+      };
       student_board: {
+        Args: { p_mode: string; p_provider?: string };
+        Returns: Json[];
+      };
+      student_board_internal: {
         Args: { p_mode: string; p_provider?: string };
         Returns: Json[];
       };
@@ -3524,6 +3705,7 @@ export type Database = {
           p_waitlist: boolean;
         };
         Returns: {
+          booking_rules: Json;
           cancelled_at: string | null;
           checkout_session_id: string | null;
           child_id: string | null;

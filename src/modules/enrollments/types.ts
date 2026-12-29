@@ -1,3 +1,4 @@
+import type { Rules } from "../learning/rules";
 import { z } from "zod";
 import type { Database } from "@/types/database.types";
 
@@ -31,6 +32,7 @@ export type EnrollmentRecord = Readonly<{
   cancelled_at: string | null;
   created_at: string;
   updated_at: string;
+  booking_rules?: Rules;
   provider_name?: string;
   provider_slug?: string;
   program_title_en?: string;

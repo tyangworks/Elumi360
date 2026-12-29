@@ -17,7 +17,11 @@ begin
  assert not has_table_privilege('authenticated','public.course_packs','update');
  perform set_config('request.jwt.claim.sub',parent_user::text,true);
  select * into strict b from public.course_balances() where child='River' and course='Music Lab';
- assert b.units=4 and b.used=1 and b.booked=0;
+ assert b.units=10 and b.used=1 and b.booked=0;
+ -- Keep the legacy default absence behavior under test after a merchant opts in to charging.
+ perform set_config('request.jwt.claim.sub',manager::text,true);
+ perform public.save_booking_rules(org,'{"allow_leave":true,"leave_hours":0,"allow_makeup":true,"allow_cancel":true,"charge_absent":false}', public.read_booking_rules(org)->>'revision');
+ perform set_config('request.jwt.claim.sub',parent_user::text,true);
  assert not exists(select from public.course_balances(org));
  foreach mode in array array['trial','appointment','series','term','pack'] loop
   payload:=jsonb_build_object('activity_category_id',cat,'title_en','Example '||mode,'title_zh','课程'||mode,'course_kind',mode,'currency','CAD','price_cents',1299,'pack_size',case when mode='pack' then 1 end,'location_ids',jsonb_build_array(campus));

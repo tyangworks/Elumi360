@@ -1,3 +1,4 @@
+import { rulesSchema } from "./rules";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { StudentList } from "./list";
@@ -20,6 +21,10 @@ const row = z.object({
   token: label,
   origin: optional,
   open: z.boolean(),
+  rules: rulesSchema.optional(),
+  canLeave: z.boolean().optional(),
+  canMakeup: z.boolean().optional(),
+  canMove: z.boolean().optional(),
   options: z.array(
     z.object({
       id: z.uuid(),

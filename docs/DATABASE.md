@@ -1,5 +1,9 @@
 # Database
 
+## REL-23 · 预约规则与课时包管理
+
+20270104000000_booking_rules_and_packs.sql 新增 provider_booking_rules 和 pack_changes，启用 RLS 并拒绝客户端直写。扩展 course_packs 版本、有效期和冻结时间，enrollments.booking_rules 记录快照。操作锁定课时包后校验版本并在同一事务发出站内通知。20270104000100_leave_notification_terms.sql 区分不含补课的批假通知和自主取消。旧包不追溯设置期限。
+
 ## REL-22 · 课程定价、课时与分类
 
 20270103000000_course_plans.sql 扩展 programs.course_kind 和 pack_size，新增受 RLS 保护的 course_packs，直接读写关闭。按孩子和课程锁定开包数量。通过延迟约束校验报名、签到更正及恢复课次后的额度。更新班次时保留未变化的校区关系。新增分类按已用名称和唯一键去重。

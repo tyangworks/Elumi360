@@ -1,4 +1,5 @@
 "use client";
+import { describeRules } from "./rules";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -124,6 +125,19 @@ export function StudentList({
                 {name(r.status)} {r.state !== "none" && name(r.state)}{" "}
                 {r.status === "confirmed" && name(r.mark)}
               </p>
+              {r.rules && mode !== "teacher" && (
+                <p className="text-muted text-sm">
+                  {describeRules(r.rules, zh)}
+                </p>
+              )}
+              {makeup && r.canMakeup === false && (
+                <p>
+                  {t(
+                    "本次请假无可用补课资格或已过期。",
+                    "No makeup entitlement or the window has expired.",
+                  )}
+                </p>
+              )}
               {r.feedback && (
                 <p className="border-l-2 pl-3 whitespace-pre-wrap">
                   {r.feedback}
@@ -148,10 +162,15 @@ export function StudentList({
                         onClick={() => {
                           if (
                             confirm(
-                              t(
-                                "批准后释放原名额，家长可另选补课。",
-                                "Release this seat and allow a makeup booking?",
-                              ),
+                              r.canMakeup === false
+                                ? t(
+                                    "批准并释放名额，本次不含补课。",
+                                    "Release this place without makeup?",
+                                  )
+                                : t(
+                                    "批准后释放原名额，家长可另选补课。",
+                                    "Release this seat and allow a makeup booking?",
+                                  ),
                             )
                           )
                             save(r, "approve");
@@ -169,19 +188,26 @@ export function StudentList({
                     </Button>
                   </>
                 )}
-                {family && r.open && !r.feedback && r.state !== "pending" && (
-                  <Button
-                    disabled={pending}
-                    variant="outline"
-                    onClick={() => save(r, "request")}
-                  >
-                    {t("申请请假", "Request student leave")}
-                  </Button>
-                )}
+                {family &&
+                  r.canLeave !== false &&
+                  r.open &&
+                  !r.feedback &&
+                  r.state !== "pending" && (
+                    <Button
+                      disabled={pending}
+                      variant="outline"
+                      onClick={() => save(r, "request")}
+                    >
+                      {t("申请请假", "Request student leave")}
+                    </Button>
+                  )}
               </div>
               {family &&
-                (makeup ||
-                  (r.open && !r.feedback && r.state !== "pending")) && (
+                ((makeup && r.canMakeup !== false) ||
+                  (r.canMove !== false &&
+                    r.open &&
+                    !r.feedback &&
+                    r.state !== "pending")) && (
                   <details>
                     <summary className="cursor-pointer font-medium">
                       {makeup

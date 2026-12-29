@@ -1,4 +1,5 @@
 "use client";
+import { type Rules, describeRules } from "../../learning/rules";
 
 import { kinds, type CoursePlan } from "../../programs/offer";
 import Link from "next/link";
@@ -14,6 +15,7 @@ const subscribe = () => () => {};
 export function EnrollmentSteps({
   occurrenceId,
   existingId,
+  rules,
   plan,
   quote: q,
   locale,
@@ -21,6 +23,7 @@ export function EnrollmentSteps({
 }: {
   occurrenceId: string;
   existingId?: string;
+  rules?: Rules;
   plan?: CoursePlan;
   quote: EnrollmentQuote;
   locale: string;
@@ -72,6 +75,7 @@ export function EnrollmentSteps({
     busy.current = true;
     setFailure("");
     const data = new FormData();
+    if (rules) data.set("rules_version", rules.revision ?? "");
     if (series && plan) data.set("series", JSON.stringify(plan));
     for (const [k, v] of Object.entries({
       occurrence_id: occurrenceId,
@@ -144,6 +148,16 @@ export function EnrollmentSteps({
             {zh
               ? `每包 ${plan?.size} 课时 · 以下为整包价格。首次确认时开通，之后每次预约占用 1 课时。已有课时包以家庭档案为准。`
               : `${plan?.size} lessons per pack · Pack price below. The first confirmation activates the pack. Each booking holds one credit. Check existing balances in Family.`}
+          </p>
+        )}
+        {rules && (
+          <p className="bg-surface-muted rounded-lg p-3 text-sm">
+            {describeRules(rules, zh)}{" "}
+            {pack &&
+              rules.validity_days &&
+              (zh
+                ? `新包开通后 ${rules.validity_days} 天有效。`
+                : `New packs valid for ${rules.validity_days} days from activation.`)}
           </p>
         )}
         {series && plan && (
@@ -361,7 +375,13 @@ export function EnrollmentSteps({
           ) : null}
           {failure ? (
             <div role="alert" className="space-y-2">
-              {failure === "empty_pack" || failure === "conflict" ? (
+              {failure === "pack_blocked" ? (
+                <Link className="underline" href="/account/family#balances">
+                  {zh
+                    ? "课时包已冻结或上课时间超出有效期，请查看余额并联系机构。"
+                    : "Pack frozen or outside validity. Check balances and contact the provider."}
+                </Link>
+              ) : failure === "empty_pack" || failure === "conflict" ? (
                 <Link href="/account/family" className="underline">
                   {failure === "empty_pack"
                     ? zh
@@ -406,7 +426,8 @@ export function EnrollmentSteps({
               variant="outline"
               disabled={
                 pending ||
-                (!!failure && !["empty_pack", "conflict"].includes(failure))
+                (!!failure &&
+                  !["empty_pack", "conflict", "pack_blocked"].includes(failure))
               }
               onClick={() => {
                 setFailure("");

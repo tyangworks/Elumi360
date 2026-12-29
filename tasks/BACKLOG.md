@@ -1,5 +1,9 @@
 # 发布任务与审计发现
 
+## REL-23 · 预约规则与课时包管理
+
+REL-23 P1 依赖 REL-22。原有报名使用统一规则且课时包无法续期。涉及 learning、enrollments、课时包迁移。验收要求越权拒绝、规则不追溯、赠课和续包不重复、冻结及过期拦截和签到更正一致。测试见 test-booking-rules.sql、商家浏览器脚本和 TEST_REPORT。
+
 ## REL-22 · 课程定价、课时与分类
 
 REL-22 P1 依赖 REL-21。商家只能设为免费，家长没有课时余额。涉及 programs、sessions、enrollments、learning 及 course_plans 迁移。验收为有价课程、零价班次和继承价均可保存，连报复核和课时扣减无重复，管理员维护的类别可用于入驻。使用商家浏览器、test-course-plans.sql 和单元测试验证。

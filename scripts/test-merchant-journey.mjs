@@ -413,8 +413,29 @@ try {
     );
   const management = target + "/teaching";
   const card = (p) => p.locator("#lesson-" + lessonId);
-  stage("bind class teacher", claimant);
+  stage("booking policy", claimant);
   await claimant.goto(management);
+  await claimant.locator("#booking-rules summary").click();
+  for (const [name, value] of Object.entries({
+    leave_hours: "2",
+    makeup_days: "14",
+    cancel_hours: "1",
+    validity_days: "60",
+  }))
+    await field(claimant, name).fill(value);
+  await field(claimant, "charge_absent").check();
+  await button(claimant, "Save booking rules").click();
+  await check(
+    "select validity_days from provider_booking_rules where provider_id='" +
+      merchant +
+      "'",
+    "60",
+  );
+  await claimant.reload();
+  await expect(claimant.locator("#booking-rules")).toContainText(
+    "Absence costs one credit",
+  );
+  stage("bind class teacher", claimant);
   await card(claimant)
     .locator("select[name=teacher]")
     .selectOption(teacherId("teacher"));
@@ -453,6 +474,7 @@ try {
     await parent
       .getByRole("combobox", { name: /Child profile/ })
       .selectOption({ label: "Casey" });
+    await expect(parent.getByText(/New packs valid for 60 days/)).toBeVisible();
     await button(parent, "Review enrollment").click();
     await button(parent, "Confirm free enrollment").click();
     await parent

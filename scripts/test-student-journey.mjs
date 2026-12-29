@@ -27,7 +27,7 @@ export async function studentJourney({
   sql(`begin;insert into sessions(id,program_id,slug,title_en,title_zh,status,price_cents) select '${session}',program_id,'student-lab','Practice group','练习班','published',0 from sessions where id=(select session_id from occurrences where id='${lessonId}');
 insert into session_locations(session_id,location_id) select '${session}',location_id from occurrences where id='${lessonId}';
 insert into occurrences(id,session_id,location_id,starts_at,ends_at,timezone,status) select '${from}',session_id,location_id,starts_at+interval '2 days',ends_at+interval '2 days',timezone,status from occurrences where id='${lessonId}';
-insert into occurrences(id,session_id,location_id,starts_at,ends_at,timezone,status) select '${to}','${session}',location_id,starts_at-interval '2 hours',ends_at-interval '2 hours',timezone,status from occurrences where id='${lessonId}';
+insert into occurrences(id,session_id,location_id,starts_at,ends_at,timezone,status) select '${to}','${session}',location_id,starts_at+interval '22 hours',ends_at+interval '22 hours',timezone,status from occurrences where id='${lessonId}';
 insert into occurrence_inventory(occurrence_id,capacity) values ('${from}',2),('${to}',2);commit;`);
   stage("sibling bookings", parent);
   for (const name of ["River", "Sky"]) {
@@ -95,6 +95,12 @@ insert into occurrence_inventory(occurrence_id,capacity) values ('${from}',2),('
     "select count(*) from lesson_teaching where occurrence_id='" + to + "'",
     "1",
   );
+  // Advance only the isolated booked lesson to today's attendance window.
+  sql(
+    "update occurrences set starts_at=starts_at-interval '24 hours',ends_at=ends_at-interval '24 hours' where id='" +
+      to +
+      "'",
+  );
   await claimant.reload();
   await lesson.locator("summary").filter({ hasText: "Attendance" }).click();
   await lesson.getByText(/River/).waitFor();
@@ -132,4 +138,47 @@ insert into occurrence_inventory(occurrence_id,capacity) values ('${from}',2),('
   await expect(
     row(parent, "Sky").filter({ hasText: "Confirmed" }),
   ).toContainText("Not marked");
+
+  stage("pack history and validity", claimant);
+  const pack = claimant.locator('[data-balance="River"]');
+  const parentPack = parent.locator('[data-balance="River"]');
+  const query =
+    " from course_packs b join family_children c on c.id=b.child_id where c.display_name='River'";
+  async function adjust(kind, action, units, days) {
+    await claimant.goto(management);
+    await pack.getByText("Manage pack", { exact: true }).click();
+    await field(pack, "pack_action").selectOption(kind);
+    if (units) await field(pack, "units").fill(String(units));
+    if (days) await field(pack, "days").fill(String(days));
+    const rev = sql("select revision" + query);
+    await button(pack, action).click();
+    await expect
+      .poll(() => sql("select revision" + query), { timeout: 16000 })
+      .not.toBe(rev);
+  }
+  await adjust("gift", "Gift", 2);
+  await adjust("freeze", "Freeze");
+  await parent.reload();
+  await expect(parentPack).toContainText("Available 0");
+  await expect(parentPack).toContainText("Frozen");
+  await adjust("resume", "Resume");
+  await adjust("extend", "Extend", 0, 10);
+  await check("select units" + query, "6");
+  // Advance expiry in the isolated test database only.
+  sql(
+    "update course_packs set expires_at=now()-interval '1 hour' where pack_id=(select b.pack_id" +
+      query +
+      ")",
+  );
+  await parent.reload();
+  await expect(parentPack).toContainText("Expired");
+  await expect(parentPack).toContainText("Available 0");
+  await adjust("renew", "Renew", 4, 30);
+  await parent.reload();
+  await expect(parentPack).toContainText("Remaining 9");
+  await expect(parentPack).toContainText("Available 9");
+  await expect(parentPack).toContainText("Renew +4");
+  await expect(parent.locator('[data-balance="Sky"]')).toContainText(
+    "Reserved 1",
+  );
 }

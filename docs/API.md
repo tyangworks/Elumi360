@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-23 · 预约规则与课时包管理
+
+booking_settings 与 save_booking_rules 供机构负责人读取或保存规则。booking_terms 返回报名页规则。pack_overview 返回本人家庭或有权管理的机构课时和变更记录。manage_course_pack 要求负责人身份和当前版本，支持 renew、gift、extend、freeze、resume。过期版本拒绝写入。内部取消及学员函数已撤销客户端执行权限。
+
 ## REL-22 · 课程定价、课时与分类
 
 save_course_offer 在课程或班次保存事务中处理价格、币种和课程形式。course_plan 返回同班连报范围，book_course_series 在提交时比对复核快照并逐次调用既有免费报名，任一失败整组回滚。course_balances 仅返回当前家庭或可管理机构的课时统计。

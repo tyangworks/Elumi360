@@ -1,3 +1,4 @@
+import { rulesSchema } from "@/modules/learning/rules";
 import { planSchema } from "@/modules/programs/offer";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -20,7 +21,7 @@ export default async function EnrollPage({
   const claims = await getVerifiedAuthClaims();
   if (!claims) redirect(authLink("/sign-in", `/enroll/${id}`));
   const client = await createSupabaseServerClient();
-  const [{ locale, messages }, quote, family, existing, plan] =
+  const [{ locale, messages }, quote, family, existing, plan, terms] =
     await Promise.all([
       getRequestMessages(),
       client.rpc("enrollment_quote", { p_occurrence: id }).maybeSingle(),
@@ -35,7 +36,9 @@ export default async function EnrollPage({
         .limit(1)
         .maybeSingle(),
       client.rpc("course_plan", { p_slot: id }),
+      client.rpc("booking_terms", { p_slot: id }),
     ]);
+  const rules = rulesSchema.nullable().safeParse(terms.data);
   const schedule = planSchema.nullable().safeParse(plan.data);
   const zh = locale === "zh";
   return (
@@ -54,7 +57,9 @@ export default async function EnrollPage({
         <h1 className="text-3xl font-semibold">
           {zh ? "课程报名" : "Enrollment"}
         </h1>
-        {!schedule.success ||
+        {terms.error ||
+        !rules.success ||
+        !schedule.success ||
         plan.error ||
         quote.error ||
         family.error ||
@@ -78,6 +83,7 @@ export default async function EnrollPage({
             key={id}
             occurrenceId={id}
             existingId={existing.data?.id}
+            rules={rules.data ?? undefined}
             plan={schedule.data ?? undefined}
             quote={quote.data}
             locale={locale}

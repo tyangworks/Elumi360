@@ -25,6 +25,19 @@ export async function createEnrollmentAction(formData: FormData): Promise<{
   if (!parsed.success) return { ok: false, error: "invalid_input" };
   const review = parsed.data;
   const client = await createSupabaseServerClient();
+  if (formData.has("rules_version")) {
+    const { data, error } = await client.rpc("booking_terms", {
+      p_slot: review.occurrence_id,
+    });
+    if (
+      error ||
+      !data ||
+      typeof data !== "object" ||
+      Array.isArray(data) ||
+      (data.revision ?? "") !== formData.get("rules_version")
+    )
+      return { ok: false, error: "review_changed" };
+  }
   let series;
   if (formData.has("series")) {
     try {
@@ -59,17 +72,19 @@ export async function createEnrollmentAction(formData: FormData): Promise<{
     return {
       ok: false,
       error:
-        error?.code === "P0022"
-          ? "empty_pack"
-          : error?.code === "23P01"
-            ? "conflict"
-            : error?.code === "23505"
-              ? "duplicate_child"
-              : error?.code === "P0001"
-                ? "review_changed"
-                : error?.code === "P0002"
-                  ? "checkout_unavailable"
-                  : "enrollment_failed",
+        error?.code === "P0023" || error?.code === "P0024"
+          ? "pack_blocked"
+          : error?.code === "P0022"
+            ? "empty_pack"
+            : error?.code === "23P01"
+              ? "conflict"
+              : error?.code === "23505"
+                ? "duplicate_child"
+                : error?.code === "P0001"
+                  ? "review_changed"
+                  : error?.code === "P0002"
+                    ? "checkout_unavailable"
+                    : "enrollment_failed",
     };
   revalidatePath("/account/family");
   revalidatePath("/account/enrollments");
@@ -143,7 +158,12 @@ export async function cancelEnrollmentAction(
     p_enrollment_id: enrollmentId,
   });
 
-  if (error || !cancelled) return { ok: false, error: "cancel_failed" };
+  if (error || !cancelled)
+    return {
+      ok: false,
+      error: error?.code === "P0025" ? "policy" : "cancel_failed",
+    };
+  revalidatePath("/account/family");
   revalidatePath(`/provider/${cancelled.provider_id}/enrollments`);
   revalidatePath(`/provider/${cancelled.provider_id}/inventory`);
   revalidatePath("/account/enrollments");

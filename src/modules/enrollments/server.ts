@@ -1,3 +1,4 @@
+import { rulesSchema } from "../learning/rules";
 import "server-only";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -17,7 +18,7 @@ import type {
 import type { EnrollmentRecord, PaymentRecord } from "./types";
 
 const SELECT_ENROLLMENT =
-  "id,family_profile_id,child_id,provider_id,program_id,session_id,occurrence_id,status,quantity,unit_price_cents,subtotal_cents,platform_fee_cents,provider_payout_cents,currency,payment_mode,payment_intent_id,checkout_session_id,notes,confirmed_at,cancelled_at,created_at,updated_at,providers(name,slug),programs(title_en,title_zh),sessions(title_en,title_zh),family_children(display_name),occurrences(starts_at,ends_at,timezone,status,session_locations(locations(name,address_line1,city)))";
+  "id,family_profile_id,child_id,provider_id,program_id,session_id,occurrence_id,status,quantity,unit_price_cents,subtotal_cents,platform_fee_cents,provider_payout_cents,currency,payment_mode,payment_intent_id,checkout_session_id,notes,confirmed_at,cancelled_at,created_at,updated_at,booking_rules,providers(name,slug),programs(title_en,title_zh),sessions(title_en,title_zh),family_children(display_name),occurrences(starts_at,ends_at,timezone,status,session_locations(locations(name,address_line1,city)))";
 
 function mapEnrollmentRow(row: RawEnrollmentRow): EnrollmentRecord {
   return {
@@ -43,6 +44,7 @@ function mapEnrollmentRow(row: RawEnrollmentRow): EnrollmentRecord {
     cancelled_at: row.cancelled_at,
     created_at: row.created_at,
     updated_at: row.updated_at,
+    booking_rules: rulesSchema.parse(row.booking_rules ?? {}),
     provider_name: row.providers?.name,
     provider_slug: row.providers?.slug,
     program_title_en: row.programs?.title_en,
@@ -205,6 +207,7 @@ type RawEnrollmentRow = {
   cancelled_at: string | null;
   created_at: string;
   updated_at: string;
+  booking_rules?: unknown;
   providers?: { name?: string; slug?: string } | null;
   programs?: { title_en?: string; title_zh?: string } | null;
   sessions?: { title_en?: string; title_zh?: string } | null;

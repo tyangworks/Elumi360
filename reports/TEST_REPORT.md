@@ -1,5 +1,15 @@
 # 质量基线 · 2026-12-26
 
+## REL-23 · 预约规则与课时包管理
+
+候选为基于 5c728dd 引入本节的提交。npm run build、npm run typecheck、npm run lint 通过。隔离 Supabase 与生产构建执行 MERCHANT_LOCAL_TEST=isolated node scripts/test-merchant-journey.mjs，一次通过。机构负责人保存提前 2 小时请假、14 天补课、提前 1 小时取消、缺席扣课和 60 天有效期。家长端核对规则后预约，完成请假审批、补课、转班、签到、反馈。4 节开包用 1，赠 2，冻结、解冻、延期 10 天，过期后续 4 节 30 天，剩余 9。课次推进和到期时间由隔离夹具控制，没有等待自然到期，没有真实交易。
+
+psql 在隔离库运行 test-booking-rules.sql、test-course-plans.sql、test-student.sql、test-teaching.sql 和 test-free-enrollment.sql，事务回滚均通过。覆盖旧规则快照、超时取消、超期补课、越权赠课、冻结暂停有效期、过期预约、重复写入。调整不含补课的通知后重新跑预约规则及学员 SQL 通过。
+
+npm run test:e2e -- --reporter=line 首次 18/20，浏览器页面崩溃，系统可用物理内存一度约 23 MB。关闭已用完的隔离存储容器后原配置重跑 20/20，26 秒。未宣称远端 CI 或线上带账号验收。
+
+npm test -- --maxWorkers=2 通过 85 个文件 366 项。jsdom 两次提示未实现跨文档导航。
+
 ## REL-22 · 课程定价、课时与分类
 
 基于 c3f3e03 引入本节的候选提交。npm run typecheck、npm run lint、npm run build 均通过。npm test -- --maxWorkers=3 通过 84 个文件 363 项，jsdom 提示两次未实现跨文档导航。
