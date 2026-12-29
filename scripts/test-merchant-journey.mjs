@@ -11,7 +11,7 @@ assert.equal(
   }).trim(),
   "none",
 );
-const sql = (q) =>
+const executeSql = (q) =>
   execFileSync(
     "podman",
     [
@@ -29,6 +29,16 @@ const sql = (q) =>
     ],
     { input: q, encoding: "utf8" },
   ).trim();
+// Only retry a transport failure before the container command can start.
+function sql(query) {
+  try {
+    return executeSql(query);
+  } catch (error) {
+    if (!String(error.stderr).includes("ssh: handshake failed")) throw error;
+    console.warn("Retrying Podman after SSH handshake failure");
+    return executeSql(query);
+  }
+}
 // Never reuse profiles or grant roles outside a disposable test stack.
 assert.equal(
   sql(
@@ -643,6 +653,20 @@ try {
     check,
   });
   await substitute.close();
+  await (
+    await import("./test-admissions-journey.mjs")
+  ).admissionsJourney({
+    parent,
+    claimant,
+    childProfile,
+    sql,
+    stage,
+    button,
+    field,
+    lessonId,
+    management,
+    check,
+  });
   stage("unrelated merchant denied", owner);
   await owner.goto(target + "/enrollments");
   await owner.waitForURL(/provider\?provider=all/);
@@ -739,7 +763,7 @@ try {
   console.log(
     e.stack
       ?.split("\n")
-      .filter((x) => /test-(merchant|student)-journey.mjs/.test(x))
+      .filter((x) => /test-(merchant|student|admissions)-journey.mjs/.test(x))
       .slice(-2),
   );
   process.exitCode = 1;

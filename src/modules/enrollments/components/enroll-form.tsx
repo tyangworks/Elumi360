@@ -37,7 +37,7 @@ export function EnrollmentSteps({
   const zh = locale === "zh";
   const [series, setSeries] = useState(false);
   const pack = plan?.kind === "pack",
-    needsChild = pack || series;
+    needsChild = pack || series || plan?.kind === "trial";
   const [review, setReview] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [child, setChild] = useState("");
@@ -299,7 +299,15 @@ export function EnrollmentSteps({
               </label>
             )}
           {needsChild && (
-            <p>{zh ? "请为孩子单独报名。" : "Select a child to continue."}</p>
+            <p>
+              {childrenOptions.length
+                ? zh
+                  ? "请为孩子单独报名。"
+                  : "Select a child to continue."
+                : zh
+                  ? "请先在家庭档案添加孩子，再返回此处报名。"
+                  : "Add a child in Family first, then return to complete enrollment."}
+            </p>
           )}
           {childrenOptions.length ? (
             <label className="block">
@@ -320,7 +328,15 @@ export function EnrollmentSteps({
                   if (e.target.value) setQuantity("1");
                 }}
               >
-                <option value="">{zh ? "不关联" : "None"}</option>
+                <option value="">
+                  {needsChild
+                    ? zh
+                      ? "请选择孩子"
+                      : "Select a child"
+                    : zh
+                      ? "不关联"
+                      : "None"}
+                </option>
                 {childrenOptions.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.display_name}

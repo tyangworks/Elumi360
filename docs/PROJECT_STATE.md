@@ -1,5 +1,9 @@
 # Elumi360 Project State
 
+## REL-24 · 学员与招生
+
+机构导航新增“学员与招生”，负责人可配置续费提醒。`scripts/test-merchant-journey.mjs` 调用 `scripts/test-admissions-journey.mjs`，仅在隔离数据库运行。线上测试环境不写入合成学员。
+
 ## REL-23 · 预约规则与课时包管理
 
 基于 5c728dd。机构负责人从机构工作台的教师排班与签到页设置预约规则、管理已有课时包。家庭档案的课时区显示生效状态、东部时间到期日、变更记录和余额。手工续包不处理收款。

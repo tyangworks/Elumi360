@@ -248,6 +248,11 @@ export function ProviderNavigation({
           icon: "overview",
         },
         {
+          href: `${base}/students`,
+          label: isZh ? "学员与招生" : "Students & admissions",
+          icon: "users",
+        },
+        {
           href: `${base}/enrollments`,
           label: isZh ? "报名名单" : "Enrollments",
           icon: "users",

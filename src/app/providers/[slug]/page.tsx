@@ -119,6 +119,11 @@ export default async function ProviderDetailPage({
 
   const requestTime = new Date().getTime();
   const byProgram = new Map(programs.programs.map((p) => [p.id, p]));
+  const trialSessions = new Set(
+    sessions.sessions
+      .filter((s) => byProgram.get(s.program_id)?.course_kind === "trial")
+      .map((s) => s.id),
+  );
   const sessionFees = new Map(
     sessions.sessions.map((session) => {
       const p = byProgram.get(session.program_id);
@@ -500,9 +505,13 @@ export default async function ProviderDetailPage({
                                 ? locale === "zh"
                                   ? "查看候补"
                                   : "View waitlist"
-                                : locale === "zh"
-                                  ? "立即报名"
-                                  : "Enroll"}
+                                : trialSessions.has(item.session_id)
+                                  ? locale === "zh"
+                                    ? "预约试听"
+                                    : "Book trial"
+                                  : locale === "zh"
+                                    ? "立即报名"
+                                    : "Enroll"}
                             </Link>
                           ) : (
                             <p className="text-muted mt-2">

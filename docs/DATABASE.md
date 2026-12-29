@@ -1,5 +1,9 @@
 # Database
 
+## REL-24 · 学员与招生
+
+迁移 `20270105000000_admissions.sql` 增加 admission_events、renewal_settings、admission_alerts，开启 RLS，客户端无直接表权限。公开的三个受限 RPC 负责读写，其他函数仅由数据库触发器和 pg_cron 调用。咨询更新仅授权回复字段和状态。定时任务 `elumi-admissions-hourly` 依赖 pg_cron，部署后检查 cron.job 和 job_run_details。无历史订单改写。
+
 ## REL-23 · 预约规则与课时包管理
 
 20270104000000_booking_rules_and_packs.sql 新增 provider_booking_rules 和 pack_changes，启用 RLS 并拒绝客户端直写。扩展 course_packs 版本、有效期和冻结时间，enrollments.booking_rules 记录快照。操作锁定课时包后校验版本并在同一事务发出站内通知。20270104000100_leave_notification_terms.sql 区分不含补课的批假通知和自主取消。旧包不追溯设置期限。

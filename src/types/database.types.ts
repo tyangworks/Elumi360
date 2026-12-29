@@ -135,6 +135,86 @@ export type Database = {
           },
         ];
       };
+      admission_alerts: {
+        Row: {
+          created_at: string;
+          key: string;
+        };
+        Insert: {
+          created_at?: string;
+          key: string;
+        };
+        Update: {
+          created_at?: string;
+          key?: string;
+        };
+        Relationships: [];
+      };
+      admission_events: {
+        Row: {
+          actor: string | null;
+          closed: boolean;
+          created_at: string;
+          due: string | null;
+          family_id: string;
+          id: string;
+          note: string;
+          provider_id: string;
+          slot: string | null;
+        };
+        Insert: {
+          actor?: string | null;
+          closed?: boolean;
+          created_at?: string;
+          due?: string | null;
+          family_id: string;
+          id?: string;
+          note: string;
+          provider_id: string;
+          slot?: string | null;
+        };
+        Update: {
+          actor?: string | null;
+          closed?: boolean;
+          created_at?: string;
+          due?: string | null;
+          family_id?: string;
+          id?: string;
+          note?: string;
+          provider_id?: string;
+          slot?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "admission_events_actor_fkey";
+            columns: ["actor"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admission_events_family_id_fkey";
+            columns: ["family_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admission_events_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "admission_events_slot_fkey";
+            columns: ["slot"];
+            isOneToOne: false;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       class_leads: {
         Row: {
           campus_id: string;
@@ -2022,6 +2102,35 @@ export type Database = {
         };
         Relationships: [];
       };
+      renewal_settings: {
+        Row: {
+          days_left: number | null;
+          low_units: number | null;
+          provider_id: string;
+          revision: string;
+        };
+        Insert: {
+          days_left?: number | null;
+          low_units?: number | null;
+          provider_id: string;
+          revision?: string;
+        };
+        Update: {
+          days_left?: number | null;
+          low_units?: number | null;
+          provider_id?: string;
+          revision?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "renewal_settings_provider_id_fkey";
+            columns: ["provider_id"];
+            isOneToOne: true;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       session_locations: {
         Row: {
           created_at: string;
@@ -2540,6 +2649,19 @@ export type Database = {
         Args: { p_locations: Json; p_provider_id: string };
         Returns: number;
       };
+      admission_board: { Args: { p_org: string }; Returns: Json };
+      admission_followup: {
+        Args: {
+          p_closed: boolean;
+          p_due: string;
+          p_family: string;
+          p_note: string;
+          p_org: string;
+          p_revision: string;
+          p_slot: string;
+        };
+        Returns: undefined;
+      };
       book_course_series: {
         Args: {
           p_child: string;
@@ -3003,6 +3125,10 @@ export type Database = {
       };
       owns_booking_rules: { Args: { p_org: string }; Returns: boolean };
       pack_overview: { Args: { p_org?: string }; Returns: Json[] };
+      process_admission_alerts: {
+        Args: { p_pack?: string };
+        Returns: undefined;
+      };
       program_media_is_valid: { Args: { p_media: Json }; Returns: boolean };
       program_validate_payload: {
         Args: { p_payload: Json };
@@ -3589,6 +3715,15 @@ export type Database = {
       remove_team_access: {
         Args: { p_invite?: string; p_member?: string; p_provider: string };
         Returns: boolean;
+      };
+      renewal_rules: {
+        Args: {
+          p_days: string;
+          p_low: string;
+          p_org: string;
+          p_version: string;
+        };
+        Returns: undefined;
       };
       resolve_commission_bps: {
         Args: { p_day: string; p_provider: string };

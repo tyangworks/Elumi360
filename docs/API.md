@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-24 · 学员与招生
+
+机构页面 `/provider/[id]/students` 通过 `admission_board(p_org)` 获取家庭、咨询、已关联学员和可邀请场次。`admission_followup` 校验机构成员、家庭关系、最近记录版本和实时场次报价。`renewal_rules` 限负责人，空字符串关闭对应阈值。前端收到冲突时提示刷新，保留未提交内容。通知中心复用 `/account/notifications`。
+
 ## REL-23 · 预约规则与课时包管理
 
 booking_settings 与 save_booking_rules 供机构负责人读取或保存规则。booking_terms 返回报名页规则。pack_overview 返回本人家庭或有权管理的机构课时和变更记录。manage_course_pack 要求负责人身份和当前版本，支持 renew、gift、extend、freeze、resume。过期版本拒绝写入。内部取消及学员函数已撤销客户端执行权限。

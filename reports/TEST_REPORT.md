@@ -1,5 +1,15 @@
 # 质量基线 · 2026-12-26
 
+## REL-24 · 学员与招生
+
+npm test -- --maxWorkers=2 通过 86 个文件、368 项，jsdom 输出两条跨文档导航未实现提示。npm run typecheck、npm run lint、npm run format:check 均通过。
+
+候选为基于 d086fa4 引入本节的提交。npm run build 通过。隔离 Supabase + 本地生产构建，用 MERCHANT_LOCAL_TEST=isolated node scripts/test-merchant-journey.mjs 启动，Podman SSH 握手在报名取消、提醒重查两处中断。核实数据库状态后，使用同一隔离夹具分段恢复浏览器步骤，最终 PASS。脚本已针对命令开始前的 SSH 握手失败增加一次重试，未复跑全程单次执行。
+
+家长为已有家庭添加第四个孩子并发起咨询，机构端设 1 节余额和到期当天提醒、回复咨询、添加内部记录并邀请。测试脚本在隔离库准备免费试听与 2 节正式课包，推进课次时间。家长从站内通知分别确认，机构两次签到，手机宽度下核实转正、搜索和剩余 1/2。重复检查后家长只收到一条对应低余额通知。后续完善未点名状态和双语提示，重建后 npm run test:e2e -- --reporter=line 20/20。
+
+psql 事务回滚验证 test-admissions、test-course-plans、test-student、test-teaching、test-booking-rules、test-free-enrollment 六份脚本通过。含满班、重复邀请、过期版本、非负责人权限、到期和临期去重。未使用线上测试用户，不代表真实支付或自然定时执行已验收。
+
 ## REL-23 · 预约规则与课时包管理
 
 候选为基于 5c728dd 引入本节的提交。npm run build、npm run typecheck、npm run lint 通过。隔离 Supabase 与生产构建执行 MERCHANT_LOCAL_TEST=isolated node scripts/test-merchant-journey.mjs，一次通过。机构负责人保存提前 2 小时请假、14 天补课、提前 1 小时取消、缺席扣课和 60 天有效期。家长端核对规则后预约，完成请假审批、补课、转班、签到、反馈。4 节开包用 1，赠 2，冻结、解冻、延期 10 天，过期后续 4 节 30 天，剩余 9。课次推进和到期时间由隔离夹具控制，没有等待自然到期，没有真实交易。

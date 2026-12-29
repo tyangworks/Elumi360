@@ -60,6 +60,7 @@ test("guest invitation and teaching routes preserve the organization login conte
     "/invitations/example-link",
     "/provider/teaching",
     "/provider/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/teaching",
+    "/provider/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/students",
   ]) {
     await page.goto(path);
     await expect(page).toHaveURL(
