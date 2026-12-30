@@ -1,5 +1,9 @@
 # Database
 
+## REL-29 · 导入学员认领与多班课时
+
+依次迁移 20270109000000 和 20270109000100。旧 campus_students.id 原样保留并回填为 campus_people.id。机构内学号大小写不敏感，报名按 person、campus、class_id 去重。身份表开启 RLS 并撤销客户端直读写。认领码只存摘要，家长查询同时检查孩子归属和收件账号。调课与排课锁定学员身份，旧批量分班对已经关联或多班的学员整体回滚。
+
 ## REL-26/28 · 名册与校区管理
 
 新增 campus_rosters 与 campus_reporting 两份迁移。campus_leads 关联已接受的校区邀请，campus_students 记录初始班级与余额，campus_entries 按学员与真实 occurrence 唯一，campus_log 记录增减及操作人。四表开启 RLS、禁止客户端直接读写。受限 RPC 复核机构、校区和班级。通过 occurrence_inventory.reserved_count 保护名额。未改动家长或 Auth 数据。

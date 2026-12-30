@@ -369,6 +369,64 @@ export type Database = {
           },
         ];
       };
+      campus_people: {
+        Row: {
+          child: string | null;
+          code: string;
+          code_digest: string | null;
+          email_digest: string | null;
+          expires: string | null;
+          id: string;
+          org: string;
+          recipient: string | null;
+          version: string;
+        };
+        Insert: {
+          child?: string | null;
+          code: string;
+          code_digest?: string | null;
+          email_digest?: string | null;
+          expires?: string | null;
+          id: string;
+          org: string;
+          recipient?: string | null;
+          version?: string;
+        };
+        Update: {
+          child?: string | null;
+          code?: string;
+          code_digest?: string | null;
+          email_digest?: string | null;
+          expires?: string | null;
+          id?: string;
+          org?: string;
+          recipient?: string | null;
+          version?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campus_people_child_fkey";
+            columns: ["child"];
+            isOneToOne: false;
+            referencedRelation: "family_children";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_people_org_fkey";
+            columns: ["org"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_people_recipient_fkey";
+            columns: ["recipient"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       campus_students: {
         Row: {
           campus: string;
@@ -378,6 +436,7 @@ export type Database = {
           id: string;
           label: string;
           org: string;
+          person: string;
           revision: string;
         };
         Insert: {
@@ -388,6 +447,7 @@ export type Database = {
           id?: string;
           label: string;
           org: string;
+          person: string;
           revision?: string;
         };
         Update: {
@@ -398,6 +458,7 @@ export type Database = {
           id?: string;
           label?: string;
           org?: string;
+          person?: string;
           revision?: string;
         };
         Relationships: [
@@ -413,6 +474,13 @@ export type Database = {
             columns: ["org"];
             isOneToOne: false;
             referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_students_person_fkey";
+            columns: ["person"];
+            isOneToOne: false;
+            referencedRelation: "campus_people";
             referencedColumns: ["id"];
           },
         ];
@@ -3043,6 +3111,16 @@ export type Database = {
         };
         Returns: number;
       };
+      campus_initial_assignment: {
+        Args: {
+          p_class: string;
+          p_destination: string;
+          p_location: string;
+          p_students: string[];
+          p_target: string;
+        };
+        Returns: number;
+      };
       campus_list: { Args: never; Returns: Json };
       campus_move: {
         Args: {
@@ -3055,6 +3133,19 @@ export type Database = {
         Returns: number;
       };
       campus_page: {
+        Args: {
+          p_class: string;
+          p_location: string;
+          p_month: string;
+          p_online: boolean;
+          p_page: number;
+          p_query: string;
+          p_size: number;
+          p_slot: string;
+        };
+        Returns: Json;
+      };
+      campus_page_internal: {
         Args: {
           p_class: string;
           p_location: string;
@@ -3144,6 +3235,11 @@ export type Database = {
       claim_evidence_storage_insert_allowed: {
         Args: { p_name: string };
         Returns: boolean;
+      };
+      claim_preview: { Args: { p_code: string }; Returns: Json };
+      claim_student: {
+        Args: { p_child: string; p_code: string };
+        Returns: undefined;
       };
       cleanup_provider_claim_evidence: {
         Args: { p_claim_id: string; p_storage_path: string };
@@ -3251,6 +3347,17 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      enroll_imported: {
+        Args: {
+          p_action: string;
+          p_class: string;
+          p_destination: string;
+          p_revision: string;
+          p_student: string;
+          p_units: number;
+        };
+        Returns: undefined;
+      };
       enrollment_quote: {
         Args: { p_occurrence: string };
         Returns: {
@@ -3269,6 +3376,16 @@ export type Database = {
           unit_cents: number;
         }[];
       };
+      family_invitation: {
+        Args: {
+          p_action: string;
+          p_email: string;
+          p_student: string;
+          p_version: string;
+        };
+        Returns: string;
+      };
+      family_registrations: { Args: never; Returns: Json };
       get_admin_audit_events: {
         Args: {
           p_action?: string;

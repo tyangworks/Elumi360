@@ -1,3 +1,4 @@
+import { FamilyRecords } from "@/modules/campus/family-records";
 import { Balances } from "@/modules/learning/balances";
 import { StudentBoard } from "@/modules/learning/board";
 import Link from "next/link";
@@ -34,6 +35,10 @@ export default async function FamilyPage() {
         </p>
       </div>
 
+      <FamilyRecords
+        kids={children.map((c) => ({ id: c.id, name: c.display_name }))}
+        zh={isZh}
+      />
       <Balances locale={locale} />
       <StudentBoard mode="family" locale={locale} />
       <section className="space-y-4">

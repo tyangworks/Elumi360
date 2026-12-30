@@ -24,6 +24,8 @@ export const roster = z.object({
       name: s,
       code: s,
       balance: n.nullable(),
+      claim: s.optional(),
+      claimVersion: id.optional(),
       revision: id.nullable(),
       held: n,
       mark: s.nullable(),

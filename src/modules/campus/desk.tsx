@@ -1,4 +1,5 @@
 "use client";
+import { RegistrationTools } from "./registration-tools";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -80,7 +81,10 @@ export function Desk({
       "有学员的可约余额不足，请先续包。",
       "Insufficient available credits. Renew first.",
     ),
-    overlap: t("同班排课或教师时间冲突。", "Class or teacher overlap."),
+    overlap: t(
+      "班级、教师或学员时间冲突。",
+      "Class, teacher or student overlap.",
+    ),
   };
   function save(action: string, body: Json) {
     say("");
@@ -566,8 +570,8 @@ export function Desk({
                       ok
                         ? messages.ok
                         : t(
-                            "请检查权限。仅可调整未排课且未续包的学员，失败时整批保留。",
-                            "Check access. Only unscheduled students without renewals can move. No changes made.",
+                            "分班失败，整批保留。请检查权限、邀请和报班状态，已关联请使用单人转班。",
+                            "Check access and enrollment. Use individual transfer for linked students. No changes made.",
                           ),
                     );
                     if (ok) {
@@ -609,8 +613,8 @@ export function Desk({
                 </button>
                 <p className="text-sm">
                   {t(
-                    "仅可重新分配尚未排课、未续包的导入学员，余额随学员转移。",
-                    "Move imported students with their opening balance before scheduling or renewal.",
+                    "仅限初次分班。已邀请、关联、加报、转班、排课或续包的学员请使用单人转班。",
+                    "Initial allocation only. Use individual transfer after invitation, linking, additional enrollment, transfer, scheduling or renewal.",
                   )}
                 </p>
               </form>
@@ -641,6 +645,9 @@ export function Desk({
                       {t("剩余", "Remaining")} {r.balance} ·{" "}
                       {t("已约", "Reserved")} {r.held}
                     </p>
+                    {site.owner && r.claimVersion && r.revision && (
+                      <RegistrationTools r={r} t={t} targets={targets} />
+                    )}
                     {selected && r.mark && (
                       <div className="flex flex-wrap gap-2">
                         {["unmarked", "present", "late", "absent"].map(

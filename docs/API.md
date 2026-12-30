@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-29 · 导入学员认领与多班课时
+
+机构所有者在 `/provider/campus` 使用 `family_invitation` 生成、撤销或解除关联。家长在 `/account/family#claims` 使用 `claim_preview` 核对身份，`claim_student` 绑定自己的孩子，`family_registrations` 查询。`enroll_imported` 使用报名版本、目标校区、班级、操作和初始课时。P0021 表示跨课程转班，P0022 表示未点名，P0023 表示不能批量分班，23505 表示重复，23P01 表示冲突。
+
 ## REL-26/28 · 名册与校区管理
 
 `/provider/campus` 使用 campus_list 获取可管辖校区和班级。campus_page 按校区和班级查询，搜索按姓名或编号字面匹配，页面 25 条、导出分批 500 条。campus_change 支持授权、撤销、导入、整班排课、点名和人工续包。campus_move 仅调整未排课且未续包的导入记录。campus_summary 给机构经营报表补充导入学员出席、消课和续包数据。

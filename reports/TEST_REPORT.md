@@ -1,5 +1,11 @@
 # 质量基线 · 2026-12-26
 
+## REL-29 · 导入学员认领与多班课时
+
+候选版本为 d67d5d0 后新增两份 20270109 迁移的 REL-29 提交。Windows 隔离 Supabase，npm run build 后运行本机 next start。npm run lint、npm run typecheck、npm test -- --maxWorkers=3（88 文件 376 项）、npm run test:e2e -- --reporter=line（20 项）通过。Vitest 有两次 jsdom 导航未实现提示。
+
+隔离网关与服务器指向一次性实例，MERCHANT_LOCAL_TEST=isolated 下运行 node scripts/test-claims-journey.mjs。三个账号通过页面注册。机构、权限、两校区与课程通过 SQL 建立，课次时钟通过 SQL 推至上课时段。首轮通过，复跑遇到单一所有者约束，改用每轮新机构后扩展回归通过。验证 CSV 导入、换码、错误邮箱、关联孩子、重放拒绝、重复加报、禁止待点名转班、批量绕行拦截、新排课及调课冲突、跨课程限制、签到 4→3、跨校区承接 3、另一班保持 8、原班历史与解除关联。隔离库再用 psql -v ON_ERROR_STOP=1 执行 scripts/test-claim-rights.sql，越权关联、过期、撤销及授权检查通过并回滚。未在远端写入测试家庭。
+
 ## REL-26/28 · 名册与校区管理
 
 npm test -- --maxWorkers=3 通过 88 个文件、376 项，jsdom 两条跨文档导航提示。npm run typecheck、npm run lint、npm run build 通过。修正旅程脚本格式后 npm run format:check 全部通过。
