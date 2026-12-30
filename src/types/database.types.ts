@@ -303,6 +303,7 @@ export type Database = {
           actor: string | null;
           campus: string;
           class_id: string;
+          correction_note: string | null;
           created_at: string;
           delta: number;
           id: string;
@@ -314,6 +315,7 @@ export type Database = {
           actor?: string | null;
           campus: string;
           class_id: string;
+          correction_note?: string | null;
           created_at?: string;
           delta: number;
           id?: string;
@@ -325,6 +327,7 @@ export type Database = {
           actor?: string | null;
           campus?: string;
           class_id?: string;
+          correction_note?: string | null;
           created_at?: string;
           delta?: number;
           id?: string;
@@ -362,6 +365,39 @@ export type Database = {
           },
           {
             foreignKeyName: "campus_log_student_fkey";
+            columns: ["student"];
+            isOneToOne: false;
+            referencedRelation: "campus_students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      campus_options: {
+        Row: {
+          charge_absent: boolean;
+          slot: string;
+          student: string;
+        };
+        Insert: {
+          charge_absent: boolean;
+          slot: string;
+          student: string;
+        };
+        Update: {
+          charge_absent?: boolean;
+          slot?: string;
+          student?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campus_options_slot_fkey";
+            columns: ["slot"];
+            isOneToOne: false;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_options_student_fkey";
             columns: ["student"];
             isOneToOne: false;
             referencedRelation: "campus_students";
@@ -481,6 +517,45 @@ export type Database = {
             columns: ["person"];
             isOneToOne: false;
             referencedRelation: "campus_people";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      child_delegates: {
+        Row: {
+          accepted: string | null;
+          child: string;
+          expires: string;
+          id: string;
+          member: string;
+        };
+        Insert: {
+          accepted?: string | null;
+          child: string;
+          expires?: string;
+          id?: string;
+          member: string;
+        };
+        Update: {
+          accepted?: string | null;
+          child?: string;
+          expires?: string;
+          id?: string;
+          member?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "child_delegates_child_fkey";
+            columns: ["child"];
+            isOneToOne: false;
+            referencedRelation: "family_children";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "child_delegates_member_fkey";
+            columns: ["member"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -3232,6 +3307,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      child_access: { Args: { k: string }; Returns: boolean };
       claim_evidence_storage_insert_allowed: {
         Args: { p_name: string };
         Returns: boolean;
@@ -3283,6 +3359,16 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      correct_imported: {
+        Args: {
+          p_mark: string;
+          p_note: string;
+          p_revision: string;
+          p_slot: string;
+          p_student: string;
+        };
+        Returns: number;
       };
       course_balances: {
         Args: { p_provider?: string };
@@ -3385,6 +3471,7 @@ export type Database = {
         };
         Returns: string;
       };
+      family_learning: { Args: never; Returns: Json };
       family_registrations: { Args: never; Returns: Json };
       get_admin_audit_events: {
         Args: {
@@ -3481,6 +3568,7 @@ export type Database = {
         Args: { p_record_id: string };
         Returns: string;
       };
+      guardians: { Args: never; Returns: Json };
       has_platform_role: {
         Args: { p_role: Database["public"]["Enums"]["platform_role"] };
         Returns: boolean;
@@ -3555,6 +3643,7 @@ export type Database = {
         Args: { p_payload: Json };
         Returns: undefined;
       };
+      learning_history: { Args: { p_student: string }; Returns: Json };
       lesson_board: { Args: { p_provider?: string }; Returns: Json[] };
       lesson_notice: {
         Args: { p_id: string; p_kind: string; p_teacher?: string };
@@ -3573,6 +3662,10 @@ export type Database = {
           p_token: string;
           p_units: number;
         };
+        Returns: undefined;
+      };
+      manage_guardian: {
+        Args: { p_action: string; p_email: string; p_id: string };
         Returns: undefined;
       };
       manage_lesson: {
@@ -3614,6 +3707,10 @@ export type Database = {
       occurrence_validate_payload: {
         Args: { p_payload: Json };
         Returns: undefined;
+      };
+      offer_campus: {
+        Args: { p_class: string; p_data: Json; p_location: string };
+        Returns: number;
       };
       operations_month: {
         Args: { p_campus: string; p_month: string; p_org: string };
@@ -4212,6 +4309,7 @@ export type Database = {
         };
         Returns: string;
       };
+      registration_history: { Args: { p_student: string }; Returns: Json };
       remove_team_access: {
         Args: { p_invite?: string; p_member?: string; p_provider: string };
         Returns: boolean;
@@ -4223,6 +4321,10 @@ export type Database = {
           p_org: string;
           p_version: string;
         };
+        Returns: undefined;
+      };
+      reserve_imported: {
+        Args: { p_at: string; p_slot: string; p_student: string };
         Returns: undefined;
       };
       resolve_commission_bps: {

@@ -1,5 +1,11 @@
 # 质量基线 · 2026-12-26
 
+## REL-30 · 家庭共享与预约承接
+
+候选版本为 335ee62 后新增 20270110 三份迁移的 REL-30 提交。隔离 Supabase 实例和本机 Next 生产构建，npm run build、npm run typecheck、npm run lint、npm test -- --maxWorkers=3（88 文件 376 项，jsdom 两次导航提示）、npm run test:e2e -- --reporter=line（20 项）通过。
+
+MERCHANT_LOCAL_TEST=isolated 下运行 node scripts/test-claims-journey.mjs，三账号页面注册，SQL 设置机构、班级、角色和上课时钟。使用 submit_reviewed_enrollment 提交免费线上报名。页面导入、认领、邀请、接受共享、预约、保留原预约跨校区转班、原班点名并更正、撤销授权通过。余额按出席、缺席不扣、迟到从 3→2→3→2，另一班为 8。scripts/test-claim-rights.sql 在隔离库通过并回滚，覆盖过期、越权、旧版本、更正流水、跨来源改期冲突及权限检查。补充通知后另建三个隔离账号复跑通过，受邀监护人收到预约、转班和三次考勤共五条站内学习动态。未在远端创建测试家庭。
+
 ## REL-29 · 导入学员认领与多班课时
 
 候选版本为 d67d5d0 后新增两份 20270109 迁移的 REL-29 提交。Windows 隔离 Supabase，npm run build 后运行本机 next start。npm run lint、npm run typecheck、npm test -- --maxWorkers=3（88 文件 376 项）、npm run test:e2e -- --reporter=line（20 项）通过。Vitest 有两次 jsdom 导航未实现提示。

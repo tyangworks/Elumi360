@@ -410,8 +410,8 @@ export function Desk({
                   </summary>
                   <p>
                     {t(
-                      "为全班导入学员各占 1 个名额和 1 个可约课时，不开放额外名额。按多伦多时间。",
-                      "Reserves one seat and one credit per imported student in this class. No extra seats. Toronto time.",
+                      "默认全班排课，每人占 1 席和 1 课时。勾选家庭预约后仅预留座位，家长确认时才占课时。时间为多伦多当地时间。",
+                      "By default, each learner reserves one seat and one credit. Optional booking holds only the seat until a guardian books. Toronto time.",
                     )}
                   </p>
                   <form
@@ -425,12 +425,16 @@ export function Desk({
                             " · " +
                             title +
                             " · " +
+                            (fd.has("optional")
+                              ? t("家庭自主预约", "Optional booking")
+                              : t("全班排课", "Whole class")) +
+                            " · " +
                             fd.get("start") +
                             " · " +
                             data.enrolled,
                         )
                       )
-                        save("schedule", {
+                        save(fd.has("optional") ? "offer" : "schedule", {
                           start: String(fd.get("start")),
                           minutes: Number(fd.get("minutes")),
                         });
@@ -456,6 +460,13 @@ export function Desk({
                         name="minutes"
                         defaultValue={60}
                       />
+                    </label>
+                    <label>
+                      <input type="checkbox" name="optional" />
+                      {t(
+                        "开放家庭预约（每人预留一席，预约后才占课时）",
+                        "Optional family booking (one seat each)",
+                      )}
                     </label>
                     <button className={btn} disabled={!data.enrolled}>
                       {t("确认排课", "Schedule class")}

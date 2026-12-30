@@ -40,12 +40,19 @@ export async function change(
   )
     return "invalid";
   const db = await createSupabaseServerClient();
-  const { error } = await db.rpc("campus_change", {
-    p_location: location,
-    p_class: group,
-    p_action: action,
-    p_data: payload,
-  });
+  const { error } =
+    action === "offer"
+      ? await db.rpc("offer_campus", {
+          p_location: location,
+          p_class: group,
+          p_data: payload,
+        })
+      : await db.rpc("campus_change", {
+          p_location: location,
+          p_class: group,
+          p_action: action,
+          p_data: payload,
+        });
   if (!error) return "ok";
   return (
     (

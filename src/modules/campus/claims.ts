@@ -33,7 +33,7 @@ export async function manageRegistration(
   const [loc, group] = String(form.get("destination")).split("/");
   const units = action === "join" ? String(form.get("units")) : "0";
   if (
-    !["join", "transfer"].includes(action) ||
+    !["join", "transfer", "retain"].includes(action) ||
     !z.uuid().safeParse(loc).success ||
     !z.uuid().safeParse(group).success ||
     !/^\d{1,6}$/.test(units) ||

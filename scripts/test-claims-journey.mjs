@@ -106,7 +106,7 @@ try {
   await button(owner, "Confirm import").click();
   const row = owner.locator('[data-code="' + code + '"]'),
     panel = row.locator("details").filter({ hasText: "Enrollment options" });
-  await panel.locator("summary").click();
+  await panel.locator(":scope > summary").click();
   stage = "invite";
   await field(panel, "email").fill(email("parent"));
   await button(panel, "Create code").click();
@@ -143,13 +143,13 @@ try {
   stage = "join";
   page = owner;
   await owner.reload();
-  await panel.locator("summary").click();
+  await panel.locator(":scope > summary").click();
   await field(panel, "destination").selectOption(north + "/" + b);
   await field(panel, "units").fill("8");
   await button(panel, "Add class").click();
   await expect(panel).toContainText("Saved", { timeout: 15000 });
   await owner.reload();
-  await panel.locator("summary").click();
+  await panel.locator(":scope > summary").click();
   await field(panel, "destination").selectOption(north + "/" + b);
   await button(panel, "Add class").click();
   await expect(panel).toContainText("Already enrolled", { timeout: 15000 });
@@ -166,7 +166,7 @@ try {
   await expect.poll(() => sql(lessonQuery), { timeout: 15000 }).toBeTruthy();
   const lesson = sql(lessonQuery);
   await owner.goto(path + "&slot=" + lesson);
-  await panel.locator("summary").click();
+  await panel.locator(":scope > summary").click();
   await expect(button(panel, "Transfer with balance")).toBeDisabled();
   stage = "database safeguards";
   sql(`begin;
@@ -205,7 +205,7 @@ try {
   await button(row, "Present").click();
   await expect(row).toContainText("Remaining 3", { timeout: 15000 });
   stage = "transfer";
-  await panel.locator("summary").click();
+  await panel.locator(":scope > summary").click();
   await field(panel, "destination").selectOption(south + "/" + c);
   await button(panel, "Transfer with balance").click();
   await expect(row).toHaveCount(0, { timeout: 15000 });
@@ -220,15 +220,124 @@ try {
   await expect(cards.filter({ hasText: "Art B" })).toContainText("Remaining 8");
   await other.reload();
   await expect(other.locator("#claims article")).toHaveCount(0);
+  stage = "online enrollment";
+  const online = randomUUID();
+  sql(`begin;
+  update sessions set price_cents=0,currency='CAD' where id='${b}';
+  insert into occurrences(id,session_id,location_id,starts_at,ends_at,timezone) values('${online}','${b}','${north}',now()+interval '25 days',now()+interval '25 days 1 hour','America/Toronto');
+  insert into occurrence_inventory(occurrence_id,capacity) values('${online}',5);
+  do $enroll$
+  declare uid uuid; kid uuid; q record; saved enrollments;
+  begin
+    select id into strict uid from auth.users where email='${email("parent")}';
+    select id into strict kid from family_children where profile_id=uid;
+    perform set_config('request.jwt.claim.sub',uid::text,true);
+    select * into strict q from enrollment_quote('${online}');
+    saved:=submit_reviewed_enrollment(gen_random_uuid(),'${online}',kid::text,1,'',0,'CAD',q.starts_at,q.ends_at,false);
+    if saved.status<>'confirmed' then raise exception 'Not confirmed';end if;
+  end $enroll$;
+  commit;`);
+  stage = "share";
+  await field(parent, "kid").selectOption({ index: 1 });
+  await field(parent, "guardian").fill(email("other"));
+  await button(parent, "Invite guardian").click();
+  await expect(parent.locator("#guardians")).toContainText("Pending", {
+    timeout: 15000,
+  });
+  await other.reload();
+  await expect(other.locator("#claims article")).toHaveCount(0);
+  await button(other, "Accept invite").click();
+  await expect(other.locator("#claims article")).toHaveCount(2, {
+    timeout: 15000,
+  });
+  await expect(other.getByText(/Online · Alex · Art/)).toHaveCount(1);
+  stage = "optional booking";
+  page = owner;
+  const southPath = path.replace(north, south).replace(a, c);
+  await owner.goto(southPath);
+  await owner.getByText("Schedule imported class", { exact: true }).click();
+  await field(owner, "start").fill(
+    sql("select to_char(now()+interval '12 days','YYYY-MM-DD')||'T11:00'"),
+  );
+  await field(owner, "optional").check();
+  await button(owner, "Schedule class").click();
+  const optionQuery =
+    "select slot from campus_options co join campus_students s on s.id=co.student where s.code='" +
+    code +
+    "'";
+  await expect.poll(() => sql(optionQuery), { timeout: 15000 }).toBeTruthy();
+  const option = sql(optionQuery);
+  await other.reload();
+  await button(other, "Book lesson").click();
+  await expect(
+    other.locator("#claims article").filter({ hasText: "Piano C" }),
+  ).toContainText("Reserved 1", { timeout: 15000 });
+  stage = "retain booking";
+  await owner.reload();
+  await panel.locator(":scope > summary").click();
+  await field(panel, "destination").selectOption(north + "/" + a);
+  await button(panel, "Transfer and keep bookings").click();
+  await expect(row).toHaveCount(0, { timeout: 15000 });
+  await parent.reload();
+  const returned = cards.filter({ hasText: "Remaining 3" });
+  await expect(returned).toContainText("Reserved 1");
+  await expect(returned).toContainText("Piano C");
+  stage = "historical correction";
+  sql(
+    "update occurrences set starts_at=now()-interval '2 hours',ends_at=now()-interval '1 hour' where id='" +
+      option +
+      "'",
+  );
+  await owner.goto(path);
+  await panel.locator(":scope > summary").click();
+  await owner.getByText("Online and class history", { exact: true }).click();
+  await expect(panel).toContainText("Online · Alex · Art", { timeout: 15000 });
+  const record = panel
+    .locator("div")
+    .filter({ has: owner.locator("form:has(input[name=note])") })
+    .filter({ hasText: "Piano C" })
+    .last();
+  for (const [mark, balance] of [
+    ["present", 2],
+    ["absent", 3],
+    ["late", 2],
+  ]) {
+    await field(record, "mark").selectOption(mark);
+    await field(record, "note").fill("Verified register");
+    await button(record, "Save attendance").click();
+    await expect(row).toContainText("Remaining " + balance, { timeout: 15000 });
+    await expect(record).toContainText("· " + mark, { timeout: 15000 });
+  }
+  await parent.reload();
+  await expect(cards.filter({ hasText: "Piano C" })).toContainText(
+    "Remaining 2",
+  );
+  await expect(cards.filter({ hasText: "Art B" })).toContainText("Remaining 8");
+  assert.equal(
+    sql(
+      "select count(*) from notifications n join auth.users u on u.id=n.profile_id where u.email='" +
+        email("other") +
+        "' and n.title_en='Learning update'",
+    ),
+    "5",
+  );
+  stage = "revoke";
+  await button(parent, "End sharing").click();
+  await expect(button(parent, "End sharing")).toHaveCount(0, {
+    timeout: 15000,
+  });
+  await other.reload();
+  await expect(other.locator("#claims article")).toHaveCount(0);
+  await expect(other.getByText(/Online · Alex · Art/)).toHaveCount(0);
   stage = "unlink";
-  await owner.goto(path.replace(north, south).replace(a, c));
-  await panel.locator("summary").click();
+  await owner.goto(path);
+  await panel.locator(":scope > summary").click();
   await button(panel, "Unlink family").click();
   await expect(panel).toContainText("Invite family", { timeout: 15000 });
   await parent.reload();
   await expect(cards).toHaveCount(0);
   console.log(
-    "PASS import, reissue, recipient, link, replay, independent classes, pending lock, attendance, transfer, history, privacy",
+    "PASS import, reissue, recipient, link, replay, independent classes, pending lock, attendance, transfer, history, privacy, online, guardian booking, continuity, correction, removal",
   );
 } catch (e) {
   console.error(

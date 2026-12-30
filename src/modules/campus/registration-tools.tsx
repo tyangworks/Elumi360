@@ -1,4 +1,5 @@
 "use client";
+import { Timeline } from "./sharing";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { manageRegistration } from "./claims";
@@ -19,7 +20,18 @@ export function RegistrationTools({
   const linked = r.claim === "linked",
     pending = r.claim === "pending";
   function run(action: string, form = new FormData()) {
-    const enrollment = action === "join" || action === "transfer";
+    if (
+      action === "retain" &&
+      !confirm(
+        t(
+          "原预约保留原时间和校区，签到从转班后余额扣除，确认？",
+          "Keep original dates and locations and charge the transferred balance?",
+        ),
+      )
+    )
+      return;
+    const enrollment =
+      action === "retain" || action === "join" || action === "transfer";
     const destination = targets.find(
       (x) => x.id === form.get("destination"),
     )?.title;
@@ -28,7 +40,7 @@ export function RegistrationTools({
         ? t("加报，独立课时", "Add class with separate credits") +
           " " +
           form.get("units")
-        : action === "transfer"
+        : action === "transfer" || action === "retain"
           ? t("转班，承接剩余课时", "Transfer remaining credits") +
             " " +
             r.balance
@@ -172,14 +184,20 @@ export function RegistrationTools({
             <button value="transfer" disabled={r.held > 0}>
               {t("同课程转班并承接余额", "Transfer with balance")}
             </button>
+            {r.held > 0 && (
+              <button value="retain">
+                {t("保留原预约并转班", "Transfer and keep bookings")}
+              </button>
+            )}
             <p>
               {t(
-                "转班前须完成点名。加报或转入后从下次新排课开始。",
-                "Finish pending attendance before transfer. Newly scheduled lessons only.",
+                "已开始的课次须先点名。保留的原班预约请在下方历史记录点名。",
+                "Mark started lessons first. Use history for retained bookings.",
               )}
             </p>
           </form>
         )}
+        <Timeline student={r.id} zh={t("zh", "en") === "zh"} />
         <p role="status">{message}</p>
       </fieldset>
     </details>

@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-30 · 家庭共享与预约承接
+
+家庭页 `#guardians` 使用 guardians、manage_guardian 管理邀请、接受和终止授权。family_learning 读取线上记录，family_registrations 包含已授权的孩子与可约课次。机构 offer_campus 按名单预留座位，家庭 reserve_imported 提交报名、课次、已审阅的开始时间。enroll_imported 新增 retain 显式保留未来预约。所有者通过 registration_history 和 correct_imported 按课次版本、目标状态和原因更正。
+
 ## REL-29 · 导入学员认领与多班课时
 
 机构所有者在 `/provider/campus` 使用 `family_invitation` 生成、撤销或解除关联。家长在 `/account/family#claims` 使用 `claim_preview` 核对身份，`claim_student` 绑定自己的孩子，`family_registrations` 查询。`enroll_imported` 使用报名版本、目标校区、班级、操作和初始课时。P0021 表示跨课程转班，P0022 表示未点名，P0023 表示不能批量分班，23505 表示重复，23P01 表示冲突。
