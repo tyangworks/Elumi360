@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { guardian, reserve, history, correct } from "./shared-actions";
+import { guardian, history, correct } from "./shared-actions";
 const s = z.string(),
   b = z.boolean();
 const events = z.array(
@@ -176,59 +176,6 @@ export function Guardians({
           ))}
       <p role="status">{msg}</p>
     </fieldset>
-  );
-}
-export function Reserve({
-  student,
-  slot,
-  at,
-  zh,
-}: {
-  student: string;
-  slot: string;
-  at: string;
-  zh: boolean;
-}) {
-  const t = tr(zh),
-    router = useRouter(),
-    [busy, start] = useTransition(),
-    [msg, say] = useState("");
-  return (
-    <div>
-      {time(at)}{" "}
-      <button
-        className="rounded border p-2"
-        disabled={busy}
-        onClick={() => {
-          if (
-            confirm(
-              time(at) +
-                " · " +
-                t("预约将占用 1 课时，确认？", "Reserve one credit?"),
-            )
-          )
-            start(async () => {
-              const result = await reserve(student, slot, at);
-              say(
-                result === "ok"
-                  ? t("已预约", "Booked")
-                  : result === "23P01"
-                    ? t("与已有课程冲突", "Schedule conflict")
-                    : result === "P0020"
-                      ? t("余额不足", "Insufficient credits")
-                      : t(
-                          "请刷新并核对权限与课次",
-                          "Refresh and check access and time",
-                        ),
-              );
-              router.refresh();
-            });
-        }}
-      >
-        {t("预约上课", "Book lesson")}
-      </button>
-      <span role="status">{msg}</span>
-    </div>
   );
 }
 export function Timeline({

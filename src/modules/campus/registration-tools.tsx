@@ -1,4 +1,5 @@
 "use client";
+import { BookingPanel } from "./booking-panel";
 import { Timeline } from "./sharing";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -197,6 +198,11 @@ export function RegistrationTools({
             </p>
           </form>
         )}
+        <BookingPanel
+          student={r.id}
+          zh={t("zh", "en") === "zh"}
+          targets={targets}
+        />
         <Timeline student={r.id} zh={t("zh", "en") === "zh"} />
         <p role="status">{message}</p>
       </fieldset>

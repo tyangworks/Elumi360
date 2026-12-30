@@ -1,3 +1,4 @@
+import { bookingJourney } from "./test-booking-journey.mjs";
 import { chromium, expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -268,6 +269,11 @@ try {
   await expect.poll(() => sql(optionQuery), { timeout: 15000 }).toBeTruthy();
   const option = sql(optionQuery);
   await other.reload();
+  await other
+    .locator("#claims article")
+    .filter({ hasText: "Piano C" })
+    .locator("[data-booking] > summary")
+    .click();
   await button(other, "Book lesson").click();
   await expect(
     other.locator("#claims article").filter({ hasText: "Piano C" }),
@@ -329,6 +335,26 @@ try {
   await other.reload();
   await expect(other.locator("#claims article")).toHaveCount(0);
   await expect(other.getByText(/Online · Alex · Art/)).toHaveCount(0);
+  await bookingJourney({
+    sql,
+    stage: (label, p) => {
+      stage = label;
+      page = p;
+    },
+    button,
+    field,
+    owner,
+    parent,
+    other,
+    email,
+    code,
+    path,
+    southPath,
+    north,
+    south,
+    a,
+    c,
+  });
   stage = "unlink";
   await owner.goto(path);
   await panel.locator(":scope > summary").click();
@@ -345,7 +371,7 @@ try {
     e.name,
     e.stack
       .split("\n")
-      .filter((x) => x.includes("test-claims-journey.mjs:"))
+      .filter((x) => /test-(claims|booking)-journey\.mjs:/.test(x))
       .slice(-2),
   );
   console.error(

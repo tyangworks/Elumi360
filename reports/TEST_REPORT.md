@@ -1,5 +1,11 @@
 # 质量基线 · 2026-12-26
 
+## REL-31 · 预约、候补和课时对账
+
+候选为 251a216 后含 20270111000000 迁移的 REL-31 提交。隔离 Supabase 和本机生产构建。npm run build、npm run typecheck、npm run lint 通过。首轮同时运行 Vitest 和 Playwright 时出现 Node 内存耗尽及浏览器 ERR_INSUFFICIENT_RESOURCES，停止失效的 Vitest 运行。npm run test:e2e -- --reporter=line 单独重跑 20/20 通过。npm test -- --maxWorkers=2 重新运行 88 文件 376 项全部通过，保留 jsdom 两次导航提示。线上测试库迁移后无待应用迁移，导入报名数为 0，权限验证通过，未作为实际对账样本。
+
+MERCHANT_LOCAL_TEST=isolated 时 node scripts/test-claims-journey.mjs 调用 test-booking-journey.mjs。页面注册三个账号，SQL 准备两校区、课程、在线报名、认领前重复档案及课次时钟。真实页面操作验证保留原预约、换码、监护人共享、重复预约确认合并、两次限额排课、预约改期、加入/退出/重排候补、释放后递补一次、转班时一节取消一节换课、签到及 5→4 账实一致。两份隔离 SQL 回归 test-booking-rights.sql 和 test-claim-rights.sql 通过并回滚，包括禁止取消、截止期、满员保留原预约、跨家庭越权、重复提交、递补余额不足跳过、差额 1 的识别、已确认线上报名保留。未在远程创建测试账号。
+
 ## REL-30 · 家庭共享与预约承接
 
 候选版本为 335ee62 后新增 20270110 三份迁移的 REL-30 提交。隔离 Supabase 实例和本机 Next 生产构建，npm run build、npm run typecheck、npm run lint、npm test -- --maxWorkers=3（88 文件 376 项，jsdom 两次导航提示）、npm run test:e2e -- --reporter=line（20 项）通过。

@@ -437,6 +437,7 @@ export function Desk({
                         save(fd.has("optional") ? "offer" : "schedule", {
                           start: String(fd.get("start")),
                           minutes: Number(fd.get("minutes")),
+                          capacity: String(fd.get("capacity") || ""),
                         });
                     }}
                   >
@@ -464,9 +465,22 @@ export function Desk({
                     <label>
                       <input type="checkbox" name="optional" />
                       {t(
-                        "开放家庭预约（每人预留一席，预约后才占课时）",
-                        "Optional family booking (one seat each)",
+                        "开放家庭预约（满员可候补）",
+                        "Optional family booking with waitlist",
                       )}
+                    </label>
+                    <label>
+                      {t(
+                        "预约名额（选填，默认全班）",
+                        "Booking limit (default full class)",
+                      )}
+                      <input
+                        className={input + " block"}
+                        name="capacity"
+                        type="number"
+                        min={1}
+                        max={data.enrolled}
+                      />
                     </label>
                     <button className={btn} disabled={!data.enrolled}>
                       {t("确认排课", "Schedule class")}

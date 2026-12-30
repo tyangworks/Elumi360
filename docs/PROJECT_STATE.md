@@ -1,5 +1,9 @@
 # Elumi360 Project State
 
+## REL-31 · 预约、候补和课时对账
+
+REL-31 从 251a216 接续。/account/family 的机构记录支持家庭预约管理和流水。/provider/campus 可设名额、处理同课程逐节转班、免费未点名重复记录及对账。仅限已核验归属，继续暂停支付开发。
+
 ## REL-30 · 家庭共享与预约承接
 
 REL-30 基于 335ee62。共同监护人入口在 `/account/family#guardians`，机构在 `/provider/campus` 的学员展开区查询线上报名、本班历史和跨校区原班考勤。保留原预约转班与自动改约分开处理，目前未实现自动改约。

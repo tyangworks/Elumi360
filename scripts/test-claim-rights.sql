@@ -70,7 +70,7 @@ begin
   exception when sqlstate 'P0001' then null;end;
   update public.campus_people set child=own_child,recipient=intended where id=campus_record.person;
   select o.slot,e.revision into strict class_slot,rev from public.campus_options o join public.campus_entries e using(student,slot)
-    where o.student=campus_record.id;
+    where o.student=campus_record.id and e.mark='late';
   select occurrence_id into strict web_slot from public.enrollments where child_id=own_child;
   select starts_at into strict old_start from public.occurrences where id=class_slot;
   begin

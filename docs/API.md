@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-31 · 预约、候补和课时对账
+
+家长在已认领档案展开预约与流水。campus_statement(p_student,p_owner) 按角色返回报名版本、可选课次、原预约、重复候选和两种来源流水。manage_campus_booking 接受 book、cancel、reschedule、wait、leave，所有者另可 move、merge。操作校验课次时间、预约版本、转班版本及数据库身份。P0031 表示目标已满，P0025 表示取消规则限制。原 reserve_imported 也经统一入口。
+
 ## REL-30 · 家庭共享与预约承接
 
 家庭页 `#guardians` 使用 guardians、manage_guardian 管理邀请、接受和终止授权。family_learning 读取线上记录，family_registrations 包含已授权的孩子与可约课次。机构 offer_campus 按名单预留座位，家庭 reserve_imported 提交报名、课次、已审阅的开始时间。enroll_imported 新增 retain 显式保留未来预约。所有者通过 registration_history 和 correct_imported 按课次版本、目标状态和原因更正。

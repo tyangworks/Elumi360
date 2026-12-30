@@ -20,25 +20,6 @@ export async function guardian(idValue: string, action: string, email = "") {
     })
   ).error;
 }
-export async function reserve(student: string, slot: string, at: string) {
-  if (
-    !id.safeParse(student).success ||
-    !id.safeParse(slot).success ||
-    !z.iso.datetime({ offset: true }).safeParse(at).success ||
-    !(await getVerifiedAuthClaims())
-  )
-    return "invalid";
-  const db = await createSupabaseServerClient();
-  return (
-    (
-      await db.rpc("reserve_imported", {
-        p_student: student,
-        p_slot: slot,
-        p_at: at,
-      })
-    ).error?.code ?? "ok"
-  );
-}
 export async function history(student: string) {
   if (!id.safeParse(student).success || !(await getVerifiedAuthClaims()))
     return null;

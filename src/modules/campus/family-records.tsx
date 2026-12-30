@@ -1,4 +1,5 @@
-import { Guardians, Reserve, Timeline } from "./sharing";
+import { BookingPanel } from "./booking-panel";
+import { Guardians, Timeline } from "./sharing";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { ClaimForm } from "./claim-form";
@@ -89,15 +90,7 @@ export async function FamilyRecords({
                 {t("剩余", "Remaining")} {r.balance} · {t("已约", "Reserved")}{" "}
                 {r.held} · {t("可约", "Available")} {r.balance - r.held}
               </p>
-              {r.options.map((o) => (
-                <Reserve
-                  key={o.slot}
-                  student={r.id}
-                  slot={o.slot}
-                  at={o.at}
-                  zh={zh}
-                />
-              ))}
+              <BookingPanel student={r.id} zh={zh} />
               <details>
                 <summary className="cursor-pointer text-teal-800">
                   {t(
