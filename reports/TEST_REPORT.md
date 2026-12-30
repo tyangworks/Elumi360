@@ -1,5 +1,11 @@
 # 质量基线 · 2026-12-26
 
+## REL-32 · 调账审批、档案合并与停课补课
+
+候选为 5d76465 后包含 20270112 两份迁移的 REL-32 提交。隔离 Supabase，npm run build 后以 next start 启动本机服务。MERCHANT_LOCAL_TEST=isolated 下运行 node scripts/test-controls-journey.mjs，三账号页面注册，使用 SQL 设置测试机构、已认领档案、校区授权、余额差异和课次时钟。首次测试发现未邀请的档案返回空标记导致候选列表不可用，新增 review_flags 修复。一次运行因内存不足停止，关闭测试实例、确认无其他容器运行后重启 Podman 运行环境并复跑通过。
+
+浏览器验收包括合并后家庭记录 1→2、撤销后 2→1、调账 5→4→6、15 分钟候补确认、顺延 9 天冲突回滚、改为 7 天后两节补课与两条站内通知、补课签到后余额 5 且已约 1。node scripts/test-claims-journey.mjs 复跑原认领、预约、转班与纠错流程通过。隔离库执行 test-control-rights.sql、test-claim-rights.sql、test-booking-rights.sql 均通过并回滚。覆盖自批、版本过期、余额不足、已认领副档阻止合并、超时拒绝及释放。npm run test:e2e -- --reporter=line 通过 20 项。npm test -- --maxWorkers=2 通过 88 文件 376 项（保留两条 jsdom 导航提示），npm run typecheck 通过。远程测试库未写入测试家庭，导入报名数为 0，已核对 cron 任务启用和客户端权限。
+
 ## REL-31 · 预约、候补和课时对账
 
 候选为 251a216 后含 20270111000000 迁移的 REL-31 提交。隔离 Supabase 和本机生产构建。npm run build、npm run typecheck、npm run lint 通过。首轮同时运行 Vitest 和 Playwright 时出现 Node 内存耗尽及浏览器 ERR_INSUFFICIENT_RESOURCES，停止失效的 Vitest 运行。npm run test:e2e -- --reporter=line 单独重跑 20/20 通过。npm test -- --maxWorkers=2 重新运行 88 文件 376 项全部通过，保留 jsdom 两次导航提示。线上测试库迁移后无待应用迁移，导入报名数为 0，权限验证通过，未作为实际对账样本。

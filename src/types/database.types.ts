@@ -215,6 +215,52 @@ export type Database = {
           },
         ];
       };
+      campus_closures: {
+        Row: {
+          created_at: string | null;
+          operator: string | null;
+          original: string;
+          reason: string;
+          replacement: string | null;
+        };
+        Insert: {
+          created_at?: string | null;
+          operator?: string | null;
+          original: string;
+          reason: string;
+          replacement?: string | null;
+        };
+        Update: {
+          created_at?: string | null;
+          operator?: string | null;
+          original?: string;
+          reason?: string;
+          replacement?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campus_closures_operator_fkey";
+            columns: ["operator"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_closures_original_fkey";
+            columns: ["original"];
+            isOneToOne: true;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_closures_replacement_fkey";
+            columns: ["replacement"];
+            isOneToOne: true;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       campus_entries: {
         Row: {
           actor: string | null;
@@ -378,16 +424,19 @@ export type Database = {
       campus_options: {
         Row: {
           charge_absent: boolean;
+          grace: number;
           slot: string;
           student: string;
         };
         Insert: {
           charge_absent: boolean;
+          grace?: number;
           slot: string;
           student: string;
         };
         Update: {
           charge_absent?: boolean;
+          grace?: number;
           slot?: string;
           student?: string;
         };
@@ -469,6 +518,7 @@ export type Database = {
       campus_queue: {
         Row: {
           child: string | null;
+          deadline: string | null;
           queued_at: string;
           requested_by: string | null;
           slot: string;
@@ -477,6 +527,7 @@ export type Database = {
         };
         Insert: {
           child?: string | null;
+          deadline?: string | null;
           queued_at?: string;
           requested_by?: string | null;
           slot: string;
@@ -485,6 +536,7 @@ export type Database = {
         };
         Update: {
           child?: string | null;
+          deadline?: string | null;
           queued_at?: string;
           requested_by?: string | null;
           slot?: string;
@@ -810,6 +862,83 @@ export type Database = {
           },
         ];
       };
+      credit_reviews: {
+        Row: {
+          before_units: number;
+          campus: string;
+          created_at: string | null;
+          decided_at: string | null;
+          decision: string;
+          delta: number;
+          id: string;
+          ledger: number;
+          reason: string;
+          requested: string | null;
+          reviewer: string | null;
+          revision: string;
+          student: string;
+        };
+        Insert: {
+          before_units: number;
+          campus: string;
+          created_at?: string | null;
+          decided_at?: string | null;
+          decision?: string;
+          delta: number;
+          id?: string;
+          ledger: number;
+          reason: string;
+          requested?: string | null;
+          reviewer?: string | null;
+          revision: string;
+          student: string;
+        };
+        Update: {
+          before_units?: number;
+          campus?: string;
+          created_at?: string | null;
+          decided_at?: string | null;
+          decision?: string;
+          delta?: number;
+          id?: string;
+          ledger?: number;
+          reason?: string;
+          requested?: string | null;
+          reviewer?: string | null;
+          revision?: string;
+          student?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "credit_reviews_campus_fkey";
+            columns: ["campus"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "credit_reviews_requested_fkey";
+            columns: ["requested"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "credit_reviews_reviewer_fkey";
+            columns: ["reviewer"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "credit_reviews_student_fkey";
+            columns: ["student"];
+            isOneToOne: false;
+            referencedRelation: "campus_students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       enrollment_agents: {
         Row: {
           agent: string | null;
@@ -1096,6 +1225,71 @@ export type Database = {
             columns: ["provider_id"];
             isOneToOne: false;
             referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      identity_links: {
+        Row: {
+          created_at: string | null;
+          id: string;
+          main: string;
+          operator: string | null;
+          reason: string;
+          registrations: string[];
+          reversed_at: string | null;
+          reversed_by: string | null;
+          secondary: string;
+        };
+        Insert: {
+          created_at?: string | null;
+          id?: string;
+          main: string;
+          operator?: string | null;
+          reason: string;
+          registrations: string[];
+          reversed_at?: string | null;
+          reversed_by?: string | null;
+          secondary: string;
+        };
+        Update: {
+          created_at?: string | null;
+          id?: string;
+          main?: string;
+          operator?: string | null;
+          reason?: string;
+          registrations?: string[];
+          reversed_at?: string | null;
+          reversed_by?: string | null;
+          secondary?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "identity_links_main_fkey";
+            columns: ["main"];
+            isOneToOne: false;
+            referencedRelation: "campus_people";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "identity_links_operator_fkey";
+            columns: ["operator"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "identity_links_reversed_by_fkey";
+            columns: ["reversed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "identity_links_secondary_fkey";
+            columns: ["secondary"];
+            isOneToOne: false;
+            referencedRelation: "campus_people";
             referencedColumns: ["id"];
           },
         ];
@@ -3362,6 +3556,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      campus_review: { Args: { p_student: string }; Returns: Json };
       campus_space: { Args: { lesson: string }; Returns: number };
       campus_statement: {
         Args: { p_owner: boolean; p_student: string };
@@ -3454,6 +3649,14 @@ export type Database = {
       cleanup_provider_claim_evidence: {
         Args: { p_claim_id: string; p_storage_path: string };
         Returns: boolean;
+      };
+      close_and_replace: {
+        Args: { p_class: string; p_data: Json; p_site: string };
+        Returns: number;
+      };
+      closure_choices: {
+        Args: { p_class: string; p_site: string };
+        Returns: Json;
       };
       confirm_enrollment_payment: {
         Args: {
@@ -3566,6 +3769,14 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      current_campus_lead: {
+        Args: { site: string; who: string };
+        Returns: boolean;
+      };
+      decide_credits: {
+        Args: { p_data: Json; p_student: string };
+        Returns: undefined;
       };
       enroll_imported: {
         Args: {
@@ -3703,6 +3914,10 @@ export type Database = {
         Args: { p_record_id: string };
         Returns: string;
       };
+      group_identity: {
+        Args: { p_data: Json; p_student: string };
+        Returns: undefined;
+      };
       guardians: { Args: never; Returns: Json };
       has_platform_role: {
         Args: { p_role: Database["public"]["Enums"]["platform_role"] };
@@ -3778,7 +3993,15 @@ export type Database = {
         Args: { p_payload: Json };
         Returns: undefined;
       };
+      is_campus_owner: {
+        Args: { org_id: string; who: string };
+        Returns: boolean;
+      };
       learning_history: { Args: { p_student: string }; Returns: Json };
+      learning_notice: {
+        Args: { en: string; sid: string; zh: string };
+        Returns: undefined;
+      };
       lesson_board: { Args: { p_provider?: string }; Returns: Json[] };
       lesson_notice: {
         Args: { p_id: string; p_kind: string; p_teacher?: string };
@@ -4631,6 +4854,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      sweep_campus_offers: { Args: never; Returns: undefined };
       take_campus_seat: {
         Args: { kind: string; lesson: string; sid: string; starts: string };
         Returns: undefined;

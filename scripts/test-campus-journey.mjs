@@ -81,7 +81,9 @@ export async function campusJourney({
   const student = p.locator('[data-code="ST00001"]');
   await button(student, "Present").click();
   await expect(student).toContainText("Remaining 3", { timeout: 15000 });
-  await student.locator("summary").click();
+  await student
+    .getByText("Manual renewal (no charge)", { exact: true })
+    .click();
   await field(student, "units").fill("2");
   await button(student, "Confirm renewal").click();
   await expect(student).toContainText("Remaining 5", { timeout: 15000 });

@@ -1,5 +1,6 @@
 "use client";
 import { RegistrationTools } from "./registration-tools";
+import { Controls, Closures } from "./controls";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -333,6 +334,14 @@ export function Desk({
             </div>
             {!f.p_online && (
               <div className={box}>
+                {site.owner && (
+                  <Closures
+                    key={site.id + f.p_class}
+                    site={site.id}
+                    group={f.p_class}
+                    zh={zh}
+                  />
+                )}
                 <details>
                   <summary className="cursor-pointer font-semibold">
                     {t("批量导入学员", "Import students")}
@@ -438,6 +447,7 @@ export function Desk({
                           start: String(fd.get("start")),
                           minutes: Number(fd.get("minutes")),
                           capacity: String(fd.get("capacity") || ""),
+                          grace: String(fd.get("grace") || "0"),
                         });
                     }}
                   >
@@ -480,6 +490,20 @@ export function Desk({
                         type="number"
                         min={1}
                         max={data.enrolled}
+                      />
+                    </label>
+                    <label>
+                      {t(
+                        "候补确认分钟（0 自动递补）",
+                        "Waitlist minutes (0 automatic)",
+                      )}
+                      <input
+                        type="number"
+                        className={input + " block"}
+                        min="0"
+                        max="10080"
+                        defaultValue="0"
+                        name="grace"
                       />
                     </label>
                     <button className={btn} disabled={!data.enrolled}>
@@ -670,6 +694,12 @@ export function Desk({
                       {t("剩余", "Remaining")} {r.balance} ·{" "}
                       {t("已约", "Reserved")} {r.held}
                     </p>
+                    <Controls
+                      student={r.id}
+                      code={r.code}
+                      zh={zh}
+                      owner={site.owner}
+                    />
                     {site.owner && r.claimVersion && r.revision && (
                       <RegistrationTools r={r} t={t} targets={targets} />
                     )}

@@ -1,5 +1,9 @@
 # Database
 
+## REL-32 · 调账审批、档案合并与停课补课
+
+按顺序应用 20270112000000 和 20270112000100。credit_reviews 保存调账前余额、流水、变动、发起和审批人，identity_links 保存主副档案及原报名 ID，campus_closures 关联停课与补课。三张表开启 RLS 并禁止客户端直接读写。campus_queue.deadline 占用候补保留席位。pg_cron 的 elumi-campus-offers 每分钟回收过期名额。二次迁移使无历史邀请的匹配项明确返回 false。
+
 ## REL-31 · 预约、候补和课时对账
 
 20270111000000_booking_reconciliation.sql 增加 campus_queue 和 campus_releases，均启用 RLS 并撤销客户端表权限。旧预约无快照时回读机构现行规则，新预约写入 cancel_policy。取消时在事务内先以版本号保存原预约、原因、操作者和合并关联，再移除活动占位，追加零变化流水并按顺序递补。导入可约席位从机构为名册预留的库存中扣除该课次的活动记录。照常隔离线上公开库存。

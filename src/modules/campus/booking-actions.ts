@@ -21,6 +21,7 @@ export async function updateBooking(student: string, data: Json) {
     !z
       .object({
         action: z.enum([
+          "confirm",
           "book",
           "wait",
           "leave",

@@ -22,13 +22,21 @@ const report = z.object({
       duplicate: z.object({ id: s, can: b }).nullable(),
     }),
   ),
-  options: z.array(z.object({ ...base, key: s, free: n, position: n })),
+  options: z.array(
+    z.object({ ...base, key: s, free: n, position: n, deadline: s.nullable() }),
+  ),
   ledger: z.array(
     z.object({ at: s, label: s, source: s, action: s, delta: n }),
   ),
 });
 const labels: Record<string, string> = {
   book: "预约上课",
+  adjust: "课时调整",
+  reconcile: "差异复核",
+  expired: "候补超时",
+  grace: "等待确认",
+  group: "档案合并",
+  ungroup: "撤销合并",
   wait: "加入候补",
   leave: "退出候补",
   reserve: "预约",
@@ -85,6 +93,7 @@ export function BookingPanel({
     start(async () => {
       const code = await updateBooking(student, payload);
       const errors: Record<string, string> = {
+        P0033: t("确认已超时，请刷新", "Offer expired. Refresh."),
         P0031: t(
           "目标已满，原预约不变",
           "Full. Your original booking is unchanged.",
@@ -168,8 +177,8 @@ export function BookingPanel({
           {!owner && (
             <p>
               {t(
-                "候补不占课时。空位按顺序递补，余额不足或时间冲突时跳过。",
-                "Waitlisting holds no credits. Seats go in order, skipping conflicts and insufficient balances.",
+                "候补不占课时。按顺序递补，设有确认期限时须按时确认。",
+                "Waitlisting holds no credits. Seats go in order. Confirm by the deadline when shown.",
               )}
             </p>
           )}
@@ -190,6 +199,24 @@ export function BookingPanel({
                   className="border-t py-2"
                 >
                   <p>{title(x)}</p>
+                  {x.deadline && (
+                    <div>
+                      <p>
+                        {t("确认期限", "Confirm by")} {date(x.deadline)}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          save(
+                            { action: "confirm", slot: x.slot, at: x.at },
+                            t("确认候补", "Confirm seat") + " · " + title(x),
+                          )
+                        }
+                      >
+                        {t("确认候补", "Confirm seat")}
+                      </button>
+                    </div>
+                  )}
                   {x.position
                     ? t("候补顺位 ", "Waitlist position ") + x.position
                     : t("剩余名额 ", "Seats left ") + x.free}{" "}

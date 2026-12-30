@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-32 · 调账审批、档案合并与停课补课
+
+校区工作台使用 campus_review 查询、decide_credits 申请及审批、group_identity 合并或撤销、closure_choices 读取可停课课次、close_and_replace 批量顺延。offer_campus 的 grace 为分钟，0 沿用直接递补。家庭通过 campus_statement 的 deadline 查看保留截止时间，在 manage_campus_booking 使用 confirm 确认。P0033 表示候补已失效。
+
 ## REL-31 · 预约、候补和课时对账
 
 家长在已认领档案展开预约与流水。campus_statement(p_student,p_owner) 按角色返回报名版本、可选课次、原预约、重复候选和两种来源流水。manage_campus_booking 接受 book、cancel、reschedule、wait、leave，所有者另可 move、merge。操作校验课次时间、预约版本、转班版本及数据库身份。P0031 表示目标已满，P0025 表示取消规则限制。原 reserve_imported 也经统一入口。
