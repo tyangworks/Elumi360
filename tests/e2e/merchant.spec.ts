@@ -59,6 +59,7 @@ test("guest invitation and teaching routes preserve the organization login conte
   for (const path of [
     "/invitations/example-link",
     "/provider/teaching",
+    "/provider/campus",
     "/provider/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/teaching",
     "/provider/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/students",
   ]) {

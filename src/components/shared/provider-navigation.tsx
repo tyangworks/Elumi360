@@ -248,6 +248,11 @@ export function ProviderNavigation({
           icon: "overview",
         },
         {
+          href: "/provider/campus?org=" + provider.id,
+          label: isZh ? "校区学员与报表" : "Campus rosters & reports",
+          icon: "users",
+        },
+        {
           href: `${base}/students`,
           label: isZh ? "学员与招生" : "Students & admissions",
           icon: "users",

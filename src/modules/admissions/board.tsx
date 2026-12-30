@@ -1,10 +1,19 @@
 "use client";
 import Link from "next/link";
-import { useState, useTransition, type ReactNode } from "react";
+import {
+  useSyncExternalStore,
+  useState,
+  useTransition,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
 import { InquiryReplyForm } from "@/modules/inquiries/components/inquiry-form";
 import { save } from "./actions";
 import { type Data, metrics, stage, warning } from "./model";
+function watchAnchor(notify: () => void) {
+  window.addEventListener("hashchange", notify);
+  return () => window.removeEventListener("hashchange", notify);
+}
 const input =
   "block min-h-11 w-full min-w-0 rounded-lg border bg-transparent p-2";
 function Editor({
@@ -182,6 +191,12 @@ export function Board({
     const e = f.events[0];
     if (e?.due && !e.closed) dates.set(e.due, (dates.get(e.due) ?? 0) + 1);
   }
+  const [windowSize, expand] = useState(25);
+  const anchor = useSyncExternalStore(
+    watchAnchor,
+    () => window.location.hash,
+    () => "",
+  );
   const rows = scoped
     .filter((f) => !day || (!f.events[0]?.closed && f.events[0]?.due === day))
     .map((f) => {
@@ -229,6 +244,8 @@ export function Board({
     )
     .sort(
       (a, b) =>
+        Number(anchor === "#family-" + b.f.id) -
+          Number(anchor === "#family-" + a.f.id) ||
         Number(b.tags.has("open")) - Number(a.tags.has("open")) ||
         Number(b.tags.has("due")) - Number(a.tags.has("due")),
     );
@@ -425,6 +442,7 @@ export function Board({
       )}
       {rows
         .filter((r) => r.tags.has(filter))
+        .slice(0, windowSize)
         .map(({ f, last, tags }) => (
           <article
             className="min-w-0 space-y-4 rounded-xl border p-4"
@@ -674,6 +692,11 @@ export function Board({
             </details>
           </article>
         ))}
+      {rows.filter((r) => r.tags.has(filter)).length > windowSize && (
+        <button className={input} onClick={() => expand(windowSize + 25)}>
+          {t("再显示 25 户", "Show 25 more families")}
+        </button>
+      )}
     </div>
   );
 }

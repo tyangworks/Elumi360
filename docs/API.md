@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-26/28 · 名册与校区管理
+
+`/provider/campus` 使用 campus_list 获取可管辖校区和班级。campus_page 按校区和班级查询，搜索按姓名或编号字面匹配，页面 25 条、导出分批 500 条。campus_change 支持授权、撤销、导入、整班排课、点名和人工续包。campus_move 仅调整未排课且未续包的导入记录。campus_summary 给机构经营报表补充导入学员出席、消课和续包数据。
+
 ## REL-27 · 机构经营与每日工作台
 
 `provider_operations(p_org,p_month,p_campus)` 仅限有效机构成员。月份为 YYYY-MM，空值采用多伦多当前月，校区为空时汇总全机构。返回当日待办、跨月逾期待办、家庭进度、试听学员分组、工作人员和课次。`mark_instructor(p_org,p_slot,p_token,p_mark)` 限负责人对已开始且已排教师的有效课次登记或更正，令牌核对教师、课次及上次考勤版本。家长与教师账号不会因排课获得机构工作台权限。

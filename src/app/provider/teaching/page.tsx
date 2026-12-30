@@ -28,6 +28,9 @@ export default async function TeachingPage() {
       >
         {t("Assignment notifications", "授课与请假通知", "Notifications")}
       </Link>
+      <Link href="/provider/campus" className="block underline">
+        {t("Campus rosters & reports", "校区学员与报表", "Listes du campus")}
+      </Link>
       <TeachingBoard locale={locale} />
       <h2 className="text-2xl font-bold">
         {t("Campus schedule", "校区课表", "Calendrier des lieux")}

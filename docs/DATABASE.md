@@ -1,5 +1,9 @@
 # Database
 
+## REL-26/28 · 名册与校区管理
+
+新增 campus_rosters 与 campus_reporting 两份迁移。campus_leads 关联已接受的校区邀请，campus_students 记录初始班级与余额，campus_entries 按学员与真实 occurrence 唯一，campus_log 记录增减及操作人。四表开启 RLS、禁止客户端直接读写。受限 RPC 复核机构、校区和班级。通过 occurrence_inventory.reserved_count 保护名额。未改动家长或 Auth 数据。
+
 ## REL-27 · 机构经营与每日工作台
 
 依次应用 `20270107000000_provider_operations.sql` 与 `20270107000100_operations_queues.sql`。enrollment_agents 在确认报名时记录家庭当前有效负责人，不回填历史。instructor_marks 与学生点名分开，记录教师、状态、操作人、更新时间和版本。两个表开启 RLS，无客户端直接权限。operations_month 为内部查询，公开受限 RPC provider_operations 追加今日与逾期清单。

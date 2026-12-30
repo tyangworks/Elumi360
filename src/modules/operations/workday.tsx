@@ -1,4 +1,5 @@
 "use client";
+import { download } from "@/modules/campus/model";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -76,8 +77,11 @@ export function Workday({
     [t("试听到课率", "Show rate"), rate(d.attended, d.booked)],
     [t("到课转正率", "Conversion"), rate(d.converted, d.attended)],
     [t("排课场次", "Scheduled lessons"), d.classes.length],
-    [t("学员到课人次", "Student visits"), present],
-    [t("课时包消课", "Credits used"), used],
+    [t("平台到课人次", "Online visits"), present],
+    [t("平台课时包消课", "Credits used"), used],
+    [t("导入学员出席", "Imported visits"), d.importedVisits],
+    [t("导入学员消课", "Imported usage"), d.importedUsed],
+    [t("导入学员续包", "Imported renewals"), d.importedRenewed],
   ];
   return (
     <section
@@ -173,6 +177,49 @@ export function Workday({
         <h2 className="text-xl font-bold">
           {t("经营驾驶舱", "Operations dashboard")}
         </h2>
+        <button
+          className={control}
+          onClick={() =>
+            download("operations-" + d.month, [
+              [t("月份", "Month"), d.month],
+              [
+                t("校区", "Campus"),
+                d.campuses.find((c) => c.id === campus)?.name ??
+                  t("全部校区", "All campuses"),
+              ],
+              [t("全机构当月咨询", "All-campus inquiries"), d.inquiries],
+              [
+                t("全机构平台续包课时", "All-campus renewed credits"),
+                d.renewed,
+              ],
+              ...stats,
+              [
+                t("员工", "Staff"),
+                t("全机构跟进", "Follow-ups"),
+                t("转正", "Converted"),
+              ],
+              ...d.staff.map((a) => [
+                person(a.id, a.name),
+                a.actions,
+                a.converted,
+              ]),
+              [
+                t("教师", "Teacher"),
+                t("排课分钟", "Minutes"),
+                t("出勤", "Attended"),
+                t("缺勤", "Absent"),
+              ],
+              ...Array.from(team).map(([id, a]) => [
+                person(id, a.name),
+                a.minutes,
+                a.attended,
+                a.absent,
+              ]),
+            ])
+          }
+        >
+          {t("导出经营报表", "Export operations")}
+        </button>
         <form
           action="/provider#operations"
           className="flex flex-wrap items-end gap-3"
@@ -213,7 +260,8 @@ export function Workday({
         </form>
         <p>
           {t("全机构当月咨询", "All-campus monthly inquiries")} · {d.inquiries}
-          　{t("全机构续包课时", "All-campus renewed credits")} · {d.renewed}
+          　{t("全机构平台续包课时", "All-campus renewed credits")} ·{" "}
+          {d.renewed}
         </p>
         <h3 className="font-semibold">
           {t(

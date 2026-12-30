@@ -196,7 +196,7 @@ insert into occurrence_inventory(occurrence_id,capacity) values ('${slot}',3);co
     }
     stage("attendance " + kind, claimant);
     sql(
-      "update occurrences set starts_at=now()-interval '1 hour',ends_at=now()-interval '1 minute' where id='" +
+      "with fixture as (select least(now()-interval '1 hour', ((now() at time zone 'America/Toronto')::date+time '17:00') at time zone 'America/Toronto') t) update occurrences set starts_at=t,ends_at=t+interval '45 minutes' from fixture where id='" +
         slot +
         "'",
     );

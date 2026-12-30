@@ -1,5 +1,15 @@
 # 质量基线 · 2026-12-26
 
+## REL-26/28 · 名册与校区管理
+
+npm test -- --maxWorkers=3 通过 88 个文件、376 项，jsdom 两条跨文档导航提示。npm run typecheck、npm run lint、npm run build 通过。修正旅程脚本格式后 npm run format:check 全部通过。
+
+候选为基于 0f10263 引入本节的提交。隔离 Supabase 和本地生产构建通过 MERCHANT_LOCAL_TEST=isolated node scripts/test-merchant-journey.mjs 启动多账号流程。原测试将教师课次推进到当前时间时与已排课程重叠，数据库拒绝。调整夹具模拟时间避开已有课程，在原隔离库从正式课签到继续。机构负责人授权北校区管理人，验证无法访问南校区。通过浏览器上传 501 名合成学员，核对 25 条分页、编号检索、CSV 跨页 501 条、整班排课保留 501 个名额。隔离时钟推进课次后，签到 4→3，手工续包 3→5。下载班级月报核对消课 1、续包 2。撤销权限后无法重读。
+
+最终生成类型并 npm run build 成功，375px 浏览器在同库重新登录，新导入 2 人，机构负责人批量从北校区分到南校区另一班，剩余分别保持 5、6。下载机构经营 CSV，核对导入消课 1、续包 2。合并脚本后未从空库整体重跑。npm run test:e2e -- --reporter=line 20/20。
+
+隔离库 psql 运行 test-campus.sql 和 REL-27 八组脚本，九组回滚测试全部通过。test-campus-volume.sql 另以 10 批事务导入 30,000 条，3,541 ms，首页 33 ms，第 1,200 页 66 ms，学号搜索 94 ms，500 条导出分块 29 ms，最终回滚。仅一次数据库测试，非并发或线上浏览器性能承诺。未向线上插入测试名册。
+
 ## REL-27 · 机构经营与每日工作台
 
 npm test -- --maxWorkers=3 通过 87 个文件、373 项，jsdom 输出两条跨文档导航未实现提示。npm run typecheck、npm run lint 和 npm run format:check 通过。

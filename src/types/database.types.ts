@@ -215,6 +215,208 @@ export type Database = {
           },
         ];
       };
+      campus_entries: {
+        Row: {
+          actor: string | null;
+          charge_absent: boolean;
+          mark: string;
+          revision: string;
+          slot: string;
+          student: string;
+        };
+        Insert: {
+          actor?: string | null;
+          charge_absent: boolean;
+          mark?: string;
+          revision?: string;
+          slot: string;
+          student: string;
+        };
+        Update: {
+          actor?: string | null;
+          charge_absent?: boolean;
+          mark?: string;
+          revision?: string;
+          slot?: string;
+          student?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campus_entries_actor_fkey";
+            columns: ["actor"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_entries_slot_fkey";
+            columns: ["slot"];
+            isOneToOne: false;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_entries_student_fkey";
+            columns: ["student"];
+            isOneToOne: false;
+            referencedRelation: "campus_students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      campus_leads: {
+        Row: {
+          granted_at: string | null;
+          granted_by: string | null;
+          invitation_id: string;
+        };
+        Insert: {
+          granted_at?: string | null;
+          granted_by?: string | null;
+          invitation_id: string;
+        };
+        Update: {
+          granted_at?: string | null;
+          granted_by?: string | null;
+          invitation_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campus_leads_granted_by_fkey";
+            columns: ["granted_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_leads_invitation_id_fkey";
+            columns: ["invitation_id"];
+            isOneToOne: true;
+            referencedRelation: "provider_invitations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      campus_log: {
+        Row: {
+          action: string;
+          actor: string | null;
+          campus: string;
+          class_id: string;
+          created_at: string;
+          delta: number;
+          id: string;
+          slot: string | null;
+          student: string | null;
+        };
+        Insert: {
+          action: string;
+          actor?: string | null;
+          campus: string;
+          class_id: string;
+          created_at?: string;
+          delta: number;
+          id?: string;
+          slot?: string | null;
+          student?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor?: string | null;
+          campus?: string;
+          class_id?: string;
+          created_at?: string;
+          delta?: number;
+          id?: string;
+          slot?: string | null;
+          student?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campus_log_actor_fkey";
+            columns: ["actor"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_log_campus_fkey";
+            columns: ["campus"];
+            isOneToOne: false;
+            referencedRelation: "locations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_log_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: false;
+            referencedRelation: "sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_log_slot_fkey";
+            columns: ["slot"];
+            isOneToOne: false;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "campus_log_student_fkey";
+            columns: ["student"];
+            isOneToOne: false;
+            referencedRelation: "campus_students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      campus_students: {
+        Row: {
+          campus: string;
+          class_id: string;
+          code: string;
+          credits: number;
+          id: string;
+          label: string;
+          org: string;
+          revision: string;
+        };
+        Insert: {
+          campus: string;
+          class_id: string;
+          code: string;
+          credits: number;
+          id?: string;
+          label: string;
+          org: string;
+          revision?: string;
+        };
+        Update: {
+          campus?: string;
+          class_id?: string;
+          code?: string;
+          credits?: number;
+          id?: string;
+          label?: string;
+          org?: string;
+          revision?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "campus_students_class_id_campus_fkey";
+            columns: ["class_id", "campus"];
+            isOneToOne: false;
+            referencedRelation: "session_locations";
+            referencedColumns: ["session_id", "location_id"];
+          },
+          {
+            foreignKeyName: "campus_students_org_fkey";
+            columns: ["org"];
+            isOneToOne: false;
+            referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       class_leads: {
         Row: {
           campus_id: string;
@@ -2788,6 +2990,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      allowed_campus: { Args: { loc: string }; Returns: string };
       book_course_series: {
         Args: {
           p_child: string;
@@ -2831,6 +3034,43 @@ export type Database = {
       };
       booking_settings: { Args: { p_org: string }; Returns: Json };
       booking_terms: { Args: { p_slot: string }; Returns: Json };
+      campus_change: {
+        Args: {
+          p_action: string;
+          p_class: string;
+          p_data: Json;
+          p_location: string;
+        };
+        Returns: number;
+      };
+      campus_list: { Args: never; Returns: Json };
+      campus_move: {
+        Args: {
+          p_class: string;
+          p_destination: string;
+          p_location: string;
+          p_students: string[];
+          p_target: string;
+        };
+        Returns: number;
+      };
+      campus_page: {
+        Args: {
+          p_class: string;
+          p_location: string;
+          p_month: string;
+          p_online: boolean;
+          p_page: number;
+          p_query: string;
+          p_size: number;
+          p_slot: string;
+        };
+        Returns: Json;
+      };
+      campus_summary: {
+        Args: { p_campus: string; p_month: string; p_org: string };
+        Returns: Json;
+      };
       cancel_enrollment: {
         Args: { p_enrollment_id: string };
         Returns: {

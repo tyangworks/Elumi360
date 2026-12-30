@@ -5,6 +5,9 @@ const s = z.string(),
   optional = s.nullable();
 export const mark = z.enum(["unmarked", "present", "late", "absent"]);
 export const report = z.object({
+  importedUsed: n,
+  importedVisits: n,
+  importedRenewed: n,
   pipeline: z.array(n).length(5),
   agenda: z.array(
     z.object({

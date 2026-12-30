@@ -652,7 +652,7 @@ try {
     management,
     check,
   });
-  await substitute.close();
+
   await (
     await import("./test-admissions-journey.mjs")
   ).admissionsJourney({
@@ -668,6 +668,10 @@ try {
     management,
     check,
   });
+  await (
+    await import("./test-campus-journey.mjs")
+  ).campusJourney({ claimant, substitute, sql, stage, button, field, check });
+  await substitute.close();
   stage("unrelated merchant denied", owner);
   await owner.goto(target + "/enrollments");
   await owner.waitForURL(/provider\?provider=all/);
@@ -764,7 +768,9 @@ try {
   console.log(
     e.stack
       ?.split("\n")
-      .filter((x) => /test-(merchant|student|admissions)-journey.mjs/.test(x))
+      .filter((x) =>
+        /test-(merchant|student|admissions|campus)-journey.mjs/.test(x),
+      )
       .slice(-2),
   );
   process.exitCode = 1;

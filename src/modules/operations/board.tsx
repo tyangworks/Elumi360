@@ -14,13 +14,17 @@ export async function Operations({
   campus?: string;
 }) {
   const db = await createSupabaseServerClient();
-  const { data, error } = await db.rpc("provider_operations", {
+  const args = {
     p_org: org,
     p_month: month ?? "",
     p_campus: campus ?? "",
-  });
-  const result = report.safeParse(data);
-  if (error || !result.success)
+  };
+  const [main, extra] = await Promise.all([
+    db.rpc("provider_operations", args),
+    db.rpc("campus_summary", args),
+  ]);
+  const result = report.safeParse(Object.assign({}, main.data, extra.data));
+  if (main.error || extra.error || !result.success)
     return (
       <p role="alert">
         {zh ? "经营数据读取失败。" : "Operations unavailable. "}
