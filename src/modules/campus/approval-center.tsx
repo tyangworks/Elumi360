@@ -32,6 +32,7 @@ const schema = z.array(
 );
 const states: Record<string, string> = {
   pending: "待审批",
+  booked: "已预约",
   accepted: "批准",
   rejected: "拒绝",
   stale: "已过期",
@@ -132,7 +133,17 @@ export function ApprovalCenter({
   function processRows(kind: string, list: Row[]) {
     if (
       !confirm(
-        kind +
+        ((
+          {
+            receipt: t("提醒未确认家长", "Remind families"),
+            nudge: t("批量催办", "Remind reviewers"),
+            present: t("确认到课扣 1 课时", "Check in and deduct 1"),
+            approve: t("批准补课", "Approve exchange"),
+            decline: t("拒绝补课", "Decline exchange"),
+            accepted: t("批准调整", "Approve adjustment"),
+            rejected: t("拒绝调整", "Reject adjustment"),
+          } as Record<string, string>
+        )[kind] ?? kind) +
           " · " +
           list
             .map(
@@ -175,6 +186,11 @@ export function ApprovalCenter({
     });
   }
   const chosen = rows.slice(0, 20).filter((x) => selected.includes(x.id));
+  const remindable = rows
+    .slice(0, 20)
+    .filter((x) =>
+      view === "receipts" ? x.yes! < x.total! : view === "pending" && x.mine,
+    );
   return (
     <details
       id="approvals"
@@ -208,6 +224,18 @@ export function ApprovalCenter({
         <p role="status">{pending ? t("处理中…", "Working…") : msg}</p>
         {!pending && !rows.length && !msg && (
           <p>{t("当前没有记录", "No records")}</p>
+        )}
+        {!!remindable.length && (
+          <button
+            onClick={() =>
+              processRows(view === "receipts" ? "receipt" : "nudge", remindable)
+            }
+          >
+            {view === "receipts"
+              ? t("批量提醒本页未确认家长", "Remind unconfirmed on page")
+              : t("批量催办本页申请", "Remind reviewers on page")}{" "}
+            ({remindable.length})
+          </button>
         )}
         {chosen.length > 0 && (
           <div>

@@ -1,5 +1,9 @@
 # Database
 
+## REL-35 · 再次停课、分权签到和实际截止时间
+
+20270115000000_visiting_continuity.sql 为 campus_closures 增加 follow_visitors 触发器。每分钟任务 elumi-close-due-exchanges 每轮最多处理 500 份失效申请，使用 SKIP LOCKED。确认预约还会在持锁后核验时间和可用名额。满员快速拒绝仅用于减少锁等待。撤回与超时共用 withdrawn，过期通知区分原因。未增加数据表或依赖。
+
 ## REL-34 · 跨校区补课、批量审批和通知分页
 
 迁移 20270114000000 新增 makeup_requests、campus_nudges，启用 RLS 并收回客户端直写。原预约删除触发未完成申请撤回。最终预约按固定顺序锁定课次，复用共享学员冲突检查、课时流水与考勤纠错。增加通知、待签到、可选位、学员和流水索引，机构审批权限按校区求值。

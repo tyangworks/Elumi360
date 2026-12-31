@@ -1,3 +1,4 @@
+import { VisitingRoll } from "@/modules/campus/visiting-roll";
 import { ApprovalCenter } from "@/modules/campus/approval-center";
 import { requireVerifiedAuthClaims } from "@/modules/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -60,6 +61,7 @@ export default async function CampusPage({
         </p>
       ) : (
         <>
+          <VisitingRoll zh={zh} />
           <ApprovalCenter key={c.org} org={c.org} zh={zh} owner={c.owner} />
           <Desk
             key={JSON.stringify(q) + c.id}

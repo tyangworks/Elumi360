@@ -94,4 +94,4 @@ async function fixture() {
 
   return { owner, parent, other, north, south, a, b, c, org, code };
 }
-export { fixture, sql, field, button, browser, email };
+export { signup, fixture, sql, field, button, browser, email };

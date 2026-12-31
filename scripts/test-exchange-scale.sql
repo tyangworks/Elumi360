@@ -36,7 +36,7 @@ begin
  raise exception 'Repeated mark accepted';
  exception when no_data_found then null;end;
  if before_units<>(select credits from public.campus_students where id=q.student) then raise exception 'Double charge';end if;
- select * into strict q from public.makeup_requests where target=q.target and state='approved';
+ select * into strict q from public.makeup_requests where (target=q.target or target=(select original from public.campus_closures where replacement=q.target)) and state in ('approved','withdrawn') and reviewer is not null and id<>q.id limit 1;
  perform set_config('request.jwt.claim.sub',q.applicant::text,true);
  begin
  perform public.exchange_action('book',q.id,'{}');

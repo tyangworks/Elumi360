@@ -87,3 +87,31 @@ export async function exchange(
   const db = await createSupabaseServerClient();
   return !(await db.rpc("exchange_action", { kind, ref, payload })).error;
 }
+
+export async function visitingRoll(page: number) {
+  if (
+    !Number.isSafeInteger(page) ||
+    page < 1 ||
+    page > 100000 ||
+    !(await getVerifiedAuthClaims())
+  )
+    return null;
+  return (
+    await (
+      await createSupabaseServerClient()
+    ).rpc("visiting_roll", { p_page: page })
+  ).data;
+}
+export async function markVisitor(id: string, slot: string) {
+  if (
+    !z.uuid().safeParse(id).success ||
+    !z.uuid().safeParse(slot).success ||
+    !(await getVerifiedAuthClaims())
+  )
+    return false;
+  return !(
+    await (
+      await createSupabaseServerClient()
+    ).rpc("mark_visitor", { p_request: id, p_slot: slot })
+  ).error;
+}

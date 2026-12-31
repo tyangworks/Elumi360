@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-35 · 再次停课、分权签到和实际截止时间
+
+visiting_roll(p_page) 按当前登录人返回已获授权的跨班未签到名单，20 条加 1 条翻页标记。mark_visitor(p_request,p_slot) 需要同时匹配已确认申请和实际授课课次，返回成功后刷新。审批中心按本页批量发送本人申请催办或未确认回执提醒，沿用每日去重。close_due_exchanges 只供后台任务调用。
+
 ## REL-34 · 跨校区补课、批量审批和通知分页
 
 exchange_action 支持 apply、withdraw、approve、decline、book、present。exchange_queue 仅机构所有者查询待处理和已预约未签到的跨班申请。review_batch 每批最多 20 条，课时审批走 decide_credits，跨班审批走 exchange_action，失败整批回滚。nudge 和 receipt 只发送站内消息，按数据库日期、关联记录及收件人去重。通知列表按 created_at 和 id 降序，cursor 使用时间与 UUID，读取 21 条展示 20 条。

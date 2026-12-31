@@ -1,5 +1,9 @@
 # Elumi360 Project State
 
+## REL-35 · 再次停课、分权签到和实际截止时间
+
+REL-35 已加入跨班二次停课衔接、目标校区和实际教师签到、申请截止清理与本页批量提醒。工作流脚本为 scripts/test-controls-journey.mjs，后续压力与权限脚本见测试报告。
+
 ## REL-34 · 跨校区补课、批量审批和通知分页
 
 REL-34 已加入跨校区等时长补课、批量审批和站内催办。详见 reports/TEST_REPORT.md 和 tasks/KNOWN_ISSUES.md。

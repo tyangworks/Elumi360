@@ -1,5 +1,15 @@
 # 质量基线 · 2026-12-26
 
+## REL-35 · 再次停课、分权签到和实际截止时间
+
+基于 c9d5eb4，候选为含 20270115000000 的 REL-35 提交。在隔离 Supabase 和本机 Next 生产构建运行 MERCHANT_LOCAL_TEST=isolated 的 node scripts/test-controls-journey.mjs。五账号网页注册，SQL 建立机构、授课和校区关系及课次时钟。网页验证两家庭申请、撤回重申、批量批准、最后一席、南校再次停课、家长只见新课次、教师签到扣一、校区负责人旧页面重试拒绝及余额核对。批量回执提醒、通知游标和双监护人授权回归通过。
+
+同一隔离库执行 node scripts/test-visitor-load.mjs，单家长账号下每轮 50 名不同学员，pgbench 50 连接各重试 20 次。首轮平均 916.403 ms。新增满员快速拒绝和锁内截止检查后四轮平均 118.178、172.042、255.014、327.277 ms。每轮成功预约 1，另 49 个原位保留，合计 100 课时不变，预计的业务拒绝由测试捕获，数据库事务失败 0。后几轮与其他测试并行，不能据此推算线上容量。脚本仅用于一次性隔离库，清理时销毁本轮测试容器。
+
+在上述流程后按顺序执行 scripts/test-visitor-rights.sql、test-control-rights.sql、test-decision-rights.sql 和 test-exchange-scale.sql，通过并回滚。覆盖申请 48 小时未自动过期、原取消截止和目标开课失效、校区负责人独立签到、重复签到、提前签到、非目标校区、请假待处理及已解除授课关系。万名学员查询第 200 页 96.2 ms、审批队列 11.9 ms、万条通知首 21 条 0.60 ms。
+
+npm run build、npm run lint、npm run typecheck、npm run format:check 通过。npm test -- --maxWorkers=2 通过 88 文件 376 项（两条 jsdom 跨文档导航提示）；npm run test:e2e -- --reporter=line 通过 20 项。线上测试库已应用本次迁移，无待迁移项。再次停课触发器已启用，截止清理任务最近一次成功。匿名无权查询名单或签到，普通登录用户无法直接调用截止清理。线上导入学员表为空，网页业务及压测证据来自隔离实例。
+
 ## REL-34 · 跨校区补课、批量审批和通知分页
 
 基于 3cd4f57，候选为含 20270114000000 的 REL-34 提交。npm run build、lint、typecheck 通过，npm test -- --maxWorkers=2 通过 88 文件 376 项（两条 jsdom 导航提示），npm run test:e2e -- --reporter=line 通过 20 项。独立隔离 Supabase 及 Next 生产构建运行 MERCHANT_LOCAL_TEST=isolated 的 node scripts/test-controls-journey.mjs。测试以 SQL 设置校区和课次时钟，网页操作两个家庭抢位、批量批准、签到、对账及 42 条相同时间通知的未读分页。联调修复审批队列漏传中文课名；测试脚本错开两次上课时钟，翻页后返回家庭页再测试授权。

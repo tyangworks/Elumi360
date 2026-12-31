@@ -305,7 +305,10 @@ export function BookingPanel({
                       request(
                         "withdraw",
                         e.application!.id,
-                        t("撤回申请？", "Withdraw request?"),
+                        t(
+                          "撤回后保留原课次，可以重新申请。确认撤回？",
+                          "Withdraw and keep your original seat? You can reapply.",
+                        ),
                       )
                     }
                   >

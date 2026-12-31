@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import {
   fixture,
+  signup,
   sql,
   field,
   button,
@@ -160,8 +161,10 @@ try {
   await expect(button(tasks, "Acknowledge")).toHaveCount(1, { timeout: 20000 });
   const receipts = await center(owner, "Class receipts");
   await expect(receipts).toContainText("Confirmed 1/1", { timeout: 20000 });
-  await button(receipts, "Remind unconfirmed").first().click();
-  await expect(receipts).toContainText("Processed 1", { timeout: 20000 });
+  await receipts
+    .getByRole("button", { name: /Remind unconfirmed on page/ })
+    .click();
+  await expect(receipts).toContainText(/Processed [1-9]/, { timeout: 20000 });
   sql(`begin;do $slot$
  begin
  perform set_config('request.jwt.claim.sub',(select id::text from auth.users where email='${email("owner")}'),true);
@@ -204,6 +207,21 @@ try {
     "PASS conflict rollback, two makeups, parent notices, attendance and ledger",
   );
   step = "visiting application";
+  const teacher = await signup("teacher"),
+    siteLead = await signup("lead");
+  for (const role of ["teacher", "lead"]) {
+    sql(`begin; do $staff$ declare boss uuid; worker uuid; invite uuid; begin
+ select id into boss from auth.users where email='${email("owner")}';
+ select id into worker from auth.users where email='${email(role)}';
+ perform set_config('request.jwt.claim.sub',boss::text,true);
+ insert into provider_invitations(provider_id,email,token,status,invited_by_profile_id,teacher_location_id) values('${org}','${email(role)}',gen_random_uuid()::text,'pending',boss,'${south}') returning id into invite;
+ perform set_config('request.jwt.claim.sub',worker::text,true);
+ perform accept_provider_invitation((select token from provider_invitations where id=invite));
+ perform set_config('request.jwt.claim.sub',boss::text,true);
+ if '${role}'='teacher' then insert into class_leads values('${c}','${south}',invite);
+ else perform campus_change('${south}','${c}','grant',jsonb_build_object('id',invite));end if;
+ end $staff$;commit;`);
+  }
   sql(`begin;do $visit$
  begin
  perform set_config('request.jwt.claim.sub',(select id::text from auth.users where email='${email("owner")}'),true);
@@ -211,7 +229,7 @@ try {
  perform offer_campus('${south}','${c}',jsonb_build_object('start',to_char(now()+interval '23 days','YYYY-MM-DD')||'T12:00','minutes',60));
  perform offer_campus('${south}','${c}',jsonb_build_object('start',to_char(now()+interval '24 days','YYYY-MM-DD')||'T12:00','minutes',90));
  end $visit$;commit;`);
-  const visit = sql(
+  let visit = sql(
     "select id from occurrences where session_id='" +
       c +
       "' order by starts_at limit 1",
@@ -225,6 +243,12 @@ try {
     ).toHaveCount(0);
     await ask.first().click();
     await button(panel, "Withdraw exchange").waitFor();
+    if (p === parent) {
+      await button(panel, "Withdraw exchange").click();
+      await ask.first().waitFor();
+      await ask.first().click();
+      await button(panel, "Withdraw exchange").waitFor();
+    }
   }
   if (process.env.EXCHANGE_RACE === "1") {
     await import("./test-exchange-race.mjs");
@@ -265,15 +289,60 @@ try {
     ),
     "1",
   );
+  step = "second closure";
+  const originalVisit = visit;
+  await owner.goto("/provider/campus?site=" + south + "&group=" + c);
+  const again = owner.locator("[data-closures]");
+  await again.locator("summary").click();
+  await again.locator("input[type=checkbox]").first().check();
+  await field(again, "reason").fill("Second closure");
+  await field(again, "days").fill("5");
+  await button(again, "Schedule replacements").click();
+  await expect(again).toContainText("Replaced lessons 1", { timeout: 20000 });
+  visit = sql(
+    "select replacement from campus_closures where original='" +
+      originalVisit +
+      "'",
+  );
+  assert.ok(visit);
+  assert.equal(
+    sql(
+      "select count(*) from makeup_requests where target='" +
+        visit +
+        "' and state='booked'",
+    ),
+    "1",
+  );
+  const familyPanel = await show(winner === code ? parent : other);
+  await familyPanel.locator('[data-booked="' + visit + '"]').waitFor();
+  await expect(
+    familyPanel.locator('[data-booked="' + originalVisit + '"]'),
+  ).toHaveCount(0);
   step = "visiting attendance";
   sql(
     "update occurrences set starts_at=now()-interval '2 days',ends_at=now()-interval '2 days'+interval '60 minutes' where id='" +
       visit +
       "'",
   );
-  const check = await center(owner, "Visiting makeups");
-  await button(check, "Visiting check-in").click();
-  await expect(check).toContainText("Processed 1", { timeout: 20000 });
+  async function roll(p, url) {
+    await p.goto(url);
+    const board = p.locator("[data-visitors]");
+    await board.locator("summary").click();
+    await button(board, "Mark visiting student present").waitFor();
+    return board;
+  }
+  const teacherBoard = await roll(teacher, "/provider/teaching");
+  const leadBoard = await roll(
+    siteLead,
+    "/provider/campus?site=" + south + "&group=" + c,
+  );
+  await button(teacherBoard, "Mark visiting student present").click();
+  await expect(teacherBoard).toContainText("1 credit used", { timeout: 20000 });
+  await button(leadBoard, "Mark visiting student present").click();
+  await expect(leadBoard).toContainText("Not saved", { timeout: 20000 });
+  console.log(
+    "PASS withdrawal, reapply, closure rebind, teacher attendance and stale campus lead replay",
+  );
   const after = await show(winner === code ? parent : other);
   await expect(after).toContainText("Ledger matches balance", {
     timeout: 20000,

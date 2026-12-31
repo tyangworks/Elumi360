@@ -3925,6 +3925,7 @@ export type Database = {
         Args: { p_class: string; p_data: Json; p_site: string };
         Returns: number;
       };
+      close_due_exchanges: { Args: never; Returns: number };
       closure_choices: {
         Args: { p_class: string; p_site: string };
         Returns: Json;
@@ -4336,6 +4337,10 @@ export type Database = {
           p_slot: string;
           p_token: string;
         };
+        Returns: undefined;
+      };
+      mark_visitor: {
+        Args: { p_request: string; p_slot: string };
         Returns: undefined;
       };
       my_teaching_schedule: {
@@ -5164,6 +5169,8 @@ export type Database = {
         Args: { p_data: Json; p_student: string };
         Returns: undefined;
       };
+      visiting_access: { Args: { lesson: string }; Returns: boolean };
+      visiting_roll: { Args: { p_page: number }; Returns: Json };
       vote_identity: {
         Args: { p_accept: boolean; p_code: string; p_id: string };
         Returns: undefined;

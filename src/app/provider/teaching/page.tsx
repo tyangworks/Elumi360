@@ -1,3 +1,4 @@
+import { VisitingRoll } from "@/modules/campus/visiting-roll";
 import { TeachingBoard } from "@/modules/teaching/board";
 import { redirect } from "next/navigation";
 import Link from "next/link";
@@ -31,6 +32,7 @@ export default async function TeachingPage() {
       <Link href="/provider/campus" className="block underline">
         {t("Campus rosters & reports", "校区学员与报表", "Listes du campus")}
       </Link>
+      <VisitingRoll zh={locale === "zh"} />
       <TeachingBoard locale={locale} />
       <h2 className="text-2xl font-bold">
         {t("Campus schedule", "校区课表", "Calendrier des lieux")}
