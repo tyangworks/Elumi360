@@ -421,6 +421,24 @@ export type Database = {
           },
         ];
       };
+      campus_nudges: {
+        Row: {
+          day: string;
+          recipient: string;
+          ref: string;
+        };
+        Insert: {
+          day?: string;
+          recipient: string;
+          ref: string;
+        };
+        Update: {
+          day?: string;
+          recipient?: string;
+          ref?: string;
+        };
+        Relationships: [];
+      };
       campus_options: {
         Row: {
           charge_absent: boolean;
@@ -1598,6 +1616,89 @@ export type Database = {
             columns: ["provider_id"];
             isOneToOne: false;
             referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      makeup_requests: {
+        Row: {
+          applicant: string;
+          at_source: string;
+          at_target: string;
+          booked_at: string | null;
+          child: string;
+          created_at: string;
+          id: string;
+          minutes: number;
+          reviewed_at: string | null;
+          reviewer: string | null;
+          source: string;
+          state: string;
+          student: string;
+          target: string;
+          version: string;
+        };
+        Insert: {
+          applicant: string;
+          at_source: string;
+          at_target: string;
+          booked_at?: string | null;
+          child: string;
+          created_at?: string;
+          id?: string;
+          minutes: number;
+          reviewed_at?: string | null;
+          reviewer?: string | null;
+          source: string;
+          state?: string;
+          student: string;
+          target: string;
+          version: string;
+        };
+        Update: {
+          applicant?: string;
+          at_source?: string;
+          at_target?: string;
+          booked_at?: string | null;
+          child?: string;
+          created_at?: string;
+          id?: string;
+          minutes?: number;
+          reviewed_at?: string | null;
+          reviewer?: string | null;
+          source?: string;
+          state?: string;
+          student?: string;
+          target?: string;
+          version?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "makeup_requests_child_fkey";
+            columns: ["child"];
+            isOneToOne: false;
+            referencedRelation: "family_children";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "makeup_requests_source_fkey";
+            columns: ["source"];
+            isOneToOne: false;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "makeup_requests_student_fkey";
+            columns: ["student"];
+            isOneToOne: false;
+            referencedRelation: "campus_students";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "makeup_requests_target_fkey";
+            columns: ["target"];
+            isOneToOne: false;
+            referencedRelation: "occurrences";
             referencedColumns: ["id"];
           },
         ];
@@ -3978,6 +4079,18 @@ export type Database = {
           unit_cents: number;
         }[];
       };
+      exchange_action: {
+        Args: { kind: string; payload: Json; ref: string };
+        Returns: undefined;
+      };
+      exchange_choices: {
+        Args: { dest?: string; old_id: string; sid: string };
+        Returns: Json;
+      };
+      exchange_queue: {
+        Args: { p_org: string; p_page: number };
+        Returns: Json;
+      };
       family_invitation: {
         Args: {
           p_action: string;
@@ -4888,6 +5001,7 @@ export type Database = {
         };
         Returns: string;
       };
+      review_batch: { Args: { items: Json; kind: string }; Returns: number };
       review_provider_claim_request: {
         Args: { p_claim_id: string; p_decision: string; p_reason?: string };
         Returns: string;

@@ -1,5 +1,13 @@
 # 质量基线 · 2026-12-26
 
+## REL-34 · 跨校区补课、批量审批和通知分页
+
+基于 3cd4f57，候选为含 20270114000000 的 REL-34 提交。npm run build、lint、typecheck 通过，npm test -- --maxWorkers=2 通过 88 文件 376 项（两条 jsdom 导航提示），npm run test:e2e -- --reporter=line 通过 20 项。独立隔离 Supabase 及 Next 生产构建运行 MERCHANT_LOCAL_TEST=isolated 的 node scripts/test-controls-journey.mjs。测试以 SQL 设置校区和课次时钟，网页操作两个家庭抢位、批量批准、签到、对账及 42 条相同时间通知的未读分页。联调修复审批队列漏传中文课名；测试脚本错开两次上课时钟，翻页后返回家庭页再测试授权。
+
+scripts/test-exchange-race.mjs 对两份待处理申请使用两个 PostgreSQL 连接同步起跑；一席仅一人成功，失败方保留原位，重复签到仅一笔 -1。复现可在上述流程附加 EXCHANGE_RACE=1 进入该分支。scripts/test-exchange-scale.sql 于隔离库回滚，覆盖越权、重复、整批回滚、不同课长、失效及原位保护。万名学员搜索第 200 页 78.6 ms、审批 8.2 ms、万条通知首 21 条 0.63 ms，单次数据库测量，不代表线上端到端或峰值吞吐。
+
+完整网页复跑通过，含原有多监护人授权和合并撤销。test-control-rights.sql 和 test-decision-rights.sql 通过并回滚，npm run format:check 通过。线上测试库迁移后无待执行项，新增两表 RLS 开启，用户不能直写申请或提醒，匿名不能调用跨班变更。线上导入学员表为空，未做线上账号业务演练。
+
 ## REL-33 · 审批、补课选择与家庭回执
 
 基于 0138c22，候选为新增 20270113000000 迁移的 REL-33 提交。隔离 Supabase 和本机 Next 生产构建，npm run build、npm run lint、npm run typecheck 通过。MERCHANT_LOCAL_TEST=isolated 运行 node scripts/test-controls-journey.mjs，网页注册三个账号，SQL 准备两校区、已认领关系、差额、可选课次、上课时钟及副档姓名。首次浏览器回归在第二位授权时本机服务内存不足，重新启动测试服务并从新账号复跑通过。

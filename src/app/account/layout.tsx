@@ -16,7 +16,7 @@ export default async function AccountLayout({
   const [{ locale, messages }, isAdmin, notifications] = await Promise.all([
     getRequestMessages(),
     getCurrentAdminForNavigation(),
-    getNotifications().catch(() => ({
+    getNotifications(false, undefined, true).catch(() => ({
       notifications: [],
       unreadCount: 0,
       error: false,

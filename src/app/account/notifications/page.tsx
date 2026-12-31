@@ -13,20 +13,21 @@ import {
 export default async function NotificationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filter?: string }>;
+  searchParams: Promise<{ filter?: string; cursor?: string }>;
 }) {
   const claims = await requireVerifiedAuthClaims();
   if (!claims) redirect("/sign-in?next=%2Faccount%2Fnotifications");
 
+  const { filter, cursor } = await searchParams;
+  const unread = filter === "unread";
   const [{ locale }, { notifications, unreadCount, error }] = await Promise.all(
-    [getRequestMessages(), getNotifications()],
+    [getRequestMessages(), getNotifications(unread, cursor)],
   );
   const db = await createSupabaseServerClient();
   const { data } = await db.rpc("inbox_tasks");
-  const unread = (await searchParams).filter === "unread";
-  const items = unread
-    ? notifications.filter((n) => !n.read_at)
-    : notifications;
+  const items = notifications.slice(0, 20);
+  const last = items.at(-1);
+  const root = "/account/notifications?filter=" + (unread ? "unread" : "all");
   const isZh = locale === "zh";
 
   return (
@@ -102,6 +103,20 @@ export default async function NotificationsPage({
           ))}
         </ul>
       )}
+      <nav className="flex gap-4">
+        {cursor && <Link href={root}>{isZh ? "回到最新" : "Latest"}</Link>}
+        {last && notifications.length > 20 && (
+          <Link
+            href={
+              root +
+              "&cursor=" +
+              encodeURIComponent(last.created_at + "~" + last.id)
+            }
+          >
+            {isZh ? "下一页" : "Older notifications"}
+          </Link>
+        )}
+      </nav>
     </section>
   );
 }

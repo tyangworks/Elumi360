@@ -54,7 +54,11 @@ export async function getProviderInquiries(providerId: string): Promise<{
   }
 }
 
-export async function getNotifications(): Promise<{
+export async function getNotifications(
+  unread = false,
+  cursor?: string,
+  countOnly = false,
+): Promise<{
   notifications: readonly NotificationItem[];
   unreadCount: number;
   error: boolean;
@@ -63,17 +67,44 @@ export async function getNotifications(): Promise<{
   if (!claims) return { notifications: [], unreadCount: 0, error: false };
   try {
     const client = await createSupabaseServerClient();
-    const { data, error } = await (client as unknown as InquiryQueryClient)
+    const countRequest = client
+      .from("notifications")
+      .select("id", { head: true, count: "exact" })
+      .eq("profile_id", claims.sub)
+      .is("read_at", null);
+    let query = client
       .from("notifications")
       .select("*")
-      .eq("profile_id", claims.sub)
-      .order("created_at", { ascending: false });
-    if (error) return { notifications: [], unreadCount: 0, error: true };
-    const notifications = (data ?? []) as NotificationItem[];
+      .eq("profile_id", claims.sub);
+    if (unread) query = query.is("read_at", null);
+    if (
+      cursor &&
+      /^\d{4}-\d\d-\d\dT[0-9:.+Z-]{8,32}~[a-f0-9-]{36}$/.test(cursor)
+    ) {
+      const [at, id] = cursor.split("~");
+      query = query.or(
+        "created_at.lt." +
+          at +
+          ",and(created_at.eq." +
+          at +
+          ",id.lt." +
+          id +
+          ")",
+      );
+    }
+    const [count, page] = await Promise.all([
+      countRequest,
+      countOnly
+        ? null
+        : query
+            .order("created_at", { ascending: false })
+            .order("id", { ascending: false })
+            .limit(21),
+    ]);
     return {
-      notifications,
-      unreadCount: notifications.filter((n) => !n.read_at).length,
-      error: false,
+      notifications: page?.data ?? [],
+      unreadCount: count.count ?? 0,
+      error: !!(count.error || page?.error),
     };
   } catch {
     return { notifications: [], unreadCount: 0, error: true };

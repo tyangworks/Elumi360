@@ -5,12 +5,21 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export async function reviewQueue(org: string, tab: string, page: number) {
   if (
     !z.uuid().safeParse(org).success ||
-    !["issues", "pending", "history", "checks", "receipts"].includes(tab) ||
+    ![
+      "issues",
+      "pending",
+      "history",
+      "checks",
+      "receipts",
+      "exchange",
+    ].includes(tab) ||
     !Number.isSafeInteger(page) ||
     !(await getVerifiedAuthClaims())
   )
     return null;
   const db = await createSupabaseServerClient();
+  if (tab === "exchange")
+    return (await db.rpc("exchange_queue", { p_org: org, p_page: page })).data;
   return (await db.rpc("org_inbox", { p_org: org, p_view: tab, p_page: page }))
     .data;
 }
@@ -37,4 +46,44 @@ export async function respond(
           p_code: code.trim(),
         });
   return !error;
+}
+
+export async function batchReview(
+  kind: string,
+  items: { student: string; id: string }[],
+) {
+  const rows = z
+    .array(z.object({ student: z.uuid(), id: z.uuid() }))
+    .min(1)
+    .max(20)
+    .safeParse(items);
+  if (
+    !rows.success ||
+    ![
+      "approve",
+      "decline",
+      "accepted",
+      "rejected",
+      "nudge",
+      "receipt",
+    ].includes(kind) ||
+    !(await getVerifiedAuthClaims())
+  )
+    return null;
+  const db = await createSupabaseServerClient();
+  return (await db.rpc("review_batch", { kind, items: rows.data })).data;
+}
+export async function exchange(
+  kind: string,
+  ref: string,
+  payload: Record<string, string> = {},
+) {
+  if (
+    !z.uuid().safeParse(ref).success ||
+    !["apply", "book", "withdraw", "present"].includes(kind) ||
+    !(await getVerifiedAuthClaims())
+  )
+    return false;
+  const db = await createSupabaseServerClient();
+  return !(await db.rpc("exchange_action", { kind, ref, payload })).error;
 }

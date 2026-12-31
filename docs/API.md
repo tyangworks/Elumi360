@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-34 · 跨校区补课、批量审批和通知分页
+
+exchange_action 支持 apply、withdraw、approve、decline、book、present。exchange_queue 仅机构所有者查询待处理和已预约未签到的跨班申请。review_batch 每批最多 20 条，课时审批走 decide_credits，跨班审批走 exchange_action，失败整批回滚。nudge 和 receipt 只发送站内消息，按数据库日期、关联记录及收件人去重。通知列表按 created_at 和 id 降序，cursor 使用时间与 UUID，读取 21 条展示 20 条。
+
 ## REL-33 · 审批、补课选择与家庭回执
 
 机构在 /provider/campus 使用 org_inbox 按机构、授权校区、分类与页码加载审批、异常、历史、授权及回执，每页 20 条。verify_identity 发起、撤回或完成核验，vote_identity 仅允许被邀请的当前监护人表决。inbox_tasks 返回自己的核验任务和停课回执，confirm_receipt 幂等确认。campus_statement 返回 makeups，choose_makeup 以原预约版本和目标时间提交。

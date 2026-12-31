@@ -2,6 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
+import { exchange } from "./inbox-actions";
 import { statement, updateBooking } from "./booking-actions";
 import type { Json } from "@/types/database.types";
 const s = z.string(),
@@ -19,6 +20,8 @@ const report = z.object({
       ...base,
       can: b,
       version: s,
+      choices: z.array(z.object({ ...base, minutes: n })).optional(),
+      application: z.object({ id: s, state: s, at: s, label: s }).nullish(),
       makeups: z.array(z.object({ slot: s, at: s, weekday: b })).optional(),
       duplicate: z.object({ id: s, can: b }).nullable(),
     }),
@@ -88,6 +91,27 @@ export function BookingPanel({
     const parsed = report.safeParse(await statement(student, owner));
     set(parsed.success ? parsed.data : null);
     if (!parsed.success) say(t("读取失败，请刷新", "Unable to load. Refresh."));
+  }
+  function request(
+    kind: string,
+    id: string,
+    caption: string,
+    payload: Record<string, string> = {},
+  ) {
+    if (!confirm(caption)) return;
+    start(async () => {
+      const ok = await exchange(kind, id, payload);
+      say(
+        ok
+          ? t("已保存", "Saved")
+          : t(
+              "名额、审批或课次已变化，请重新核对。",
+              "Availability or approval changed. Review again.",
+            ),
+      );
+      await load();
+      router.refresh();
+    });
   }
   function save(payload: Json, text: string) {
     if (!confirm(text)) return;
@@ -244,7 +268,79 @@ export function BookingPanel({
               <p>
                 {t("已预约", "Booked")} · {title(e)}
               </p>
-              {!owner && e.makeups && (
+              {!owner && e.application && (
+                <div className="space-y-2 rounded-lg bg-teal-50 p-3">
+                  <p>
+                    {e.application.state === "approved"
+                      ? t(
+                          "已批准，确认后才占位",
+                          "Approved. Confirm to secure seat.",
+                        )
+                      : t(
+                          "等待审批，原预约保留",
+                          "Pending approval. Original seat kept.",
+                        )}{" "}
+                    · {title(e.application)} · 1:1
+                  </p>
+                  {e.application.state === "approved" && (
+                    <button
+                      className="border p-2"
+                      onClick={() =>
+                        request(
+                          "book",
+                          e.application!.id,
+                          t(
+                            "确认换课并释放原位？",
+                            "Confirm exchange and release original seat?",
+                          ),
+                        )
+                      }
+                    >
+                      {t("确认跨班预约", "Confirm visiting seat")}
+                    </button>
+                  )}
+                  <button
+                    className="border p-2"
+                    onClick={() =>
+                      request(
+                        "withdraw",
+                        e.application!.id,
+                        t("撤回申请？", "Withdraw request?"),
+                      )
+                    }
+                  >
+                    {t("撤回补课申请", "Withdraw exchange")}
+                  </button>
+                </div>
+              )}
+              {!owner && !e.application && !!e.choices?.length && (
+                <section className="space-y-2 rounded-lg border p-3">
+                  <h4>
+                    {t(
+                      "跨班或跨校区补课 · 同课程等时长 1:1，审批后需确认",
+                      "Visiting classes · Same program and duration, 1:1. Confirm after approval.",
+                    )}
+                  </h4>
+                  {e.choices.map((x) => (
+                    <button
+                      className="block rounded border p-2 text-left"
+                      key={x.slot}
+                      onClick={() =>
+                        request("apply", student, title(x) + " · 1:1?", {
+                          slot: e.slot,
+                          version: e.version,
+                          target: x.slot,
+                          time: x.at,
+                        })
+                      }
+                    >
+                      {t("申请补课", "Request exchange")} · {title(x)} ·{" "}
+                      {x.minutes} min
+                    </button>
+                  ))}
+                </section>
+              )}
+              {!owner && !e.application && e.makeups && (
                 <div
                   data-makeup
                   className="space-y-2 rounded-lg bg-teal-50 p-3"

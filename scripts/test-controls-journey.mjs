@@ -10,7 +10,8 @@ import {
 } from "./campus-fixture.mjs";
 let step = "fixture";
 try {
-  const { owner, parent, other, north, a, b, org, code } = await fixture();
+  const { owner, parent, other, north, south, c, a, b, org, code } =
+    await fixture();
   const path = "/provider/campus?site=" + north + "&group=" + a;
   const duplicate = "DUP" + code;
   step = "seed scoped manager, verified family and drift";
@@ -71,6 +72,8 @@ try {
   await expect(issues).toContainText("Saved", { timeout: 20000 });
   await button(issues, "Pending reviews").click();
   await button(issues, "Withdraw").waitFor();
+  await button(issues, "Remind reviewer").click();
+  await expect(issues).toContainText("Processed 1", { timeout: 20000 });
   await expect(button(issues, "Approve")).toHaveCount(0);
   const pending = await center(other, "Pending reviews");
   await button(pending, "Approve").click();
@@ -157,6 +160,8 @@ try {
   await expect(button(tasks, "Acknowledge")).toHaveCount(1, { timeout: 20000 });
   const receipts = await center(owner, "Class receipts");
   await expect(receipts).toContainText("Confirmed 1/1", { timeout: 20000 });
+  await button(receipts, "Remind unconfirmed").first().click();
+  await expect(receipts).toContainText("Processed 1", { timeout: 20000 });
   sql(`begin;do $slot$
  begin
  perform set_config('request.jwt.claim.sub',(select id::text from auth.users where email='${email("owner")}'),true);
@@ -198,7 +203,108 @@ try {
   console.log(
     "PASS conflict rollback, two makeups, parent notices, attendance and ledger",
   );
+  step = "visiting application";
+  sql(`begin;do $visit$
+ begin
+ perform set_config('request.jwt.claim.sub',(select id::text from auth.users where email='${email("owner")}'),true);
+ perform campus_change('${south}','${c}','import',jsonb_build_array(jsonb_build_object('code','S${code}','label','Visitor host','credits',4)));
+ perform offer_campus('${south}','${c}',jsonb_build_object('start',to_char(now()+interval '23 days','YYYY-MM-DD')||'T12:00','minutes',60));
+ perform offer_campus('${south}','${c}',jsonb_build_object('start',to_char(now()+interval '24 days','YYYY-MM-DD')||'T12:00','minutes',90));
+ end $visit$;commit;`);
+  const visit = sql(
+    "select id from occurrences where session_id='" +
+      c +
+      "' order by starts_at limit 1",
+  );
+  for (const p of [parent, other]) {
+    const panel = await show(p);
+    const ask = panel.getByRole("button", { name: /Request exchange/ });
+    await ask.first().waitFor();
+    await expect(
+      panel.getByRole("button", { name: /Request exchange.*90 min/ }),
+    ).toHaveCount(0);
+    await ask.first().click();
+    await button(panel, "Withdraw exchange").waitFor();
+  }
+  if (process.env.EXCHANGE_RACE === "1") {
+    await import("./test-exchange-race.mjs");
+    await browser.close();
+    process.exit(0);
+  }
+  step = "visiting approval";
+  const review = await center(owner, "Visiting makeups");
+  const selections = review.getByRole("checkbox");
+  await expect(selections).toHaveCount(2, { timeout: 20000 });
+  await selections.first().check();
+  await selections.last().check();
+  await review.getByRole("button", { name: /Approve selected/ }).click();
+  await expect(review).toContainText("Processed 2", { timeout: 20000 });
+  step = "last visiting seat";
+  const panels = await Promise.all([show(parent), show(other)]);
+  const confirm = panels.map((p) => button(p, "Confirm visiting seat"));
+  await Promise.all(confirm.map((b) => b.waitFor()));
+  await Promise.all(confirm.map((b) => b.click()));
+  await Promise.all(
+    panels.map((p) =>
+      expect(p).toContainText(/Saved|Availability or approval changed/, {
+        timeout: 25000,
+      }),
+    ),
+  );
+  const winner = sql(
+    "select s.code from campus_entries e join campus_students s on s.id=e.student where slot='" +
+      visit +
+      "'",
+  );
+  assert.ok([code, "Q" + code].includes(winner));
+  assert.equal(
+    sql(
+      "select count(*) from makeup_requests q join campus_entries e on e.slot=q.source and e.student=q.student where q.target='" +
+        visit +
+        "' and q.state='approved'",
+    ),
+    "1",
+  );
+  step = "visiting attendance";
+  sql(
+    "update occurrences set starts_at=now()-interval '2 days',ends_at=now()-interval '2 days'+interval '60 minutes' where id='" +
+      visit +
+      "'",
+  );
+  const check = await center(owner, "Visiting makeups");
+  await button(check, "Visiting check-in").click();
+  await expect(check).toContainText("Processed 1", { timeout: 20000 });
+  const after = await show(winner === code ? parent : other);
+  await expect(after).toContainText("Ledger matches balance", {
+    timeout: 20000,
+  });
+  await expect(after).toContainText(
+    "Imported balance " + (winner === code ? 4 : 3),
+  );
+  assert.equal(
+    sql(
+      "select count(*) from campus_log where slot='" + visit + "' and delta=-1",
+    ),
+    "1",
+  );
+  console.log(
+    "PASS reminders, equal duration, batch approval, concurrent last seat, original retained, check-in, balance",
+  );
+  step = "cursor pagination";
+  sql(
+    `insert into notifications(profile_id,type,title_en,title_zh,body_en,body_zh,href) select id,'system','Page test','Page test','Record '||i,'Record '||i,'/account/notifications' from auth.users cross join generate_series(1,42) i where email='${email("parent")}'`,
+  );
+  await parent.goto("/account/notifications?filter=unread");
+  const notes = parent.locator("li").filter({ hasText: "Page test" });
+  await expect(notes).toHaveCount(20);
+  const seen = await notes.allTextContents();
+  await parent.getByRole("link", { name: "Older notifications" }).click();
+  await parent.waitForURL(/cursor=/);
+  await expect(notes).toHaveCount(20);
+  assert.ok((await notes.allTextContents()).every((x) => !seen.includes(x)));
+  console.log("PASS equal timestamps, unread seek no duplicates");
   step = "alternate name consent";
+  await parent.goto("/account/family");
   sql(
     "update campus_students set label='Alternate Learner' where code='" +
       duplicate +

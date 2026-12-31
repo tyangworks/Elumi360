@@ -1,5 +1,9 @@
 # Elumi360 Project State
 
+## REL-34 · 跨校区补课、批量审批和通知分页
+
+REL-34 已加入跨校区等时长补课、批量审批和站内催办。详见 reports/TEST_REPORT.md 和 tasks/KNOWN_ISSUES.md。
+
 ## REL-33 · 审批、补课选择与家庭回执
 
 REL-33 基于 0138c22，/provider/campus 提供机构审批中心，/account/notifications 提供授权和回执，/account/family#claims 可在预约流水面板选补课。外部消息和支付保持原状态。

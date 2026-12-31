@@ -19,6 +19,8 @@ const s = z.string(),
         id: s,
         child: s,
         ack: s.nullable(),
+        enBody: s.optional(),
+        zhBody: s.optional(),
         campus: s,
         course: s,
         zh: s.nullable(),
@@ -145,7 +147,10 @@ export function FamilyInbox({
           <strong>
             {x.child} · {x.campus} · {(zh && x.zh) || x.course}
           </strong>
-          <p>{notes.find((n) => n.id === x.id)?.body}</p>
+          <p>
+            {(zh ? x.zhBody : x.enBody) ??
+              notes.find((n) => n.id === x.id)?.body}
+          </p>
           <button type="button" onClick={() => send(x.id, "ack")}>
             {t("确认收到", "Acknowledge")}
           </button>
@@ -168,7 +173,9 @@ export function FamilyInbox({
             x.ack && (
               <p key={x.id}>
                 {x.child} · {x.campus} ·{" "}
-                {notes.find((n) => n.id === x.id)?.body} · {date(x.ack)}
+                {(zh ? x.zhBody : x.enBody) ??
+                  notes.find((n) => n.id === x.id)?.body}{" "}
+                · {date(x.ack)}
               </p>
             ),
         )}

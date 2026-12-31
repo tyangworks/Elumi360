@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import type { Json } from "@/types/database.types";
-import { reviewQueue } from "./inbox-actions";
+import { batchReview, exchange, reviewQueue } from "./inbox-actions";
 import { control } from "./control-actions";
 const s = z.string(),
   n = z.number().optional(),
@@ -54,12 +54,14 @@ export function ApprovalCenter({
   const t = (a: string, b: string) => (zh ? a : b),
     router = useRouter();
   const tabs: Record<string, string> = {
+    ...(owner ? { exchange: t("跨班补课与签到", "Visiting makeups") } : {}),
     pending: t("待审批", "Pending reviews"),
     issues: t("课时差异", "Discrepancies"),
     history: t("审批记录", "Review history"),
     checks: t("档案授权", "Identity approvals"),
     receipts: t("停课回执", "Class receipts"),
   };
+  const [selected, pick] = useState<string[]>([]);
   const [view, select] = useState("pending"),
     [page, go] = useState(1),
     [pending, start] = useTransition(),
@@ -81,6 +83,7 @@ export function ApprovalCenter({
     set(data.data);
   }
   function show(tab: string, num = 1) {
+    pick([]);
     select(tab);
     go(num);
     say("");
@@ -125,6 +128,53 @@ export function ApprovalCenter({
       router.refresh();
     });
   }
+  type Row = z.infer<typeof schema>[number];
+  function processRows(kind: string, list: Row[]) {
+    if (
+      !confirm(
+        kind +
+          " · " +
+          list
+            .map(
+              (x) =>
+                x.label +
+                " " +
+                x.code +
+                (x.delta != null ? " Δ" + x.delta : ""),
+            )
+            .join("\n"),
+      )
+    )
+      return;
+    start(async () => {
+      const n =
+        kind === "present"
+          ? (await exchange("present", list[0].id))
+            ? 1
+            : null
+          : await batchReview(
+              kind,
+              list.map(({ id, student }) => ({ id, student })),
+            );
+      say(
+        n === null
+          ? t(
+              "未保存，请核对权限、名额和记录状态",
+              "Nothing saved. Check availability and permissions.",
+            )
+          : n === 0
+            ? t(
+                "今日已提醒或无可提醒对象",
+                "Already reminded today or no recipients",
+              )
+            : t("已处理 ", "Processed ") + n,
+      );
+      pick([]);
+      await load(view, page);
+      router.refresh();
+    });
+  }
+  const chosen = rows.slice(0, 20).filter((x) => selected.includes(x.id));
   return (
     <details
       id="approvals"
@@ -159,8 +209,62 @@ export function ApprovalCenter({
         {!pending && !rows.length && !msg && (
           <p>{t("当前没有记录", "No records")}</p>
         )}
+        {chosen.length > 0 && (
+          <div>
+            <button
+              onClick={() =>
+                processRows(view === "pending" ? "accepted" : "approve", chosen)
+              }
+            >
+              {t("批量批准", "Approve selected")} ({chosen.length})
+            </button>
+            <button
+              onClick={() =>
+                processRows(view === "pending" ? "rejected" : "decline", chosen)
+              }
+            >
+              {t("批量拒绝", "Decline selected")}
+            </button>
+          </div>
+        )}
         {rows.slice(0, 20).map((x) => (
           <article className="space-y-2 border-t py-2" key={x.student + x.id}>
+            {((view === "pending" && x.can) ||
+              (view === "exchange" && x.state === "pending")) && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={selected.includes(x.id)}
+                  onChange={(ev) =>
+                    pick(
+                      ev.target.checked
+                        ? [...selected, x.id]
+                        : selected.filter((id) => id !== x.id),
+                    )
+                  }
+                />
+                {t("选择", "Select")} {x.code}
+              </label>
+            )}
+            {view === "exchange" &&
+              x.state === "booked" &&
+              (x.can ? (
+                <button onClick={() => processRows("present", [x])}>
+                  {t("补课签到", "Visiting check-in")}
+                </button>
+              ) : (
+                t("未到上课时间", "Not started")
+              ))}
+            {view === "pending" && x.mine && (
+              <button onClick={() => processRows("nudge", [x])}>
+                {t("催办", "Remind reviewer")}
+              </button>
+            )}
+            {view === "receipts" && x.yes! < x.total! && (
+              <button onClick={() => processRows("receipt", [x])}>
+                {t("提醒未确认家长", "Remind unconfirmed")}
+              </button>
+            )}
             <h3 className="font-bold">
               {x.site} · {(zh && x.zh) || x.title} · {x.label} · {x.code}
             </h3>
