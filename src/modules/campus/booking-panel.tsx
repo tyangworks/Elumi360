@@ -19,6 +19,7 @@ const report = z.object({
       ...base,
       can: b,
       version: s,
+      makeups: z.array(z.object({ slot: s, at: s, weekday: b })).optional(),
       duplicate: z.object({ id: s, can: b }).nullable(),
     }),
   ),
@@ -243,6 +244,54 @@ export function BookingPanel({
               <p>
                 {t("已预约", "Booked")} · {title(e)}
               </p>
+              {!owner && e.makeups && (
+                <div
+                  data-makeup
+                  className="space-y-2 rounded-lg bg-teal-50 p-3"
+                >
+                  <strong>
+                    {t(
+                      "补课安排 · 可保留原时间",
+                      "Makeup · Keep this time or choose another",
+                    )}
+                  </strong>
+                  <p>
+                    {e.makeups.length
+                      ? t(
+                          "已排除冲突及满员，优先同星期、相近时段。确认改选前保留当前席位。",
+                          "Available times, ranked by weekday and time. Current seat held until you switch.",
+                        )
+                      : t(
+                          "暂无可换时段，已保留当前补课。",
+                          "No alternatives. Your current makeup is reserved.",
+                        )}
+                  </p>
+                  {e.makeups.map((x, i) => (
+                    <button
+                      type="button"
+                      key={x.slot}
+                      data-suggestion={x.slot}
+                      onClick={() =>
+                        save(
+                          {
+                            action: "makeup",
+                            slot: e.slot,
+                            at: e.at,
+                            version: e.version,
+                            target: x.slot,
+                            time: x.at,
+                          },
+                          title(e) + " → " + date(x.at),
+                        )
+                      }
+                    >
+                      {i === 0 ? t("推荐 ", "Recommended ") : ""}
+                      {date(x.at)}{" "}
+                      {x.weekday ? t("同星期", "Same weekday") : ""}
+                    </button>
+                  ))}
+                </div>
+              )}
               {e.duplicate && (
                 <p className="text-amber-800">
                   {t(
@@ -276,6 +325,7 @@ export function BookingPanel({
                 </p>
               )}
               {!owner &&
+                !e.makeups &&
                 (e.can ? (
                   <>
                     <button

@@ -21,6 +21,7 @@ export async function updateBooking(student: string, data: Json) {
     !z
       .object({
         action: z.enum([
+          "makeup",
           "confirm",
           "book",
           "wait",
@@ -38,10 +39,18 @@ export async function updateBooking(student: string, data: Json) {
   const db = await createSupabaseServerClient();
   return (
     (
-      await db.rpc("manage_campus_booking", {
-        p_student: student,
-        p_data: data,
-      })
+      await db.rpc(
+        data &&
+          typeof data === "object" &&
+          !Array.isArray(data) &&
+          data.action === "makeup"
+          ? "choose_makeup"
+          : "manage_campus_booking",
+        {
+          p_student: student,
+          p_data: data,
+        },
+      )
     ).error?.code ?? "ok"
   );
 }

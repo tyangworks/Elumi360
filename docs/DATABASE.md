@@ -1,5 +1,9 @@
 # Database
 
+## REL-33 · 审批、补课选择与家庭回执
+
+20270113000000_family_decisions.sql 新增 closure_receipts、name_checks、name_votes，均使用 RLS 并撤销客户端表权限。通知只授权更新 read_at，确认时间由数据库记录。档案请求绑定副档版本、报名版本、当前孩子与共同监护授权 ID 快照。补课候选由已有课次、预约与日历计算，不复制余额。
+
 ## REL-32 · 调账审批、档案合并与停课补课
 
 按顺序应用 20270112000000 和 20270112000100。credit_reviews 保存调账前余额、流水、变动、发起和审批人，identity_links 保存主副档案及原报名 ID，campus_closures 关联停课与补课。三张表开启 RLS 并禁止客户端直接读写。campus_queue.deadline 占用候补保留席位。pg_cron 的 elumi-campus-offers 每分钟回收过期名额。二次迁移使无历史邀请的匹配项明确返回 false。

@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-33 · 审批、补课选择与家庭回执
+
+机构在 /provider/campus 使用 org_inbox 按机构、授权校区、分类与页码加载审批、异常、历史、授权及回执，每页 20 条。verify_identity 发起、撤回或完成核验，vote_identity 仅允许被邀请的当前监护人表决。inbox_tasks 返回自己的核验任务和停课回执，confirm_receipt 幂等确认。campus_statement 返回 makeups，choose_makeup 以原预约版本和目标时间提交。
+
 ## REL-32 · 调账审批、档案合并与停课补课
 
 校区工作台使用 campus_review 查询、decide_credits 申请及审批、group_identity 合并或撤销、closure_choices 读取可停课课次、close_and_replace 批量顺延。offer_campus 的 grace 为分钟，0 沿用直接递补。家庭通过 campus_statement 的 deadline 查看保留截止时间，在 manage_campus_booking 使用 confirm 确认。P0033 表示候补已失效。

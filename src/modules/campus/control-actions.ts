@@ -21,6 +21,9 @@ export async function control(student: string, p_data: Json) {
   const input = z
     .object({
       action: z.enum([
+        "start",
+        "finish",
+        "withdraw",
         "combine",
         "undo",
         "request",
@@ -32,9 +35,11 @@ export async function control(student: string, p_data: Json) {
     .safeParse(p_data);
   const db = await client(student);
   if (!db || !input.success) return "invalid";
-  const procedure = ["combine", "undo"].includes(input.data.action)
-    ? "group_identity"
-    : "decide_credits";
+  const procedure = ["start", "finish", "withdraw"].includes(input.data.action)
+    ? "verify_identity"
+    : ["combine", "undo"].includes(input.data.action)
+      ? "group_identity"
+      : "decide_credits";
   return (
     (await db.rpc(procedure, { p_student: student, p_data })).error?.code ??
     "ok"

@@ -58,12 +58,24 @@ try {
   console.log("PASS matched identity, reversible merge");
   step = "reconciliation";
   await expect(field(controls, "delta")).toHaveValue("-1");
-  await field(controls, "reason").fill("Reconcile opening ledger");
-  await button(controls, "Request review").click();
-  await button(controls, "Withdraw").waitFor();
-  await expect(button(controls, "Approve")).toHaveCount(0);
+  async function center(p, tab) {
+    await p.goto(path);
+    const el = p.locator("[data-approvals]");
+    await el.locator("summary").click();
+    await button(el, tab).click();
+    return el;
+  }
+  const issues = await center(owner, "Discrepancies");
+  await field(issues, "reason").fill("Reconcile opening ledger");
+  await button(issues, "Request reconciliation").click();
+  await expect(issues).toContainText("Saved", { timeout: 20000 });
+  await button(issues, "Pending reviews").click();
+  await button(issues, "Withdraw").waitFor();
+  await expect(button(issues, "Approve")).toHaveCount(0);
+  const pending = await center(other, "Pending reviews");
+  await button(pending, "Approve").click();
+  await expect(pending).toContainText("Saved", { timeout: 20000 });
   const lead = await open(other);
-  await button(lead, "Approve").click();
   await expect(lead).toContainText("Balance 4", { timeout: 20000 });
   step = "manual adjustment";
   await field(lead, "delta").fill("2");
@@ -137,10 +149,36 @@ try {
     ),
     "2",
   );
-  const makeup = sql(
+  step = "receipt and recommendation";
+  await parent.goto("/account/notifications");
+  const tasks = parent.locator("[data-tasks]");
+  await expect(button(tasks, "Acknowledge")).toHaveCount(2);
+  await button(tasks, "Acknowledge").first().click();
+  await expect(button(tasks, "Acknowledge")).toHaveCount(1, { timeout: 20000 });
+  const receipts = await center(owner, "Class receipts");
+  await expect(receipts).toContainText("Confirmed 1/1", { timeout: 20000 });
+  sql(`begin;do $slot$
+ begin
+ perform set_config('request.jwt.claim.sub',(select id::text from auth.users where email='${email("owner")}'),true);
+ perform offer_campus('${north}','${a}',jsonb_build_object('start',to_char(now()+interval '25 days','YYYY-MM-DD')||'T12:00','minutes',60));
+ end $slot$;commit;`);
+  const original = sql(
     "select h.replacement from campus_closures h join occurrences o on o.id=h.original where o.session_id='" +
       a +
       "' and o.status='cancelled' order by o.starts_at limit 1",
+  );
+  const choice = await show(parent);
+  const firstMakeup = choice.locator('[data-booked="' + original + '"]');
+  const suggestion = firstMakeup.locator("[data-suggestion]");
+  await expect(suggestion).toHaveCount(1, { timeout: 20000 });
+  const makeup = await suggestion.getAttribute("data-suggestion");
+  assert.notEqual(makeup, slot);
+  await suggestion.click();
+  await expect(firstMakeup).toHaveCount(0, { timeout: 20000 });
+  await choice.locator('[data-booked="' + makeup + '"]').waitFor();
+  await expect(choice).toContainText("Reserved 2");
+  console.log(
+    "PASS review center, independent receipt, capacity filter and makeup selection",
   );
   step = "makeup attendance";
   sql(
@@ -159,6 +197,62 @@ try {
   await expect(statement).toContainText("Reserved 1");
   console.log(
     "PASS conflict rollback, two makeups, parent notices, attendance and ledger",
+  );
+  step = "alternate name consent";
+  sql(
+    "update campus_students set label='Alternate Learner' where code='" +
+      duplicate +
+      "'",
+  );
+  await field(parent, "kid").selectOption({ index: 1 });
+  await field(parent, "guardian").fill(email("other"));
+  await button(parent, "Invite guardian").click();
+  await expect(parent.locator("#guardians")).toContainText("Pending", {
+    timeout: 20000,
+  });
+  await other.goto("/account/family");
+  await button(other, "Accept invite").click();
+  await button(other, "End sharing").waitFor();
+  const identity = await open(owner);
+  const verify = identity.locator("[data-verify]");
+  await verify.locator("summary").click();
+  await field(verify, "secondary").fill(duplicate);
+  await field(verify, "originalName").fill("Alternate Learner");
+  await field(verify, "note").fill("Family verified both records");
+  await button(verify, "Request identity check").click();
+  await expect(identity).toContainText("Saved", { timeout: 20000 });
+  for (const [index, p] of [parent, other].entries()) {
+    await p.goto("/account/notifications");
+    const inbox = p.locator("[data-tasks]");
+    if (!index) {
+      await field(inbox, "code").fill("WRONG");
+      await button(inbox, "Authorize merge").click();
+      await expect(inbox).toContainText("Check the ID", { timeout: 20000 });
+    }
+    await field(inbox, "code").fill(duplicate);
+    await button(inbox, "Authorize merge").click();
+    await expect(inbox).toContainText("Authorized, awaiting completion", {
+      timeout: 20000,
+    });
+    const queue = await center(owner, "Identity approvals");
+    await expect(queue).toContainText("Confirmed " + (index + 1) + "/2", {
+      timeout: 20000,
+    });
+    if (!index) await expect(button(queue, "Complete merge")).toHaveCount(0);
+    else {
+      await button(queue, "Complete merge").click();
+      await expect(queue).toContainText("combined", { timeout: 20000 });
+    }
+  }
+  await parent.goto("/account/family");
+  await expect(parent.locator("#claims article")).toHaveCount(2);
+  const combined = await open(owner);
+  await combined.getByRole("button", { name: /Undo merge/ }).click();
+  await expect(combined).toContainText("Saved", { timeout: 20000 });
+  await parent.reload();
+  await expect(parent.locator("#claims article")).toHaveCount(1);
+  console.log(
+    "PASS wrong ID blocked, both consents required, alternate-name merge and undo",
   );
 } catch (e) {
   console.error(

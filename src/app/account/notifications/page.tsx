@@ -1,3 +1,5 @@
+import { FamilyInbox } from "@/modules/campus/family-inbox";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getRequestMessages } from "@/lib/i18n/server";
@@ -8,13 +10,23 @@ import {
   MarkRead,
 } from "@/modules/inquiries/components/inbox-feedback";
 
-export default async function NotificationsPage() {
+export default async function NotificationsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ filter?: string }>;
+}) {
   const claims = await requireVerifiedAuthClaims();
   if (!claims) redirect("/sign-in?next=%2Faccount%2Fnotifications");
 
   const [{ locale }, { notifications, unreadCount, error }] = await Promise.all(
     [getRequestMessages(), getNotifications()],
   );
+  const db = await createSupabaseServerClient();
+  const { data } = await db.rpc("inbox_tasks");
+  const unread = (await searchParams).filter === "unread";
+  const items = unread
+    ? notifications.filter((n) => !n.read_at)
+    : notifications;
   const isZh = locale === "zh";
 
   return (
@@ -30,15 +42,37 @@ export default async function NotificationsPage() {
         </h1>
       </div>
 
+      <FamilyInbox
+        data={data}
+        zh={isZh}
+        notes={notifications.map((n) => ({
+          id: n.id,
+          body: isZh ? n.body_zh : n.body_en,
+        }))}
+      />
+      <nav className="flex gap-4">
+        <Link
+          className={unread ? "" : "font-bold underline"}
+          href="/account/notifications"
+        >
+          {isZh ? "全部" : "All"}
+        </Link>
+        <Link
+          className={unread ? "font-bold underline" : ""}
+          href="/account/notifications?filter=unread"
+        >
+          {isZh ? "未读" : "Unread"} ({unreadCount})
+        </Link>
+      </nav>
       {error ? (
         <InboxError locale={locale} />
-      ) : notifications.length === 0 ? (
+      ) : items.length === 0 ? (
         <p className="text-muted text-sm">
           {isZh ? "暂无新通知。" : "No notifications yet."}
         </p>
       ) : (
         <ul className="space-y-3">
-          {notifications.map((note) => (
+          {items.map((note) => (
             <li
               key={note.id}
               className={`border-border rounded-xl border p-4 ${note.read_at ? "bg-surface" : "bg-surface-muted"}`}

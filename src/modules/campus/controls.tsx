@@ -94,6 +94,7 @@ export function Controls({
           "A different authorized reviewer is required",
         ),
         "23P01": t("学员课程冲突", "Schedule conflict"),
+        P0034: t("须先完成家庭授权", "Guardian approvals required"),
         P0032: t(
           "请先处理候补或审批",
           "Resolve waitlists or pending reviews first",
@@ -248,6 +249,64 @@ export function Controls({
           ))}
           {owner && (
             <>
+              <details data-verify>
+                <summary>
+                  {t(
+                    "非同名或多监护人档案核验",
+                    "Verify alternate name or shared profile",
+                  )}
+                </summary>
+                <form
+                  className="grid gap-2 py-2"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const fd = new FormData(e.currentTarget);
+                    run(
+                      {
+                        action: "start",
+                        code: String(fd.get("secondary")),
+                        name: String(fd.get("originalName")),
+                        reason: String(fd.get("note")),
+                      },
+                      t(
+                        "向所有监护人请求授权",
+                        "Ask all guardians to authorize",
+                      ) +
+                        " · " +
+                        fd.get("secondary"),
+                    );
+                  }}
+                >
+                  <p>
+                    {t(
+                      "主档须已认领。核验副档资料后发起，全部监护人同意后在审批中心完成。",
+                      "Use a claimed primary profile. Verify the secondary details and complete in Approval center after all guardians consent.",
+                    )}
+                  </p>
+                  <input
+                    required
+                    name="secondary"
+                    maxLength={48}
+                    placeholder={t("副档学号", "Secondary ID")}
+                  />
+                  <input
+                    required
+                    name="originalName"
+                    maxLength={100}
+                    placeholder={t("副档原姓名", "Original student name")}
+                  />
+                  <input
+                    name="note"
+                    required
+                    maxLength={300}
+                    placeholder={t(
+                      "核验依据（勿填证件号）",
+                      "Verification note, no ID numbers",
+                    )}
+                  />
+                  <button>{t("发起档案核验", "Request identity check")}</button>
+                </form>
+              </details>
               <strong>
                 {t(
                   "同名档案 · 请线下核验身份",

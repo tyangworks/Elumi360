@@ -1,0 +1,272 @@
+"use client";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { z } from "zod";
+import type { Json } from "@/types/database.types";
+import { reviewQueue } from "./inbox-actions";
+import { control } from "./control-actions";
+const s = z.string(),
+  n = z.number().optional(),
+  b = z.boolean().nullish();
+const schema = z.array(
+  z.object({
+    id: s,
+    student: s,
+    label: s,
+    code: s,
+    title: s,
+    zh: s.nullable(),
+    site: s,
+    state: s,
+    at: s.nullable(),
+    mine: b,
+    can: b,
+    yes: n,
+    seen: n,
+    total: n,
+    before: n,
+    delta: n,
+    reason: s.optional(),
+    version: s.optional(),
+  }),
+);
+const states: Record<string, string> = {
+  pending: "待审批",
+  accepted: "批准",
+  rejected: "拒绝",
+  stale: "已过期",
+  withdrawn: "已撤回",
+  declined: "未获授权",
+  expired: "已超时",
+  combined: "已合并",
+  issue: "账实差异",
+  receipts: "停课回执",
+};
+export function ApprovalCenter({
+  org,
+  zh,
+  owner,
+}: {
+  org: string;
+  zh: boolean;
+  owner: boolean;
+}) {
+  const t = (a: string, b: string) => (zh ? a : b),
+    router = useRouter();
+  const tabs: Record<string, string> = {
+    pending: t("待审批", "Pending reviews"),
+    issues: t("课时差异", "Discrepancies"),
+    history: t("审批记录", "Review history"),
+    checks: t("档案授权", "Identity approvals"),
+    receipts: t("停课回执", "Class receipts"),
+  };
+  const [view, select] = useState("pending"),
+    [page, go] = useState(1),
+    [pending, start] = useTransition(),
+    [rows, set] = useState<z.infer<typeof schema>>([]),
+    [msg, say] = useState("");
+  async function load(tab: string, num: number) {
+    const data = schema.safeParse(await reviewQueue(org, tab, num));
+    if (!data.success) {
+      say(t("读取失败，请刷新", "Could not load. Refresh."));
+      set([]);
+      return;
+    }
+    if (!data.data.length && num > 1) {
+      go(num - 1);
+      const prev = schema.safeParse(await reviewQueue(org, tab, num - 1));
+      set(prev.success ? prev.data : []);
+      return;
+    }
+    set(data.data);
+  }
+  function show(tab: string, num = 1) {
+    select(tab);
+    go(num);
+    say("");
+    set([]);
+    start(() => load(tab, num));
+  }
+  function run(
+    row: z.infer<typeof schema>[number],
+    action: string,
+    caption: string,
+    extra: Record<string, Json> = {},
+  ) {
+    if (
+      !confirm(
+        [
+          row.site,
+          row.code,
+          row.label,
+          caption,
+          row.delta != null
+            ? row.before + " → " + (row.before! + row.delta)
+            : row.reason,
+        ].join(" · "),
+      )
+    )
+      return;
+    start(async () => {
+      const result = await control(row.student, {
+        action,
+        id: row.id,
+        ...extra,
+      });
+      say(
+        result === "ok"
+          ? t("已保存", "Saved")
+          : t(
+              "请检查权限、授权和最新版本。如档案变化，请撤回后重发。",
+              "Check permissions, consents and current records. Withdraw and reissue stale requests.",
+            ),
+      );
+      await load(view, page);
+      router.refresh();
+    });
+  }
+  return (
+    <details
+      id="approvals"
+      data-approvals
+      onToggle={(e) => {
+        if (e.currentTarget.open) show(view);
+      }}
+      className="rounded-xl border p-4"
+    >
+      <summary className="cursor-pointer font-bold text-teal-800">
+        {t("机构审批中心与通知回执", "Approval center and receipts")}
+      </summary>
+      <fieldset
+        disabled={pending}
+        className="mt-3 min-w-0 space-y-3 text-sm [&_button]:rounded-md [&_button]:border [&_button]:p-2"
+      >
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(tabs)
+            .filter(([key]) => owner || key !== "checks")
+            .map(([key, title]) => (
+              <button
+                key={key}
+                aria-pressed={view === key}
+                className="aria-pressed:bg-teal-800 aria-pressed:text-white"
+                onClick={() => show(key)}
+              >
+                {title}
+              </button>
+            ))}
+        </div>
+        <p role="status">{pending ? t("处理中…", "Working…") : msg}</p>
+        {!pending && !rows.length && !msg && (
+          <p>{t("当前没有记录", "No records")}</p>
+        )}
+        {rows.slice(0, 20).map((x) => (
+          <article className="space-y-2 border-t py-2" key={x.student + x.id}>
+            <h3 className="font-bold">
+              {x.site} · {(zh && x.zh) || x.title} · {x.label} · {x.code}
+            </h3>
+            <p>
+              {zh ? states[x.state] || x.state : x.state} ·{" "}
+              {x.at &&
+                new Date(x.at).toLocaleString(zh ? "zh-CN" : "en-CA", {
+                  timeZone: "America/Toronto",
+                  timeZoneName: "short",
+                })}{" "}
+              {x.reason}
+            </p>
+            {x.delta != null && (
+              <p>
+                {t("余额", "Balance")} {x.before} → {x.before! + x.delta}
+              </p>
+            )}
+            {view === "issues" && (
+              <form
+                className="flex flex-wrap gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  run(x, "request", t("申请纠差", "Reconcile"), {
+                    version: x.version!,
+                    delta: x.delta!,
+                    reason: String(new FormData(e.currentTarget).get("reason")),
+                  });
+                }}
+              >
+                <input
+                  placeholder={t("核对依据", "Reason")}
+                  required
+                  name="reason"
+                  className="min-w-0 rounded border p-2"
+                  maxLength={300}
+                />
+                <button>{t("提交纠差", "Request reconciliation")}</button>
+              </form>
+            )}
+            {view === "pending" &&
+              (x.mine ? (
+                <button
+                  onClick={() => run(x, "withdrawn", t("撤回", "Withdraw"))}
+                >
+                  {t("撤回", "Withdraw")}
+                </button>
+              ) : (
+                x.can && (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => run(x, "accepted", t("批准", "Approve"))}
+                    >
+                      {t("批准", "Approve")}
+                    </button>
+                    <button
+                      onClick={() => run(x, "rejected", t("拒绝", "Reject"))}
+                    >
+                      {t("拒绝", "Reject")}
+                    </button>
+                  </div>
+                )
+              ))}
+            {x.total != null && (
+              <p>
+                {x.seen != null && (
+                  <>
+                    {t("已读", "Read")} {x.seen}/{x.total} ·{" "}
+                  </>
+                )}
+                {t("已确认", "Confirmed")} {x.yes}/{x.total}
+              </p>
+            )}
+            {view === "checks" && ["pending", "expired"].includes(x.state) && (
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() =>
+                    run(x, "withdraw", t("撤回核验", "Withdraw check"))
+                  }
+                >
+                  {t("撤回核验", "Withdraw check")}
+                </button>
+                {x.state === "pending" && !!x.total && x.yes === x.total && (
+                  <button
+                    onClick={() =>
+                      run(x, "finish", t("确认档案合并", "Complete merge"))
+                    }
+                  >
+                    {t("确认档案合并", "Complete merge")}
+                  </button>
+                )}
+              </div>
+            )}
+          </article>
+        ))}
+        <div className="flex gap-2">
+          <button disabled={page === 1} onClick={() => show(view, page - 1)}>
+            {t("上一页", "Previous")}
+          </button>
+          <button
+            disabled={rows.length <= 20}
+            onClick={() => show(view, page + 1)}
+          >
+            {t("下一页", "Next")}
+          </button>
+        </div>
+      </fieldset>
+    </details>
+  );
+}

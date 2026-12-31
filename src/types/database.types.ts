@@ -766,6 +766,59 @@ export type Database = {
           },
         ];
       };
+      closure_receipts: {
+        Row: {
+          acknowledged: string | null;
+          child: string;
+          lesson: string;
+          note: string;
+          student: string;
+        };
+        Insert: {
+          acknowledged?: string | null;
+          child: string;
+          lesson: string;
+          note: string;
+          student: string;
+        };
+        Update: {
+          acknowledged?: string | null;
+          child?: string;
+          lesson?: string;
+          note?: string;
+          student?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "closure_receipts_child_fkey";
+            columns: ["child"];
+            isOneToOne: false;
+            referencedRelation: "family_children";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "closure_receipts_lesson_fkey";
+            columns: ["lesson"];
+            isOneToOne: false;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "closure_receipts_note_fkey";
+            columns: ["note"];
+            isOneToOne: true;
+            referencedRelation: "notifications";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "closure_receipts_student_fkey";
+            columns: ["student"];
+            isOneToOne: false;
+            referencedRelation: "campus_students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       commission_rules: {
         Row: {
           fee_bps: number | null;
@@ -1545,6 +1598,119 @@ export type Database = {
             columns: ["provider_id"];
             isOneToOne: false;
             referencedRelation: "providers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      name_checks: {
+        Row: {
+          child: string;
+          created_at: string;
+          entries: Json;
+          evidence: string;
+          expires: string;
+          id: string;
+          main_version: string;
+          owner_id: string | null;
+          revision: string;
+          secondary: string;
+          source_version: string;
+          state: string;
+          student: string;
+        };
+        Insert: {
+          child: string;
+          created_at?: string;
+          entries: Json;
+          evidence: string;
+          expires?: string;
+          id?: string;
+          main_version: string;
+          owner_id?: string | null;
+          revision: string;
+          secondary: string;
+          source_version: string;
+          state?: string;
+          student: string;
+        };
+        Update: {
+          child?: string;
+          created_at?: string;
+          entries?: Json;
+          evidence?: string;
+          expires?: string;
+          id?: string;
+          main_version?: string;
+          owner_id?: string | null;
+          revision?: string;
+          secondary?: string;
+          source_version?: string;
+          state?: string;
+          student?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "name_checks_child_fkey";
+            columns: ["child"];
+            isOneToOne: false;
+            referencedRelation: "family_children";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "name_checks_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "name_checks_secondary_fkey";
+            columns: ["secondary"];
+            isOneToOne: false;
+            referencedRelation: "campus_people";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "name_checks_student_fkey";
+            columns: ["student"];
+            isOneToOne: false;
+            referencedRelation: "campus_students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      name_votes: {
+        Row: {
+          approved: boolean | null;
+          guardian: string;
+          request: string;
+          voted_at: string | null;
+        };
+        Insert: {
+          approved?: boolean | null;
+          guardian: string;
+          request: string;
+          voted_at?: string | null;
+        };
+        Update: {
+          approved?: boolean | null;
+          guardian?: string;
+          request?: string;
+          voted_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "name_votes_guardian_fkey";
+            columns: ["guardian"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "name_votes_request_fkey";
+            columns: ["request"];
+            isOneToOne: false;
+            referencedRelation: "name_checks";
             referencedColumns: ["id"];
           },
         ];
@@ -3637,6 +3803,10 @@ export type Database = {
         };
       };
       child_access: { Args: { k: string }; Returns: boolean };
+      choose_makeup: {
+        Args: { p_data: Json; p_student: string };
+        Returns: undefined;
+      };
       claim_evidence_storage_insert_allowed: {
         Args: { p_name: string };
         Returns: boolean;
@@ -3697,6 +3867,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      confirm_receipt: { Args: { p_note: string }; Returns: undefined };
       correct_imported: {
         Args: {
           p_mark: string;
@@ -3817,6 +3988,7 @@ export type Database = {
         Returns: string;
       };
       family_learning: { Args: never; Returns: Json };
+      family_members: { Args: { k: string }; Returns: string[] };
       family_registrations: { Args: never; Returns: Json };
       fill_campus_seat: { Args: { lesson: string }; Returns: undefined };
       get_admin_audit_events: {
@@ -3923,6 +4095,7 @@ export type Database = {
         Args: { p_role: Database["public"]["Enums"]["platform_role"] };
         Returns: boolean;
       };
+      inbox_tasks: { Args: never; Returns: Json };
       ingest_provider_import_record: {
         Args: {
           p_activity_types?: string[];
@@ -4007,11 +4180,13 @@ export type Database = {
         Args: { p_id: string; p_kind: string; p_teacher?: string };
         Returns: undefined;
       };
+      link_snapshot: { Args: { k: string; src: string }; Returns: Json };
       location_is_member: { Args: { p_provider_id: string }; Returns: boolean };
       location_validate_payload: {
         Args: { p_payload: Json };
         Returns: undefined;
       };
+      makeup_times: { Args: { old_id: string; sid: string }; Returns: Json };
       manage_campus_booking: {
         Args: { p_data: Json; p_student: string };
         Returns: undefined;
@@ -4066,6 +4241,10 @@ export type Database = {
           timezone: string;
         }[];
       };
+      notify_closure: {
+        Args: { dates: string; reason: string; sid: string; slot_id: string };
+        Returns: undefined;
+      };
       occurrence_validate_payload: {
         Args: { p_payload: Json };
         Returns: undefined;
@@ -4076,6 +4255,10 @@ export type Database = {
       };
       operations_month: {
         Args: { p_campus: string; p_month: string; p_org: string };
+        Returns: Json;
+      };
+      org_inbox: {
+        Args: { p_org: string; p_page: number; p_view: string };
         Returns: Json;
       };
       owns_booking_rules: { Args: { p_org: string }; Returns: boolean };
@@ -4778,6 +4961,10 @@ export type Database = {
         Args: { p_payload: Json };
         Returns: undefined;
       };
+      statement_before_makeup: {
+        Args: { p_owner: boolean; p_student: string };
+        Returns: Json;
+      };
       student_action: {
         Args: {
           p_action: string;
@@ -4857,6 +5044,14 @@ export type Database = {
       sweep_campus_offers: { Args: never; Returns: undefined };
       take_campus_seat: {
         Args: { kind: string; lesson: string; sid: string; starts: string };
+        Returns: undefined;
+      };
+      verify_identity: {
+        Args: { p_data: Json; p_student: string };
+        Returns: undefined;
+      };
+      vote_identity: {
+        Args: { p_accept: boolean; p_code: string; p_id: string };
         Returns: undefined;
       };
     };

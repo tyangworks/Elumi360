@@ -1,3 +1,4 @@
+import { ApprovalCenter } from "@/modules/campus/approval-center";
 import { requireVerifiedAuthClaims } from "@/modules/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getRequestMessages } from "@/lib/i18n/server";
@@ -58,15 +59,18 @@ export default async function CampusPage({
           </Link>
         </p>
       ) : (
-        <Desk
-          key={JSON.stringify(q) + c.id}
-          camps={camps}
-          site={c}
-          f={f}
-          data={result}
-          page={page}
-          zh={zh}
-        />
+        <>
+          <ApprovalCenter key={c.org} org={c.org} zh={zh} owner={c.owner} />
+          <Desk
+            key={JSON.stringify(q) + c.id}
+            camps={camps}
+            site={c}
+            f={f}
+            data={result}
+            page={page}
+            zh={zh}
+          />
+        </>
       )}
     </main>
   );

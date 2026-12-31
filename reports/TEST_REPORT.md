@@ -1,5 +1,13 @@
 # 质量基线 · 2026-12-26
 
+## REL-33 · 审批、补课选择与家庭回执
+
+基于 0138c22，候选为新增 20270113000000 迁移的 REL-33 提交。隔离 Supabase 和本机 Next 生产构建，npm run build、npm run lint、npm run typecheck 通过。MERCHANT_LOCAL_TEST=isolated 运行 node scripts/test-controls-journey.mjs，网页注册三个账号，SQL 准备两校区、已认领关系、差额、可选课次、上课时钟及副档姓名。首次浏览器回归在第二位授权时本机服务内存不足，重新启动测试服务并从新账号复跑通过。
+
+审批中心纠差 5→4，另一人批准加 2，停课冲突回滚，两节补课中确认一份回执，排除满员时间后改选，2 个占用保持不变，签到后余额 5、已约 1。验证错误学号、仅一票禁止完成、两票后完成及撤销。隔离库 scripts/test-decision-rights.sql 与 scripts/test-control-rights.sql 均通过并回滚，覆盖已读不等于确认、重复回执幂等、其他账号代确认被拒、拒绝票及共同监护范围变更后不能完成。
+
+本地 npm test -- --maxWorkers=2 通过 88 文件 376 项，jsdom 两条跨文档导航提示。npm run test:e2e -- --reporter=line 通过 20 项。隔离库 test-claims-journey.mjs 通过，test-booking-rights.sql、test-claim-rights.sql 通过并回滚。线上测试库已应用 20270113000000，复查无待执行迁移。只读核验匿名不能访问审批、用户不能直写回执或投票、不能修改通知正文，可以标已读和调用补课接口。线上导入学员表为空，完整三账号流程仅在隔离环境验证。
+
 ## REL-32 · 调账审批、档案合并与停课补课
 
 候选为 5d76465 后包含 20270112 两份迁移的 REL-32 提交。隔离 Supabase，npm run build 后以 next start 启动本机服务。MERCHANT_LOCAL_TEST=isolated 下运行 node scripts/test-controls-journey.mjs，三账号页面注册，使用 SQL 设置测试机构、已认领档案、校区授权、余额差异和课次时钟。首次测试发现未邀请的档案返回空标记导致候选列表不可用，新增 review_flags 修复。一次运行因内存不足停止，关闭测试实例、确认无其他容器运行后重启 Podman 运行环境并复跑通过。
