@@ -26,7 +26,7 @@ const args = [
 const sql = (input) =>
   execFileSync("podman", args, { input, encoding: "utf8" }).trim();
 const target = sql(
-  "select target from makeup_requests group by target having count(*)=2 and bool_and(state='pending') order by min(created_at) desc limit 1",
+  "select target from makeup_requests where state='pending' group by target having count(*)=2 and bool_and(state='pending') order by min(created_at) desc limit 1",
 );
 assert.match(target, /^[0-9a-f-]{36}$/);
 const owner = sql(
@@ -35,14 +35,14 @@ const owner = sql(
 const as = (user, query) =>
   `begin;set local request.jwt.claim.sub='${user}';${query};commit;`;
 const rows = sql(
-  `select id,applicant from makeup_requests where target='${target}'`,
+  `select id,applicant from makeup_requests where target='${target}' and state='pending'`,
 )
   .split("\n")
   .map((x) => x.split("|"));
 sql(
   as(
     owner,
-    `select review_batch('approve',(select jsonb_agg(jsonb_build_object('student',student,'id',id)) from makeup_requests where target='${target}'))`,
+    `select review_batch('approve',(select jsonb_agg(jsonb_build_object('student',student,'id',id)) from makeup_requests where target='${target}' and state='pending'))`,
   ),
 );
 async function race(jobs) {
@@ -81,7 +81,9 @@ const id = sql(
   `select id from makeup_requests where target='${target}' and state='booked'`,
 );
 assert.equal(
-  sql(`select count(*) from campus_entries where slot='${target}'`),
+  sql(
+    `select count(*) from campus_entries e join makeup_requests q on q.student=e.student and q.target=e.slot and q.state='booked' where slot='${target}'`,
+  ),
   "1",
 );
 assert.equal(

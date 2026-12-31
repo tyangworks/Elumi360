@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-36 · 统一点名、连续停课和课后回执
+
+register_data 按当前身份返回可用课次或指定课次点名页，每页 20 条加一条翻页标记。register_write 带课次版本和 1–20 行记录，支持 present、late、absent、early、feedback，逐行复核，任意失败整体回滚。family_progress 按当前监护关系读取补课进度与反馈，confirm_lesson 只对本人回执幂等写入。
+
 ## REL-35 · 再次停课、分权签到和实际截止时间
 
 visiting_roll(p_page) 按当前登录人返回已获授权的跨班未签到名单，20 条加 1 条翻页标记。mark_visitor(p_request,p_slot) 需要同时匹配已确认申请和实际授课课次，返回成功后刷新。审批中心按本页批量发送本人申请催办或未确认回执提醒，沿用每日去重。close_due_exchanges 只供后台任务调用。

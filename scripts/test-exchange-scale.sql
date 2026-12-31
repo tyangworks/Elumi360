@@ -28,7 +28,7 @@ end $$;
 do $$
 declare q public.makeup_requests;before_units int;invalid public.occurrences;
 begin
- select x.* into strict q from public.makeup_requests x join public.campus_entries e on e.student=x.student and e.slot=x.target where x.state='booked' and e.mark='present' limit 1;
+ select x.* into strict q from public.makeup_requests x join public.campus_entries e on e.student=x.student and e.slot=x.target where x.state='booked' and e.mark in ('present','late') limit 1;
  select credits into before_units from public.campus_students where id=q.student;
  perform set_config('request.jwt.claim.sub',q.reviewer::text,true);
  begin
@@ -36,7 +36,7 @@ begin
  raise exception 'Repeated mark accepted';
  exception when no_data_found then null;end;
  if before_units<>(select credits from public.campus_students where id=q.student) then raise exception 'Double charge';end if;
- select * into strict q from public.makeup_requests where (target=q.target or target=(select original from public.campus_closures where replacement=q.target)) and state in ('approved','withdrawn') and reviewer is not null and id<>q.id limit 1;
+ select * into strict q from public.makeup_requests where target in (with recursive trail(slot) as (select q.target union all select h.original from public.campus_closures h join trail t on t.slot=h.replacement) select slot from trail) and state in ('approved','withdrawn') and reviewer is not null and id<>q.id limit 1;
  perform set_config('request.jwt.claim.sub',q.applicant::text,true);
  begin
  perform public.exchange_action('book',q.id,'{}');

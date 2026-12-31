@@ -208,8 +208,9 @@ try {
   );
   step = "visiting application";
   const teacher = await signup("teacher"),
-    siteLead = await signup("lead");
-  for (const role of ["teacher", "lead"]) {
+    siteLead = await signup("lead"),
+    cover = await signup("cover");
+  for (const role of ["teacher", "lead", "cover"]) {
     sql(`begin; do $staff$ declare boss uuid; worker uuid; invite uuid; begin
  select id into boss from auth.users where email='${email("owner")}';
  select id into worker from auth.users where email='${email(role)}';
@@ -219,15 +220,16 @@ try {
  perform accept_provider_invitation((select token from provider_invitations where id=invite));
  perform set_config('request.jwt.claim.sub',boss::text,true);
  if '${role}'='teacher' then insert into class_leads values('${c}','${south}',invite);
- else perform campus_change('${south}','${c}','grant',jsonb_build_object('id',invite));end if;
+ elsif '${role}'='lead' then perform campus_change('${south}','${c}','grant',jsonb_build_object('id',invite));end if;
  end $staff$;commit;`);
   }
   sql(`begin;do $visit$
  begin
  perform set_config('request.jwt.claim.sub',(select id::text from auth.users where email='${email("owner")}'),true);
- perform campus_change('${south}','${c}','import',jsonb_build_array(jsonb_build_object('code','S${code}','label','Visitor host','credits',4)));
+ perform campus_change('${south}','${c}','import',jsonb_build_array(jsonb_build_object('code','S${code}','label','Visitor host','credits',4),jsonb_build_object('code','B${code}','label','Regular','credits',3)));
  perform offer_campus('${south}','${c}',jsonb_build_object('start',to_char(now()+interval '23 days','YYYY-MM-DD')||'T12:00','minutes',60));
  perform offer_campus('${south}','${c}',jsonb_build_object('start',to_char(now()+interval '24 days','YYYY-MM-DD')||'T12:00','minutes',90));
+ insert into campus_entries(student,slot,charge_absent) select s.id,o.id,false from campus_students s join occurrences o on o.session_id=s.class_id where s.org='${org}' and s.code='B${code}' and o.ends_at-o.starts_at=interval '60 minutes';
  end $visit$;commit;`);
   let visit = sql(
     "select id from occurrences where session_id='" +
@@ -276,7 +278,7 @@ try {
     ),
   );
   const winner = sql(
-    "select s.code from campus_entries e join campus_students s on s.id=e.student where slot='" +
+    "select s.code from campus_entries e join campus_students s on s.id=e.student where s.code not like 'B%' and slot='" +
       visit +
       "'",
   );
@@ -313,6 +315,36 @@ try {
     ),
     "1",
   );
+  step = "assign substitute then third closure";
+  sql(`begin;do $sub$ declare actor uuid; tok text; inv uuid;begin
+ select id into actor from auth.users where email='${email("owner")}';
+ perform set_config('request.jwt.claim.sub',actor::text,true);
+ select id into strict inv from provider_invitations where provider_id='${org}' and email='${email("cover")}';
+ select extract(epoch from o.updated_at)::text||':'||t.revision::text into tok from occurrences o join lesson_teaching t on t.occurrence_id=o.id where o.id='${visit}';
+ perform manage_lesson('${visit}','assign',tok,inv);
+ end $sub$;commit;`);
+  const prior = visit;
+  await owner.reload();
+  await again.locator("summary").click();
+  await again.locator('input[name="' + visit + '"]').check();
+  await field(again, "reason").fill("Third closure");
+  await field(again, "days").fill("3");
+  await button(again, "Schedule replacements").click();
+  await expect(again).toContainText("Replaced lessons 1", { timeout: 20000 });
+  visit = sql(
+    "select replacement from campus_closures where original='" + prior + "'",
+  );
+  assert.ok(visit);
+  assert.equal(
+    sql(
+      "select count(*) from lesson_teaching t join auth.users u on u.id=t.teacher_id where t.occurrence_id='" +
+        visit +
+        "' and u.email='" +
+        email("cover") +
+        "' and override_lead",
+    ),
+    "1",
+  );
   const familyPanel = await show(winner === code ? parent : other);
   await familyPanel.locator('[data-booked="' + visit + '"]').waitFor();
   await expect(
@@ -331,13 +363,41 @@ try {
     await button(board, "Mark visiting student present").waitFor();
     return board;
   }
-  const teacherBoard = await roll(teacher, "/provider/teaching");
+  await teacher.goto("/provider/teaching");
+  const old = teacher.locator("[data-register]");
+  await old.locator("summary").click();
+  await button(old, "Refresh").waitFor();
+  await expect(old.locator('[data-lesson="' + visit + '"]')).toHaveCount(0);
+  await cover.goto("/provider/teaching");
+  const register = cover.locator("[data-register]");
+  await register.locator("summary").click();
+  await register.locator('[data-lesson="' + visit + '"]').click();
+  await button(register, "Select unmarked").click();
   const leadBoard = await roll(
     siteLead,
     "/provider/campus?site=" + south + "&group=" + c,
   );
-  await button(teacherBoard, "Mark visiting student present").click();
-  await expect(teacherBoard).toContainText("1 credit used", { timeout: 20000 });
+  step = "batch attendance";
+  await button(register, "Late (2)").click();
+  await expect(register).toContainText("Saved 2", { timeout: 20000 });
+  step = "teacher feedback";
+  await register
+    .locator("textarea")
+    .fill("Practice the opening exercise slowly.");
+  await button(register, "Send feedback").click();
+  await expect(register).toContainText("Saved 1", { timeout: 20000 });
+  const guardian = winner === code ? parent : other;
+  await guardian.goto("/account/family");
+  const progress = guardian.locator("#progress");
+  await progress.locator("summary").click();
+  await expect(progress).toContainText("Practice the opening exercise slowly.");
+  await button(progress, "Acknowledge feedback").click();
+  await expect(progress).toContainText("Feedback acknowledged");
+  await button(register, "Refresh").click();
+  await expect(register).toContainText("Acknowledgements 1");
+  console.log(
+    "PASS multiple closures, substitute, mixed batch of 2, feedback, parent confirmation",
+  );
   await button(leadBoard, "Mark visiting student present").click();
   await expect(leadBoard).toContainText("Not saved", { timeout: 20000 });
   console.log(
@@ -354,7 +414,7 @@ try {
     sql(
       "select count(*) from campus_log where slot='" + visit + "' and delta=-1",
     ),
-    "1",
+    "2",
   );
   console.log(
     "PASS reminders, equal duration, batch approval, concurrent last seat, original retained, check-in, balance",

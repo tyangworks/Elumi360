@@ -1,5 +1,17 @@
 # 质量基线 · 2026-12-26
 
+## REL-36 · 统一点名、连续停课和课后回执
+
+基于 b6eda04，候选为含 20270116000000 的 REL-36 提交。npm run build、npm run lint、npm run typecheck 通过。npm test -- --maxWorkers=2 通过 88 文件 376 项，两条 jsdom 导航提示。npm run test:e2e -- --reporter=line 通过 20 项。
+
+独立隔离 Supabase、Next 生产构建，MERCHANT_LOCAL_TEST=isolated 下执行 node scripts/test-controls-journey.mjs。六账号网页注册，SQL 设置角色、关联、可选位和课次时钟，通过 manage_lesson 安排代课。网页完成跨校区申请重提、批量批准、最后一席、连续停课、代课教师批量标记两人迟到、扣课对账、课后反馈、家长确认、教师查看回执。最终将早退独立为附加操作后重新构建，数据库另测先出勤再标早退。
+
+MULTI_ORG=1 下执行 node scripts/test-visitor-load.mjs 共五轮，每轮两家机构、两个机构负责人、四个申请人使用隔离库账号身份，50 个 PostgreSQL 连接各 20 次。平均延迟分别 61.688、147.470、123.117、123.803、134.918 ms。每轮均 2 个预约成功、48 个原位保留、总课时未减少。复查 10 个目标课次均只有一人成功。业务拒绝由脚本捕获，事务失败 0。非公网登录压测。另跑单机构 1000 次竞争通过。
+
+scripts/test-register-rights.sql 在隔离库回滚验证调课顺延 15 分钟和通知、批量失败回滚、免扣缺席、先到课再早退、非监护人拒绝确认、线上实名个人报名签到与反馈、重复确认幂等。原有 test-visitor-rights、test-control-rights、test-decision-rights、test-exchange-scale SQL 回归通过。
+
+线上 Supabase 迁移后无待执行项，两张新表均启用 RLS。匿名禁止读取和点名，登录用户不能直接读反馈表或插入回执。线上导入学员表为空，业务数据演练仅在隔离环境完成。
+
 ## REL-35 · 再次停课、分权签到和实际截止时间
 
 基于 c9d5eb4，候选为含 20270115000000 的 REL-35 提交。在隔离 Supabase 和本机 Next 生产构建运行 MERCHANT_LOCAL_TEST=isolated 的 node scripts/test-controls-journey.mjs。五账号网页注册，SQL 建立机构、授课和校区关系及课次时钟。网页验证两家庭申请、撤回重申、批量批准、最后一席、南校再次停课、家长只见新课次、教师签到扣一、校区负责人旧页面重试拒绝及余额核对。批量回执提醒、通知游标和双监护人授权回归通过。

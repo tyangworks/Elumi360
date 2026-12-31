@@ -1,5 +1,9 @@
 # Elumi360 Project State
 
+## REL-36 · 统一点名、连续停课和课后回执
+
+REL-36 的统一点名入口位于 /provider/teaching 及 /provider/campus，家长进度和确认位于 /account/family#progress。详细证据见 reports/TEST_REPORT.md。
+
 ## REL-35 · 再次停课、分权签到和实际截止时间
 
 REL-35 已加入跨班二次停课衔接、目标校区和实际教师签到、申请截止清理与本页批量提醒。工作流脚本为 scripts/test-controls-journey.mjs，后续压力与权限脚本见测试报告。

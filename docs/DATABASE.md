@@ -1,5 +1,9 @@
 # Database
 
+## REL-36 · 统一点名、连续停课和课后回执
+
+迁移 20270116000000_class_register.sql 新增 lesson_details、lesson_confirmations，均启用 RLS，客户端无直接读写授权。导入学员走 campus_entries 与 campus_log；线上个人报名沿用 lesson_attendance、student_learning 与现有课时包计量。导入家庭接收调课和换教师站内通知。连续停课复用原有班次排课冲突约束。
+
 ## REL-35 · 再次停课、分权签到和实际截止时间
 
 20270115000000_visiting_continuity.sql 为 campus_closures 增加 follow_visitors 触发器。每分钟任务 elumi-close-due-exchanges 每轮最多处理 500 份失效申请，使用 SKIP LOCKED。确认预约还会在持锁后核验时间和可用名额。满员快速拒绝仅用于减少锁等待。撤回与超时共用 withdrawn，过期通知区分原因。未增加数据表或依赖。

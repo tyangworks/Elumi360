@@ -1,3 +1,4 @@
+import { FamilyProgress } from "@/modules/campus/register";
 import { FamilyRecords } from "@/modules/campus/family-records";
 import { Balances } from "@/modules/learning/balances";
 import { StudentBoard } from "@/modules/learning/board";
@@ -35,6 +36,7 @@ export default async function FamilyPage() {
         </p>
       </div>
 
+      <FamilyProgress zh={isZh} />
       <FamilyRecords
         kids={children.map((c) => ({ id: c.id, name: c.display_name }))}
         zh={isZh}

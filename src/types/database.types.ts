@@ -1450,6 +1450,111 @@ export type Database = {
           },
         ];
       };
+      lesson_confirmations: {
+        Row: {
+          confirmed_at: string;
+          detail: string;
+          guardian: string;
+        };
+        Insert: {
+          confirmed_at?: string;
+          detail: string;
+          guardian: string;
+        };
+        Update: {
+          confirmed_at?: string;
+          detail?: string;
+          guardian?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_confirmations_detail_fkey";
+            columns: ["detail"];
+            isOneToOne: false;
+            referencedRelation: "lesson_details";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_confirmations_guardian_fkey";
+            columns: ["guardian"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lesson_details: {
+        Row: {
+          child: string | null;
+          early: boolean;
+          enrollment: string | null;
+          id: string;
+          note: string | null;
+          slot: string;
+          student: string | null;
+          writer: string | null;
+          written_at: string | null;
+        };
+        Insert: {
+          child?: string | null;
+          early?: boolean;
+          enrollment?: string | null;
+          id?: string;
+          note?: string | null;
+          slot: string;
+          student?: string | null;
+          writer?: string | null;
+          written_at?: string | null;
+        };
+        Update: {
+          child?: string | null;
+          early?: boolean;
+          enrollment?: string | null;
+          id?: string;
+          note?: string | null;
+          slot?: string;
+          student?: string | null;
+          writer?: string | null;
+          written_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_details_child_fkey";
+            columns: ["child"];
+            isOneToOne: false;
+            referencedRelation: "family_children";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_details_enrollment_fkey";
+            columns: ["enrollment"];
+            isOneToOne: false;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_details_slot_fkey";
+            columns: ["slot"];
+            isOneToOne: false;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_details_student_fkey";
+            columns: ["student"];
+            isOneToOne: false;
+            referencedRelation: "campus_students";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_details_writer_fkey";
+            columns: ["writer"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       lesson_events: {
         Row: {
           actor_id: string | null;
@@ -3969,6 +4074,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      confirm_lesson: { Args: { p_id: string }; Returns: undefined };
       confirm_receipt: { Args: { p_note: string }; Returns: undefined };
       correct_imported: {
         Args: {
@@ -4103,6 +4209,7 @@ export type Database = {
       };
       family_learning: { Args: never; Returns: Json };
       family_members: { Args: { k: string }; Returns: string[] };
+      family_progress: { Args: { p_page: number }; Returns: Json };
       family_registrations: { Args: never; Returns: Json };
       fill_campus_seat: { Args: { lesson: string }; Returns: undefined };
       get_admin_audit_events: {
@@ -4971,6 +5078,14 @@ export type Database = {
           p_target_id?: string;
         };
         Returns: string;
+      };
+      register_data: {
+        Args: { p_page: number; p_slot: string };
+        Returns: Json;
+      };
+      register_write: {
+        Args: { p_rows: Json; p_slot: string; p_token: string };
+        Returns: number;
       };
       registration_history: { Args: { p_student: string }; Returns: Json };
       release_campus_seat: {
