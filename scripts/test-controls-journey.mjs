@@ -190,11 +190,16 @@ try {
   );
   step = "makeup attendance";
   sql(
-    "update occurrences set starts_at=now()-interval '15 minutes',ends_at=now()+interval '45 minutes' where id='" +
+    "update occurrences set starts_at=now()-interval '3 days',ends_at=now()-interval '3 days'+interval '60 minutes' where id='" +
       makeup +
       "'",
   );
-  await owner.goto(path + "&slot=" + makeup);
+  const lessonMonth = sql(
+    "select to_char(starts_at at time zone timezone,'YYYY-MM') from occurrences where id='" +
+      makeup +
+      "'",
+  );
+  await owner.goto(path + "&slot=" + makeup + "&month=" + lessonMonth);
   await button(student(owner), "Present").click();
   await expect(student(owner)).toContainText("Remaining 5", { timeout: 20000 });
   const statement = await show(parent);
@@ -352,7 +357,7 @@ try {
   ).toHaveCount(0);
   step = "visiting attendance";
   sql(
-    "update occurrences set starts_at=now()-interval '2 days',ends_at=now()-interval '2 days'+interval '60 minutes' where id='" +
+    "update occurrences set starts_at=date_trunc('day',now(),'America/Toronto'),ends_at=date_trunc('day',now(),'America/Toronto')+interval '1 hour' where id='" +
       visit +
       "'",
   );
@@ -368,9 +373,11 @@ try {
   await old.locator("summary").click();
   await button(old, "Refresh").waitFor();
   await expect(old.locator('[data-lesson="' + visit + '"]')).toHaveCount(0);
+  await cover.setViewportSize({ width: 375, height: 812 });
   await cover.goto("/provider/teaching");
   const register = cover.locator("[data-register]");
   await register.locator("summary").click();
+  await button(register, "Today").click();
   await register.locator('[data-lesson="' + visit + '"]').click();
   await button(register, "Select unmarked").click();
   const leadBoard = await roll(
@@ -380,6 +387,43 @@ try {
   step = "batch attendance";
   await button(register, "Late (2)").click();
   await expect(register).toContainText("Saved 2", { timeout: 20000 });
+  step = "incorrect attendance recovery";
+  await register.locator("input[name=q]").fill(winner);
+  await button(register, "Search").click();
+  await button(register, "Reset").waitFor();
+  await expect(register.locator("article")).toHaveCount(1);
+  const learner = register.locator("article").filter({ hasText: winner });
+  await learner.locator("[data-fix] summary").click();
+  await learner.locator("select").selectOption("unmarked");
+  await learner
+    .locator("input[name=reason]")
+    .fill("Wrong check-in, verify roster");
+  await button(learner, "Request correction").click();
+  await expect(learner).toContainText("Pending", { timeout: 20000 });
+  await owner.goto("/provider/teaching");
+  const dashboard = owner.locator("[data-register]");
+  await dashboard.locator("summary").click();
+  await button(dashboard, "Corrections").click();
+  await dashboard.locator('[data-lesson="' + visit + '"]').click();
+  await button(dashboard, "Approve correction").click();
+  await expect(dashboard).toContainText("Credit change 1", { timeout: 20000 });
+  assert.equal(
+    sql("select credits from campus_students where code='" + winner + "'"),
+    winner === code ? "5" : "4",
+  );
+  await button(register, "Refresh").click();
+  await expect(learner).toContainText("Unmarked");
+  await learner.locator("input[type=checkbox]").check();
+  await button(register, "Present (1)").click();
+  await expect(learner).toContainText("Present");
+  assert.ok(
+    await cover.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  console.log(
+    "PASS today, mobile search, undo, restore one credit and recheck",
+  );
   step = "teacher feedback";
   await register
     .locator("textarea")
@@ -393,8 +437,25 @@ try {
   await expect(progress).toContainText("Practice the opening exercise slowly.");
   await button(progress, "Acknowledge feedback").click();
   await expect(progress).toContainText("Feedback acknowledged");
+  const familyChat = progress.locator("[data-thread]").first();
+  await familyChat.locator("summary").click();
+  await familyChat.locator("textarea").fill("Can we practise in two parts?");
+  await button(familyChat, "Send reply").click();
+  await expect(familyChat).toContainText("two parts");
   await button(register, "Refresh").click();
   await expect(register).toContainText("Acknowledgements 1");
+  const chat = register.locator("[data-thread]").first();
+  await chat.locator("summary").click();
+  await expect(chat).toContainText("two parts");
+  await chat.locator("textarea").fill("Yes, start with the opening.");
+  await button(chat, "Send reply").click();
+  await expect(chat).toContainText("Yes, start");
+  await button(familyChat, "Refresh replies").click();
+  await expect(familyChat).toContainText("Yes, start");
+  const growth = guardian.locator("[data-growth]");
+  await growth.locator("summary").click();
+  await expect(growth).toContainText("Practice the opening");
+  console.log("PASS two-way feedback and learning progress");
   console.log(
     "PASS multiple closures, substitute, mixed batch of 2, feedback, parent confirmation",
   );
@@ -414,7 +475,7 @@ try {
     sql(
       "select count(*) from campus_log where slot='" + visit + "' and delta=-1",
     ),
-    "2",
+    "3",
   );
   console.log(
     "PASS reminders, equal duration, batch approval, concurrent last seat, original retained, check-in, balance",
@@ -493,6 +554,10 @@ try {
   console.error(
     step,
     e.name,
+    e.message
+      .split("\n")[0]
+      .replace(/[0-9a-z-]{15,}/gi, "...")
+      .slice(0, 120),
     e.stack
       .split("\n")
       .filter((x) => x.includes("test-controls-journey.mjs:"))

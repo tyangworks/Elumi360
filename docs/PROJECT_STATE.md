@@ -1,5 +1,9 @@
 # Elumi360 Project State
 
+## REL-37 · 考勤复核、成长档案与家校沟通
+
+REL-37 更新 /provider/teaching 和 /provider/campus 的统一点名、工作筛选和考勤复核，以及 /account/family 的成长档案与双向回复。回归进度见 reports/TEST_REPORT.md。
+
 ## REL-36 · 统一点名、连续停课和课后回执
 
 REL-36 的统一点名入口位于 /provider/teaching 及 /provider/campus，家长进度和确认位于 /account/family#progress。详细证据见 reports/TEST_REPORT.md。

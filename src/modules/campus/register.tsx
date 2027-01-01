@@ -1,5 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
+import { Discussion } from "./learning";
+import { reviewMark } from "./register-actions";
 import { z } from "zod";
 import {
   registerPage,
@@ -11,7 +13,17 @@ const s = z.string(),
   b = z.boolean(),
   base = { id: s, at: s, site: s, title: s, zh: s.nullable() };
 const roster = z.object({
-  slots: z.array(z.object({ ...base, token: s, started: b, assigned: b })),
+  slots: z.array(
+    z.object({
+      ...base,
+      owner: b,
+      today: b,
+      reviews: z.number(),
+      token: s,
+      started: b,
+      assigned: b,
+    }),
+  ),
   rows: z.array(
     z.object({
       id: s,
@@ -24,6 +36,19 @@ const roster = z.object({
       note: s.nullable(),
       linked: b,
       acks: z.number(),
+      code: s,
+      version: s.nullable(),
+      detail: s.nullable(),
+      review: z
+        .object({
+          id: s,
+          state: s,
+          reason: s,
+          old: s,
+          next: s,
+          delta: z.number().nullable(),
+        })
+        .nullable(),
     }),
   ),
 });
@@ -54,6 +79,8 @@ function label(
 const style =
   "min-w-0 space-y-3 rounded-xl border p-4 text-sm [&_button]:rounded-lg [&_button]:border [&_button]:p-2 [&_button]:disabled:opacity-50 [&_summary]:cursor-pointer [&_summary]:text-base [&_summary]:font-semibold";
 export function Register({ zh }: { zh: boolean }) {
+  const [query, search] = useState(""),
+    [view, filter] = useState("all");
   const [data, set] = useState<z.infer<typeof roster>>({ slots: [], rows: [] }),
     [id, choose] = useState<string | null>(null),
     [page, go] = useState(1),
@@ -73,8 +100,10 @@ export function Register({ zh }: { zh: boolean }) {
   const slot = data.slots[0],
     list = data.rows.slice(0, 20),
     selected = list.filter((x) => chosen.includes(x.id));
-  async function load(key: string | null, n: number) {
-    const res = roster.safeParse(await registerPage(key, n));
+  async function load(key: string | null, n: number, tab = view, q = query) {
+    const res = roster.safeParse(await registerPage(key, n, tab, q));
+    search(q);
+    filter(tab);
     pick([]);
     choose(key);
     go(n);
@@ -87,9 +116,49 @@ export function Register({ zh }: { zh: boolean }) {
     }
     set(res.data);
   }
-  function show(key: string | null, n = 1) {
+  type Row = z.infer<typeof roster>["rows"][number];
+  function fix(x: Row, action: string, extra: Record<string, string> = {}) {
+    if (
+      !slot ||
+      !confirm(
+        x.name +
+          " · " +
+          (action === "request"
+            ? t("提交考勤更正", "Submit correction")
+            : action === "accepted"
+              ? t(
+                  "确认调整考勤及课时？",
+                  "Apply correction and adjust balance?",
+                )
+              : t("拒绝更正？", "Decline correction?")),
+      )
+    )
+      return;
+    start(async () => {
+      const ok = await reviewMark(slot.id, {
+        id: x.id,
+        src: x.src,
+        version: x.version ?? "",
+        request: x.review?.id ?? "",
+        action,
+        ...extra,
+      });
+      say(
+        ok
+          ? t("已更新考勤复核", "Review updated")
+          : t("状态已变化或无权限，请核对", "Check status and permission"),
+      );
+      await load(slot.id, page);
+    });
+  }
+  function show(
+    key: string | null,
+    n = 1,
+    tab = key === id ? view : "all",
+    q = key === id ? query : "",
+  ) {
     say("");
-    start(() => load(key, n));
+    start(() => load(key, n, tab, q));
   }
   function send(rows: typeof list, mark: string, note?: string) {
     if (
@@ -131,10 +200,11 @@ export function Register({ zh }: { zh: boolean }) {
   }
   return (
     <details
+      id="register"
       data-register
       className={style}
       onToggle={(e) => {
-        if (e.currentTarget.open) show(null);
+        if (e.target === e.currentTarget && e.currentTarget.open) show(null);
       }}
     >
       <summary>
@@ -142,6 +212,53 @@ export function Register({ zh }: { zh: boolean }) {
       </summary>
       <fieldset disabled={busy} className="min-w-0 space-y-3">
         <p role="status">{busy ? t("处理中…", "Loading…") : msg}</p>
+        <div className="flex flex-wrap gap-1">
+          {Object.entries({
+            all: t("全部", "All"),
+            ...(!id ? { today: t("今日课程", "Today") } : {}),
+            pending: t("待点名", "Unmarked"),
+            feedback: t("待反馈", "Feedback due"),
+            review: t("待复核", "Corrections"),
+          }).map(([k, v]) => (
+            <button
+              key={k}
+              aria-pressed={view === k}
+              className="min-h-11 aria-pressed:bg-teal-800 aria-pressed:text-white"
+              onClick={() => show(id, 1, k)}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+        {id && (
+          <form
+            key={id + query}
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              show(
+                id,
+                1,
+                view,
+                String(new FormData(e.currentTarget).get("q") ?? ""),
+              );
+            }}
+          >
+            <input
+              className="min-w-0 flex-1 rounded border p-2 text-base"
+              placeholder={t("姓名或学号", "Name or code")}
+              name="q"
+              defaultValue={query}
+              maxLength={100}
+            />
+            <button>{t("搜索", "Search")}</button>
+            {query && (
+              <button type="button" onClick={() => show(id, 1, view, "")}>
+                {t("重置", "Reset")}
+              </button>
+            )}
+          </form>
+        )}
         {!id ? (
           data.slots.slice(0, 20).map((x) => (
             <button
@@ -150,7 +267,9 @@ export function Register({ zh }: { zh: boolean }) {
               key={x.id}
               onClick={() => show(x.id)}
             >
+              {x.today && t("今天 · ", "Today · ")}
               {label(x, zh)} ·{" "}
+              {x.reviews > 0 && t("待复核 ", "Reviews ") + x.reviews + " · "}
               {x.started ? t("点名", "Attendance") : t("未开课", "Upcoming")}
             </button>
           ))
@@ -163,7 +282,7 @@ export function Register({ zh }: { zh: boolean }) {
               <>
                 <h3 className="font-semibold">{label(slot, zh)}</h3>
                 {slot.started && (
-                  <div className="space-y-2 rounded-xl bg-teal-50 p-3 text-teal-950">
+                  <div className="sticky top-0 z-10 space-y-1 rounded-xl bg-teal-50 p-2 text-teal-950 shadow-sm">
                     <p>
                       {t(
                         "勾选后按实际情况点名。已点名的更正由机构复核。",
@@ -204,7 +323,7 @@ export function Register({ zh }: { zh: boolean }) {
                     key={x.src + x.id}
                     className="space-y-2 border-t pt-3"
                   >
-                    <label className="flex items-center gap-2">
+                    <label className="flex min-h-12 flex-wrap items-center gap-2 break-all [&_input]:size-5">
                       {x.mark === "unmarked" && slot.started && (
                         <input
                           type="checkbox"
@@ -218,7 +337,7 @@ export function Register({ zh }: { zh: boolean }) {
                           }
                         />
                       )}
-                      <strong>{x.name}</strong> ·{" "}
+                      <strong>{x.name}</strong> · {x.code} ·{" "}
                       {x.src === "web"
                         ? t("线上", "Online")
                         : t("机构", "Roster")}{" "}
@@ -232,6 +351,89 @@ export function Register({ zh }: { zh: boolean }) {
                       <button onClick={() => send([x], "early")}>
                         {marks.early}
                       </button>
+                    )}
+                    {x.review && (
+                      <p className="break-words">
+                        {t("复核", "Review")} ·{" "}
+                        {marks[x.review.old] ?? x.review.old} →{" "}
+                        {marks[x.review.next] ?? t("待点名", "Unmarked")} ·{" "}
+                        {
+                          (
+                            {
+                              accepted: t("已通过", "Accepted"),
+                              declined: t("已拒绝", "Declined"),
+                              pending: t("待审核", "Pending"),
+                              stale: t("已失效", "Stale"),
+                            } as Record<string, string>
+                          )[x.review.state]
+                        }{" "}
+                        · {x.review.reason}{" "}
+                        {x.review.delta != null &&
+                          t("课时变化 ", "Credit change ") + x.review.delta}
+                      </p>
+                    )}
+                    {x.review?.state === "pending"
+                      ? slot.owner && (
+                          <div>
+                            <button onClick={() => fix(x, "accepted")}>
+                              {t("批准考勤更正", "Approve correction")}
+                            </button>
+                            <button onClick={() => fix(x, "declined")}>
+                              {t("拒绝更正", "Decline correction")}
+                            </button>
+                          </div>
+                        )
+                      : x.mark !== "unmarked" && (
+                          <details
+                            data-fix
+                            onToggle={(event) => event.stopPropagation()}
+                          >
+                            <summary>
+                              {t("更正考勤", "Correct attendance")}
+                            </summary>
+                            <form
+                              className="flex flex-wrap gap-2"
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                const d = new FormData(e.currentTarget);
+                                fix(x, "request", {
+                                  mark: String(d.get("mark")),
+                                  reason: String(d.get("reason")).trim(),
+                                });
+                              }}
+                            >
+                              <select
+                                aria-label={t("更正为", "New attendance")}
+                                name="mark"
+                              >
+                                {Object.entries({
+                                  ...marks,
+                                  unmarked: t("撤销签到", "Undo check-in"),
+                                })
+                                  .filter(
+                                    ([k]) => k !== "early" && k !== x.mark,
+                                  )
+                                  .map(([k, v]) => (
+                                    <option key={k} value={k}>
+                                      {v}
+                                    </option>
+                                  ))}
+                              </select>
+                              <input
+                                required
+                                name="reason"
+                                maxLength={300}
+                                className="min-w-0 rounded border p-2"
+                                placeholder={t("更正原因", "Reason")}
+                              />
+                              <button>
+                                {t("提交更正", "Request correction")}
+                              </button>
+                            </form>
+                          </details>
+                        )}
+                    {x.note && x.detail && slot.assigned && (
+                      <Discussion zh={zh} id={x.detail} />
                     )}
                     {x.note ? (
                       <p className="break-words whitespace-pre-wrap">
@@ -321,7 +523,7 @@ export function FamilyProgress({ zh }: { zh: boolean }) {
       id="progress"
       className={style}
       onToggle={(e) => {
-        if (e.currentTarget.open) show(1);
+        if (e.target === e.currentTarget && e.currentTarget.open) show(1);
       }}
     >
       <summary>
@@ -345,6 +547,7 @@ export function FamilyProgress({ zh }: { zh: boolean }) {
             {x.note ? (
               <>
                 <p className="break-words whitespace-pre-wrap">{x.note}</p>
+                <Discussion zh={zh} id={x.id} />
                 {x.ack ? (
                   <p>{t("已确认反馈", "Feedback acknowledged")}</p>
                 ) : (

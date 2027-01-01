@@ -1614,6 +1614,48 @@ export type Database = {
           },
         ];
       };
+      lesson_replies: {
+        Row: {
+          actor: string;
+          body: string;
+          created_at: string;
+          detail: string;
+          guardian: boolean;
+          id: string;
+        };
+        Insert: {
+          actor: string;
+          body: string;
+          created_at?: string;
+          detail: string;
+          guardian: boolean;
+          id?: string;
+        };
+        Update: {
+          actor?: string;
+          body?: string;
+          created_at?: string;
+          detail?: string;
+          guardian?: boolean;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_replies_actor_fkey";
+            columns: ["actor"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_replies_detail_fkey";
+            columns: ["detail"];
+            isOneToOne: false;
+            referencedRelation: "lesson_details";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       lesson_teaching: {
         Row: {
           during: unknown;
@@ -1802,6 +1844,79 @@ export type Database = {
           {
             foreignKeyName: "makeup_requests_target_fkey";
             columns: ["target"];
+            isOneToOne: false;
+            referencedRelation: "occurrences";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      mark_reviews: {
+        Row: {
+          delta: number | null;
+          desired: string;
+          entity: string;
+          id: string;
+          previous: string;
+          reason: string;
+          requested: string;
+          requested_at: string;
+          reviewed_at: string | null;
+          reviewer: string | null;
+          slot: string;
+          src: string;
+          state: string;
+          version: string;
+        };
+        Insert: {
+          delta?: number | null;
+          desired: string;
+          entity: string;
+          id?: string;
+          previous: string;
+          reason: string;
+          requested: string;
+          requested_at?: string;
+          reviewed_at?: string | null;
+          reviewer?: string | null;
+          slot: string;
+          src: string;
+          state?: string;
+          version: string;
+        };
+        Update: {
+          delta?: number | null;
+          desired?: string;
+          entity?: string;
+          id?: string;
+          previous?: string;
+          reason?: string;
+          requested?: string;
+          requested_at?: string;
+          reviewed_at?: string | null;
+          reviewer?: string | null;
+          slot?: string;
+          src?: string;
+          state?: string;
+          version?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "mark_reviews_requested_fkey";
+            columns: ["requested"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "mark_reviews_reviewer_fkey";
+            columns: ["reviewer"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "mark_reviews_slot_fkey";
+            columns: ["slot"];
             isOneToOne: false;
             referencedRelation: "occurrences";
             referencedColumns: ["id"];
@@ -4198,6 +4313,7 @@ export type Database = {
         Args: { p_org: string; p_page: number };
         Returns: Json;
       };
+      family_growth: { Args: never; Returns: Json };
       family_invitation: {
         Args: {
           p_action: string;
@@ -4397,6 +4513,10 @@ export type Database = {
         Returns: undefined;
       };
       lesson_board: { Args: { p_provider?: string }; Returns: Json[] };
+      lesson_conversation: {
+        Args: { p_id: string; p_page: number; p_post: Json };
+        Returns: Json;
+      };
       lesson_notice: {
         Args: { p_id: string; p_kind: string; p_teacher?: string };
         Returns: undefined;
@@ -5122,6 +5242,10 @@ export type Database = {
         Returns: string;
       };
       review_batch: { Args: { items: Json; kind: string }; Returns: number };
+      review_mark: {
+        Args: { p_item: Json; p_slot: string };
+        Returns: undefined;
+      };
       review_provider_claim_request: {
         Args: { p_claim_id: string; p_decision: string; p_reason?: string };
         Returns: string;
@@ -5289,6 +5413,15 @@ export type Database = {
       vote_identity: {
         Args: { p_accept: boolean; p_code: string; p_id: string };
         Returns: undefined;
+      };
+      work_register: {
+        Args: {
+          p_page: number;
+          p_query: string;
+          p_slot: string;
+          p_view: string;
+        };
+        Returns: Json;
       };
     };
     Enums: {

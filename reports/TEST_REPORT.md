@@ -1,5 +1,17 @@
 # 质量基线 · 2026-12-26
 
+## REL-37 · 考勤复核、成长档案与家校沟通
+
+质量门禁通过。npm test -- --maxWorkers=2 为 88 文件 376 项，两条 jsdom 导航提示。npm run lint、typecheck、format:check、build 及 npm run test:e2e -- --reporter=line 的 20 项通过。最终修复回复加载时序后重新构建、重跑 20 项并对改动文件复查 ESLint 和 Prettier。线上 Supabase 已同步且无待执行迁移，两表均开启 RLS，匿名不能复核或查看成长档案，登录用户不能直接写复核或读取回复表。线上导入学员表为空。
+
+首次 252 人测试夹具缺少期初流水，修复后每次余额检查同步核对流水。最终专项复跑成功，故意中断教师发送请求后草稿保留，重试后仅一条教师回复与一条家长回复，余额及流水均为 5。扩展跨校区长流程的终端退出码因会话中断未保留，恢复后从隔离库核对到更正、补签、回执、回复和账实一致。独立专项及回滚脚本均有通过记录。
+
+基于 715965c，候选为新增 20270117000000 的 REL-37 提交。本机隔离 Supabase、Next 生产构建，MERCHANT_LOCAL_TEST=isolated 下运行 node scripts/test-register-journey.mjs。独立账号网页注册，SQL 准备 252 人班和授课权限。375 像素页面中从今日课次进入，跨页搜索 Z Group，批量登记两人迟到，完整学号精确匹配，教师申请撤销、负责人批准、教师补签，账面余额 6→5→6→5。发送反馈、确认、家长提问、教师回复和成长档案出勤 1 通过。修复完整学号误匹配、展开子表单导致刷新和历史课次默认月份不符。
+
+scripts/test-mark-review.sql 和 scripts/test-register-rights.sql 通过并回滚。包含跨机构拒绝、重复回复幂等、非所有者拒批、审批异常回滚再试、重复批准拦截、历史反馈和回执保留、线上实名报名纠错与缺席规则。test-control-rights.sql 和 test-exchange-scale.sql 回归通过。
+
+MULTI_ORG=1、REGISTER_SOAK=1 运行 node scripts/test-visitor-load.mjs。先断开未提交预约的连接并验证回滚，再以两机构、四家长、两负责人身份启动 50 连接、300 秒目标负载。控制会话中途重置，未取得该进程退出码，恢复后数据库记录 35,998 次请求、两席各一笔成功。复用同一批作业追加 20 连接、300 秒 pgbench 重试，执行 11,923 笔，事务失败 0，平均 251.464 ms，调度最大滞后 6.53 秒。每次检查可见名单和另一机构隔离。两段累计 47,921 笔，2 个目标各占一席，48 个原位保留，100 课时未扣减。压力脚本捕获预期的满员拒绝，数据库吞吐量不等于公网成功预约量。
+
 ## REL-36 · 统一点名、连续停课和课后回执
 
 基于 b6eda04，候选为含 20270116000000 的 REL-36 提交。npm run build、npm run lint、npm run typecheck 通过。npm test -- --maxWorkers=2 通过 88 文件 376 项，两条 jsdom 导航提示。npm run test:e2e -- --reporter=line 通过 20 项。

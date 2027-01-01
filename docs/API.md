@@ -1,5 +1,9 @@
 # HTTP 与服务端写入
 
+## REL-37 · 考勤复核、成长档案与家校沟通
+
+work_register 支持 all、today、pending、feedback、review 以及姓名或学号搜索，按课次当地日期取今日，完整学号匹配优先。review_mark 先提交原因和版本，再由所属机构所有者复核。family_growth 汇总关联孩子的课程学习情况。lesson_conversation 以反馈 ID 获取分页回复；提交使用独立请求 UUID，重复提交不重复通知。
+
 ## REL-36 · 统一点名、连续停课和课后回执
 
 register_data 按当前身份返回可用课次或指定课次点名页，每页 20 条加一条翻页标记。register_write 带课次版本和 1–20 行记录，支持 present、late、absent、early、feedback，逐行复核，任意失败整体回滚。family_progress 按当前监护关系读取补课进度与反馈，confirm_lesson 只对本人回执幂等写入。

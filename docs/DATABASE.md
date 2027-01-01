@@ -1,5 +1,9 @@
 # Database
 
+## REL-37 · 考勤复核、成长档案与家校沟通
+
+迁移 20270117000000_register_review.sql 增加 mark_reviews 和 lesson_replies，启用 RLS、撤回直接访问权限，按当前身份调用 RPC。单课单学员至多一份待处理更正；复核、流水及通知同事务提交。历史名单链接缺少月份时按课次所在多伦多报表月加载。
+
 ## REL-36 · 统一点名、连续停课和课后回执
 
 迁移 20270116000000_class_register.sql 新增 lesson_details、lesson_confirmations，均启用 RLS，客户端无直接读写授权。导入学员走 campus_entries 与 campus_log；线上个人报名沿用 lesson_attendance、student_learning 与现有课时包计量。导入家庭接收调课和换教师站内通知。连续停课复用原有班次排课冲突约束。

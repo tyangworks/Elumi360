@@ -25,6 +25,7 @@ begin
  perform set_config('request.jwt.claim.sub',who::text,true);
  insert into occurrences(session_id,location_id,starts_at,ends_at,timezone) select class_id,campus,now()-interval '12 days',now()-interval '12 days'+interval '1 hour','America/Toronto' from campus_students where org=org_id and code like 'ID%' limit 1 returning id into slot_id;
  insert into campus_entries(student,slot,charge_absent) select s.id,slot_id,false from campus_students s join occurrences o on o.session_id=s.class_id and o.id=slot_id where s.org=org_id and s.code not like 'bench%';
+ if not exists(select from jsonb_array_elements(campus_page((select location_id from occurrences where id=slot_id),(select session_id from occurrences where id=slot_id),slot_id::text,'',1,20,'',false)->'slots') x where (x->>'id')::uuid=slot_id) then raise exception 'Historical roster month';end if;
  p:=register_data(slot_id,1); v:=p#>>'{slots,0,token}'; first_row:=p#>'{rows,0}';
  if jsonb_array_length(p->'rows')<>2 then raise exception 'Expected two students';end if;
  select sum(credits) into u from campus_students where org=org_id;
@@ -62,5 +63,11 @@ begin
  perform set_config('request.jwt.claim.sub',parent_id::text,true);
  perform confirm_lesson(receipt);perform confirm_lesson(receipt);
  if (select count(*) from public.lesson_confirmations where detail=receipt)<>1 then raise exception 'Duplicate';end if;
+ perform set_config('request.jwt.claim.sub',who::text,true);
+ r:=work_register(lesson,1,'all','')#>'{rows,0}';
+ perform review_mark(lesson,r||'{"action":"request","mark":"unmarked","reason":"Recheck online"}'::jsonb);
+ perform set_config('request.jwt.claim.sub',(select profile_id::text from provider_memberships pm join enrollments w on w.provider_id=pm.provider_id where w.id=eid and pm.role='owner' limit 1),true);
+ perform review_mark(lesson,r||jsonb_build_object('action','accepted','request',(select id from mark_reviews where entity=eid)));
+ if (select mark from lesson_attendance where enrollment_id=eid)<>'unmarked' or not exists(select from lesson_confirmations where detail=receipt) then raise exception 'Online correction lost';end if;
 end $web$;
 rollback;

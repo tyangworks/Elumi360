@@ -15,7 +15,7 @@ const run = (args, input) =>
   execFileSync("podman", ["exec", "-i", db, ...args], {
     input,
     encoding: "utf8",
-    timeout: 120000,
+    timeout: 550000,
   }).trim();
 const sql = (input) =>
   run(
@@ -40,7 +40,7 @@ create table ${ns}.results(ok boolean);
 do $seed$
 declare multi boolean:=${multi}; identities uuid[]; prog uuid; r public.campus_students; site uuid; group_id uuid; target_id uuid; original_id uuid; src uuid; aid uuid; sid uuid; kid uuid; boss uuid; applicant_id uuid; label_id text; token uuid; req uuid; moment timestamptz:=date_trunc('day',now())+interval '26 days 15 hours'+make_interval(hours=>(select count(*)::int from pg_namespace where nspname like 'bench_%'));
 begin
- select array_agg(id order by id) into identities from auth.users where email like 'claim-check-%@example.org';
+ select array_agg(id order by (email like '%-parent@example.org' or email like '%-other@example.org') desc,id) into identities from auth.users where email like 'claim-check-%@example.org';
  if multi and cardinality(identities)<6 then raise exception 'Run six-account journey first';end if;
  for grp in 0..(case when multi then 1 else 0 end) loop
  if multi then
@@ -96,6 +96,30 @@ begin
  exception when sqlstate 'P0031' then insert into ${ns}.results values(false);end;
 end $race$;
 commit;`);
+const soak = multi && process.env.REGISTER_SOAK === "1";
+if (soak) {
+  // Close a database connection with an open, successfully written booking.
+  sql("begin;select " + ns + ".compete(0);\\q\n");
+  assert.equal(sql("select count(*) from " + ns + ".results"), "0");
+  assert.equal(
+    sql(
+      "select count(*) from " +
+        ns +
+        ".jobs j join makeup_requests q on j.request=q.id where q.state='approved'",
+    ),
+    "50",
+  );
+  console.log("PASS disconnected transaction rolled back before retry");
+  sql(`create function ${ns}.check_scope(idx int) returns void language plpgsql as $scope$
+ declare q public.makeup_requests;wrong uuid;
+ begin
+ select x.* into strict q from ${ns}.jobs j join makeup_requests x on x.id=j.request where j.client=idx;
+ perform set_config('request.jwt.claim.sub',q.reviewer::text,true);
+ if jsonb_array_length(work_register(q.source,1,'all','')->'rows')<>21 then raise exception 'Roster page';end if;
+ select target into wrong from ${ns}.jobs j join makeup_requests x on x.id=j.request where j.client=(idx+25)%50;
+ if jsonb_array_length(work_register(wrong,1,'all','')->'slots')<>0 then raise exception 'Cross-org leak';end if;
+ end $scope$;`);
+}
 const stats = run(
   [
     "pgbench",
@@ -106,13 +130,15 @@ const stats = run(
     "50",
     "-j",
     "4",
-    "-t",
-    "20",
+    ...(soak ? ["-T", "300", "-R", "120"] : ["-t", "20"]),
     "-f",
     "-",
     "postgres",
   ],
-  "select " + ns + ".compete(:client_id);\n",
+  "select " +
+    ns +
+    ".compete(:client_id);\n" +
+    (soak ? "select " + ns + ".check_scope(:client_id);\n" : ""),
 );
 console.log(
   stats
@@ -120,9 +146,19 @@ console.log(
     .filter((line) => /processed|failed|latency|tps =/.test(line))
     .join("\n"),
 );
+if (soak) assert.match(stats, /number of failed transactions:\s*0\b/);
+const [attempts, success] = sql(
+  `select count(*),count(*) filter(where ok) from ${ns}.results`,
+)
+  .split("|")
+  .map(Number);
+assert.equal(success, multi ? 2 : 1);
+assert.ok(soak ? attempts >= 1000 : attempts === 1000);
 assert.equal(
-  sql(`select count(*),count(*) filter(where ok) from ${ns}.results`),
-  multi ? "1000|2" : "1000|1",
+  sql(
+    `select count(distinct target) from ${ns}.jobs j join makeup_requests q on q.id=j.request where q.state='booked'`,
+  ),
+  success,
 );
 assert.equal(
   sql(
@@ -132,6 +168,8 @@ assert.equal(
 );
 console.log(
   multi
-    ? "PASS two orgs, four applicants, two owners, 50 clients, 1000 attempts, 2 bookings, 48 preserved, no debit"
+    ? "PASS two orgs, four applicants, two owners, 50 clients, " +
+        attempts +
+        " attempts, 2 bookings, 48 preserved, no debit"
     : "PASS 50 clients, 1000 attempts, one booking, 49 preserved, no debit",
 );
