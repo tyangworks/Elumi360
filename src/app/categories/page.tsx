@@ -1,3 +1,4 @@
+import { categoryLabel } from "@/modules/taxonomy/label";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -56,9 +57,8 @@ export default async function CategoriesPage() {
                 className="border-border bg-surface rounded-xl border p-5 transition hover:-translate-y-1 hover:shadow-lg"
               >
                 <h2 className="text-xl font-semibold">
-                  {locale === "zh" ? category.name_zh : category.name_en}
+                  {categoryLabel(category, locale)}
                 </h2>
-                <p className="text-muted mt-2 text-sm">/{category.slug}</p>
               </Link>
             ))}
           </div>

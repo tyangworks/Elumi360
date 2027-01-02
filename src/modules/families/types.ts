@@ -22,6 +22,15 @@ export type FamilyFavorite = Readonly<{
   provider_slug?: string;
 }>;
 
+export function currentBirthYear(now = new Date()) {
+  return Number(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Toronto",
+      year: "numeric",
+    }).format(now),
+  );
+}
+
 export const familyChildSchema = z.object({
   display_name: z.string().trim().min(1).max(80),
   birth_year: z
@@ -31,7 +40,9 @@ export const familyChildSchema = z.object({
     .transform((v) => {
       if (!v) return null;
       const n = Number(v);
-      return Number.isInteger(n) && n >= 1990 && n <= 2035 ? n : undefined;
+      return /^[0-9]{4}$/.test(v) && n >= 1990 && n <= currentBirthYear()
+        ? n
+        : undefined;
     })
     .refine((v) => v !== undefined, "Invalid birth year"),
   allergies_notes: z

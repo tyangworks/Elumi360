@@ -53,9 +53,17 @@ export function ReviewForm({
           <select
             id="review-rating"
             name="rating"
-            defaultValue="5"
+            required
+            defaultValue=""
             className="border-border bg-surface min-h-10 w-full rounded-md border px-3 text-sm"
           >
+            <option disabled value="">
+              {isZh
+                ? "请选择评分"
+                : locale === "fr"
+                  ? "Choisir une note"
+                  : "Choose a rating"}
+            </option>
             <option value="5">5 ★</option>
             <option value="4">4 ★</option>
             <option value="3">3 ★</option>

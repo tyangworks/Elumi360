@@ -1,3 +1,5 @@
+import { getDiscoveryPrograms } from "@/modules/discovery/server";
+import { categoryLabel } from "@/modules/taxonomy/label";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -21,7 +23,7 @@ export async function generateMetadata({
   if (!result.record) {
     return { title: `${messages.categoryError} | Elumi360` };
   }
-  const name = locale === "zh" ? result.record.name_zh : result.record.name_en;
+  const name = categoryLabel(result.record, locale);
   return {
     title: `${name} | ${messages.browseByCategory} | Elumi360`,
     description: `${messages.browseByCategoryDescription} ${name}.`,
@@ -47,9 +49,10 @@ export default async function CategoryPage({
     );
   if (!result.record) notFound();
   const category = result.record;
-  const providersResult = await getPublicProvidersForActivityCategory(
-    category.slug,
-  );
+  const [providersResult, programs] = await Promise.all([
+    getPublicProvidersForActivityCategory(category.slug),
+    getDiscoveryPrograms(undefined, category.slug),
+  ]);
   return (
     <AppShell
       authenticated={!!(await getVerifiedAuthClaims().catch(() => null))}
@@ -66,10 +69,36 @@ export default async function CategoryPage({
         <header className="border-border bg-surface rounded-2xl border p-6">
           <p className="text-muted text-sm">{messages.browseByCategory}</p>
           <h1 id="category-title" className="mt-2 text-4xl font-medium">
-            {locale === "zh" ? category.name_zh : category.name_en}
+            {categoryLabel(category, locale)}
           </h1>
-          <p className="text-muted mt-3">/{category.slug}</p>
         </header>
+        {programs.error ? (
+          <ErrorState
+            title={messages.providerDirectoryError}
+            messages={messages}
+          />
+        ) : programs.programs.length > 0 ? (
+          <section className="space-y-3">
+            <h2 className="text-xl font-bold">
+              {locale === "zh"
+                ? "课程"
+                : locale === "fr"
+                  ? "Activités"
+                  : "Programs"}
+            </h2>
+            {programs.programs.map((program) => (
+              <Link
+                className="dashboard-card-hover block p-4"
+                key={program.id}
+                href={program.href}
+              >
+                {locale === "zh" ? program.titleZh : program.titleEn} ·{" "}
+                {program.locality}
+              </Link>
+            ))}
+          </section>
+        ) : null}
+        <h2 className="text-xl font-bold">{messages.providers}</h2>
         {providersResult.error ? (
           <ErrorState title={messages.categoryError} messages={messages} />
         ) : providersResult.providers.length === 0 ? (

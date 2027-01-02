@@ -10,7 +10,7 @@ import {
   deleteFamilyChildAction,
   updateFamilyChildAction,
 } from "../actions";
-import type { FamilyChild } from "../types";
+import { currentBirthYear, type FamilyChild } from "../types";
 
 export function FamilyChildrenManager({
   childrenList,
@@ -125,7 +125,7 @@ export function FamilyChildrenManager({
                         name="birth_year"
                         type="number"
                         min={1990}
-                        max={2035}
+                        max={currentBirthYear()}
                         defaultValue={child.birth_year ?? ""}
                       />
                     </div>
@@ -308,7 +308,7 @@ export function FamilyChildrenManager({
               name="birth_year"
               type="number"
               min={1990}
-              max={2035}
+              max={currentBirthYear()}
               placeholder="2018"
             />
           </div>

@@ -1,3 +1,4 @@
+import { categoryLabel } from "@/modules/taxonomy/label";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -157,7 +158,7 @@ export default async function HomePage() {
                   className="dashboard-card-hover text-foreground shrink-0 rounded-full px-4 py-2 text-sm font-semibold"
                   href={`/discover?category=${encodeURIComponent(category.slug)}`}
                 >
-                  {isZh ? category.name_zh : category.name_en}
+                  {categoryLabel(category, locale)}
                 </Link>
               ))}
             </div>

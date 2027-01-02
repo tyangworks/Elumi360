@@ -1,3 +1,4 @@
+import { categoryLabel } from "@/modules/taxonomy/label";
 import { getVerifiedAuthClaims } from "@/modules/auth/server";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -153,10 +154,16 @@ export default async function DiscoverPage({
                 defaultValue={queryValue(params.category) ?? ""}
                 className="border-border bg-surface min-h-10 w-full rounded-md border px-3 text-sm"
               >
-                <option value="">{isZh ? "全部分类" : "All categories"}</option>
-                {discovery.filters.categories.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
+                <option value="">
+                  {isZh
+                    ? "全部分类"
+                    : locale === "fr"
+                      ? "Toutes les catégories"
+                      : "All categories"}
+                </option>
+                {categories.records.map((category) => (
+                  <option key={category.id} value={category.slug}>
+                    {categoryLabel(category, locale)}
                   </option>
                 ))}
               </select>
@@ -213,7 +220,7 @@ export default async function DiscoverPage({
                 href={`/categories/${category.slug}`}
                 className="dashboard-card-hover shrink-0 rounded-full px-4 py-1.5 text-xs font-semibold sm:text-sm"
               >
-                {isZh ? category.name_zh : category.name_en}
+                {categoryLabel(category, locale)}
               </Link>
             ))}
           </div>
