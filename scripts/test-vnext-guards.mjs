@@ -1,3 +1,5 @@
+import { createClient } from "@supabase/supabase-js";
+import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
 import { browser, signup, sql, button, email } from "./campus-fixture.mjs";
 
@@ -26,6 +28,54 @@ try {
     }).format(new Date()),
   );
   await p.locator("#child-name").fill("QA");
+  // Use ordinary GoTrue signups and their own JWTs through the isolated gateway.
+  async function register() {
+    const client = createClient(
+      "http://127.0.0.1:55421",
+      "sb_publishable_disposable_isolated_test",
+      { auth: { persistSession: false, autoRefreshToken: false } },
+    );
+    const { data, error } = await client.auth.signUp({
+      email: randomUUID() + "@example.org",
+      password: randomUUID(),
+    });
+    expect(error).toBeNull();
+    expect(data.session !== null).toBe(true);
+    return { client, profile_id: data.user.id };
+  }
+  const a = await register(),
+    b = await register();
+  const children = (actor) => actor.client.from("family_children");
+  const row = {
+    profile_id: a.profile_id,
+    display_name: "QA REST",
+    birth_year: year,
+  };
+  expect(
+    (await children(a).insert({ ...row, birth_year: year + 1 })).error?.code,
+  ).toBe("23514");
+  const saved = await children(a).insert(row).select("id").single();
+  expect(saved.error).toBeNull();
+  const id = saved.data.id;
+  expect(
+    (
+      await children(a)
+        .update({ birth_year: year + 1 })
+        .eq("id", id)
+    ).error?.code,
+  ).toBe("23514");
+  expect((await children(b).select("id").eq("id", id)).data).toEqual([]);
+  expect(
+    (await children(b).update({ birth_year: 2018 }).eq("id", id).select("id"))
+      .data,
+  ).toEqual([]);
+  expect((await children(b).insert(row)).error?.code).toBe("42501");
+  expect(
+    (await children(a).select("birth_year").eq("id", id).single()).data,
+  ).toEqual({ birth_year: year });
+  console.log(
+    "Authenticated REST insert, update, ownership and readback passed",
+  );
   const input = p.locator("[name=birth_year]").first();
   await input.fill(String(year + 1));
   expect(await input.evaluate((el) => el.validity.rangeOverflow)).toBe(true);

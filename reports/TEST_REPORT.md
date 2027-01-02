@@ -1,5 +1,9 @@
 # 质量基线 · 2026-12-26
 
+## REL-38 · vNext 审计与首批修复
+
+候选 3926e11 通过 377 项单测和 20 项公开 E2E。e8431a6 新增测试站提示与索引限制，生产构建、针对性测试 4 项、变更文件 ESLint 通过。完整结果及未覆盖项见 vNext 审计。 [审计与验收矩阵](../reports/VNEXT_AUDIT.md)
+
 ## REL-37 · 考勤复核、成长档案与家校沟通
 
 质量门禁通过。npm test -- --maxWorkers=2 为 88 文件 376 项，两条 jsdom 导航提示。npm run lint、typecheck、format:check、build 及 npm run test:e2e -- --reporter=line 的 20 项通过。最终修复回复加载时序后重新构建、重跑 20 项并对改动文件复查 ESLint 和 Prettier。线上 Supabase 已同步且无待执行迁移，两表均开启 RLS，匿名不能复核或查看成长档案，登录用户不能直接写复核或读取回复表。线上导入学员表为空。
