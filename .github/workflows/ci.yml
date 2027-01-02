@@ -3,7 +3,10 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, master]
+
+permissions:
+  contents: read
 
 jobs:
   quality:
@@ -31,6 +34,18 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
+      - name: Start disposable Supabase with migrations and seed
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --no-install supabase start -x realtime,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,studio > /dev/null
+          config=$(npx --no-install supabase status -o json)
+          url=$(jq -er '.API_URL' <<< "$config")
+          test "$url" = "http://127.0.0.1:54321"
+          key=$(jq -er '.PUBLISHABLE_KEY // .ANON_KEY' <<< "$config")
+          echo "::add-mask::$key"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$url" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"
       - name: Production build
         run: npm run build
       - name: E2E tests

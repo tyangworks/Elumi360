@@ -87,3 +87,7 @@ G0 仍缺恢复演练，G1–G4 未放行。只同步测试环境。回退时可
 ### 后续候选 e8431a6
 
 测试站及 Vercel 域名在 layout 显示三语提示并设 noindex，sitemap 不列出链接。新构建、受影响文件 ESLint、4 项定向测试及 20 项公开 E2E 再次通过。当前仍需逐机构来源、公开接口和交易门禁。线上验证独立于隔离测试。
+
+## 测试站复测与 CI
+
+cf5754f 已在 GitHub master 和 Vercel 确认。375px Chromium 实测 /discover?category=stem&locality=Markham 与 /categories/stem，英中法分类及目标课、无横向溢出、内测提示和 noindex 通过，/sitemap.xml 无 loc。测试域名未做真实报名。此前 CI 仅监听 main，未覆盖 master。后续工作流同时监听二者，在临时 runner 通过仓库迁移及 seed.sql 准备独立 Supabase，构建及 E2E 只接回环地址。CI 成败以对应提交的 Actions 结果为准。
