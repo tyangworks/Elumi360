@@ -110,7 +110,11 @@ select id from occurrences where session_id='${a}';commit;`);
       await expect(thread.locator("textarea")).toHaveValue(text);
     }
     await button(thread, "Send reply").click();
-    await expect(thread).toContainText(text);
+    // A controlled textarea also contains the draft before persistence.
+    await expect(thread.locator("textarea")).toHaveValue("");
+    await expect(
+      thread.locator("div > p").filter({ hasText: text }),
+    ).toHaveCount(1);
     return thread;
   }
   step = "reply";

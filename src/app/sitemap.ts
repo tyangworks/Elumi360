@@ -1,7 +1,9 @@
+import { isTestCatalog } from "@/config/catalog";
 import type { MetadataRoute } from "next";
 import { serverEnv } from "@/config/env/server";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (isTestCatalog(serverEnv)) return [];
   const base = serverEnv.baseUrl.origin;
   const now = new Date();
   return [

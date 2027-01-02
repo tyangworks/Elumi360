@@ -1,3 +1,4 @@
+import { isTestCatalog } from "@/config/catalog";
 import type { MetadataRoute } from "next";
 import { serverEnv } from "@/config/env/server";
 
@@ -19,6 +20,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/account/", "/admin/", "/provider/", "/api/"],
       },
     ],
-    sitemap: `${base}/sitemap.xml`,
+    ...(isTestCatalog(serverEnv) ? {} : { sitemap: `${base}/sitemap.xml` }),
   };
 }
